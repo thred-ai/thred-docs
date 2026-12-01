@@ -1,0 +1,52 @@
+---
+title: "Pricing and limits"
+description: "Workspace plans, prepaid record pricing, and queued searches."
+---
+
+## Workspace plans
+
+These are the default plan allowances and prices. Billing shows your workspace's current plan settings and included-credit amount.
+
+| Plan | Search starts | Included credit | Card |
+| --- | --- | --- | --- |
+| Free | 5 per rolling minute | $10 per workspace billing month | Not required |
+| Pay as you go | 30 per rolling minute | $10 per workspace billing month | Required |
+
+Both default plans have the same features and record prices, with no monthly fee. A workspace manager explicitly upgrades in Billing. Pay as you go activates after Stripe confirms a saved card; no credit purchase is required. Saving that card does not enable auto-recharge or change existing auto-recharge consent. Purchasing credit on Free does not upgrade the workspace.
+
+Both plans receive $10 of included credit every month on the workspace’s billing anniversary. The first billing month includes this $10; there is no additional signup bonus. Unused monthly credit expires at the end of that billing period and does not roll over. Purchased credit carries forward.
+
+Monthly credit is shared across members, keys, and Development and Production. It becomes available after confirmation and is used before equivalent purchased credit. Once it is exhausted, new searches need enough purchased credit to reserve their maximum cost, or must wait for the next monthly credit to become available. Free workspaces can add funds without changing plans. Upgrading does not add credit or change the renewal date.
+
+If a Pay as you go card is removed or expires, future starts use the Free allowance until a valid card is restored. Existing searches continue. Changing plans or restoring a card preserves recent starts, queue order, deadlines, and the monthly credit cycle. Both plans continue receiving the same monthly allowance.
+
+## Record prices
+
+| Record outcome | USD price |
+| --- | --- |
+| Returned record with supported answers to one or more requested facts | $0.15 |
+| No supported answer (source omitted) | $0 |
+
+Every returned record is completed, including answers covering only some requested facts. Unknown facts are omitted. A definitive negative answer is valid. Valid `false`, zero, or an empty list can also answer a requested question. Search status describes execution and does not determine record price. Historical searches keep the price and billing policy saved when accepted.
+
+Before accepting a billing-enabled search, Thred reserves the configured record rate for each requested source, including sources waiting in the queue. At the default rate, that is $0.15 per source: five sources reserve $0.75; ten reserve $1.50. The final charge counts returned answers: five returned records cost $0.75, even if some requested facts remain unresolved. Three returned records and two unanswered sources cost $0.45, releasing $0.30. Unanswered sources are omitted entirely, with no separate phone-number list. Cancellation and expiry release unused reservations and retain charges only for supported records finalized before the cutoff. An accepted search keeps its original billing period if it finishes after renewal. Monthly credit released after its period ends cannot fund new searches or increase the new month’s allowance. The final funding mix is confirmed when that period’s invoice reconciles, so purchased credit reserved for a search may become available when included credit covers the period’s usage.
+
+Stripe owns prepaid credits and usage billing. Available credit excludes active reservations and incurred usage awaiting invoice reconciliation. Purchasing credit is the payment; metered invoices account for its consumption without charging the card again for funded usage. Search results do not wait for Stripe invoicing. A successful payment remains pending until its credit is confirmed. Auto-recharge is an optional, separately authorized setting.
+
+## Queued searches
+
+Limits apply to the first start of discovery and preparation in each rolling 60 seconds, shared across every key and environment in a workspace. They are not limits on HTTP submissions or guarantees of call throughput. Valid funded requests within backlog bounds return `202` when accepted; excess work waits and remains publicly `running`.
+
+Upgrading after five starts in the last minute allows up to twenty-five additional starts in that window. A replay with the same idempotency key reuses the original search and reservation.
+
+Prepared source calls share a pool of at most 30 outstanding call reservations across Thred. Lower provider or carrier limits can reduce available capacity. Sources receive turns across workspaces and searches; Pay as you go does not buy priority. Capacity waiting does not start a connected call or consume its active-call duration.
+
+Default backlog safety bounds are 1,000 unfinished searches / 10,000 requested sources per workspace and 10,000 searches / 100,000 sources across the service. These bounds include accepted work awaiting final processing and can be adjusted operationally. Reaching a backlog bound returns `429 rate_limited` with `Retry-After` and `X-Thred-Overload-Reason: search_backlog_limit`, without accepting work or reserving credit. Reaching the minute allowance or filling the call pool alone does not return `429`.
+
+## Two-hour work deadline
+
+New searches have two hours from acceptance for discovery, queue waiting, calls, and result processing. Starting or retrying does not reset this deadline. Total search duration includes queue time. Older searches retain their stored deadlines.
+
+At the cutoff, no new calls or answers are produced. Already finalized records are preserved, active calls receive cancellation, and unused credit is released after final processing. A search with retained records is `completed` without top-level `error`; an empty timeout is `failed` with `deadline_exceeded`. Bounded final processing and [webhook delivery retries](/guides/webhooks) can continue after two hours. Delivery failure does not reopen the search or change its charges.
+
+Call completion is not the billing unit. A completed human conversation with no supported answer costs nothing. A supported IVR answer can produce a billable record even though its IVR-only call is failed under the human-conversation status rule. Historical status correction preserves accepted prices and charges.

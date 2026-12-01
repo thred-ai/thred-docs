@@ -1,0 +1,10 @@
+{
+  "updates": [
+    "api-reference/openapi.json",
+    "api-reference/create-search.mdx",
+    "docs.json"
+  ],
+  "renames": {
+    "guides/call-agents.mdx": "guides/identities.mdx"
+  }
+}

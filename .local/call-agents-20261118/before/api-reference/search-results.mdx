@@ -1,0 +1,73 @@
+---
+title: "Get search records"
+openapi: "api-reference/openapi.json GET /search/{id}/results"
+"og:image": "https://www.thred.dev/images/og/api-reference/search-results.png"
+"og:image:alt": "Thred documentation: Get search records"
+"twitter:image:alt": "Thred documentation: Get search records"
+---
+
+Read answers in `records[].content`, source details in `records[].source.details`, supporting quotes in `records[].source.evidence`, and call timing in `records[].source.call_metadata`. Requested custom fields appear in `output` only when supported. The response exposes `records` with no `results` alias. Each record has `{ id, source, content, output? }`; its `id` begins with `rcd_`, while the top-level search ID begins with `sch_`. Status appears only at search level.
+
+Every read returns all currently published outcomes in source relevance order. New searches select at most 10 sources; previously accepted searches retain their original sources. Continue polling while the top-level `status` is `running`. Replace the previous snapshot or reconcile by each record's stable `rcd_`-prefixed `id`; do not append the full array on every poll. Result reads neither place calls nor run an LLM.
+
+Results are not paginated. Sending `cursor` or `limit` returns HTTP `400` with `error.code: "unsupported_parameter"`.
+
+## Search timing
+
+Top-level `timestamp` is the ISO timestamp when the search request was accepted. Top-level `duration` is elapsed milliseconds (ms) across preparation, calling and result processing. It increases while the search is running and is fixed at settlement or explicit cancellation. Later cleanup, evidence alignment and reads do not extend that terminal duration. Historical terminal searches without a reliable finish time return `duration: null`.
+
+## Source and call timing
+
+`source.details` contains the known `name`, `url`, `phone` and `address`; unknown fields are omitted. `source.call_metadata` describes the actual business phone leg:
+
+```json
+{
+  "duration": 30000,
+  "placed_at": "2026-11-16T20:00:10.000Z",
+  "picked_up_at": "2026-11-16T20:00:15.000Z"
+}
+```
+
+In this fictional example, agent setup began at 20:00:00, the business dial was submitted at 20:00:10 and confirmed to exist, the business picked up at 20:00:15, and confirmed hangup occurred at 20:00:45. The connected duration is 30000 ms. It excludes setup, ringing, cleanup and answer processing.
+
+`placed_at` is `null` when the business was not called or placement cannot be verified. A rejected or uncertain submission does not prove placement. `picked_up_at` is omitted when pickup is unknown or did not occur. IVR and voicemail pickup count as pickup; the field does not prove that a person answered.
+
+`duration` is `0` only for a confirmed unanswered completed call. It is `null` when the call was not placed, timing is unavailable, or a known pickup has no confirmed hangup. Older calls without reliable business-leg timing return null duration and placement and omit pickup; generic job timestamps and recording length are not substitutes. Missing timing does not invalidate an answer.
+
+## Evidence timestamps
+
+Each `source.evidence` entry is an object:
+
+```json
+{
+  "quote": "We have Nintendo Switch 2 consoles in stock.",
+  "start": 18200,
+  "end": 23600
+}
+```
+
+This is a fictional example. Offsets are milliseconds from the stored call start origin, retaining their original precision, including fractional milliseconds when available. They are **not relative to `placed_at`**. After both a supported answer and its existing customer recording are ready, Thred can align verified quotes against the audio and translate their ranges onto that clock. This bounded post-call operation does not delay the conversation, block answer extraction/completeness, or turn recording on for calls that do not record.
+
+Verified transcript segment bounds remain available when audio alignment cannot run or fails; those bounds can be coarser than the exact quote. An unavailable start or end is `null`. Thred does not guess an end from the next turn, discard an answer, or downgrade its completeness because timing is unavailable. Recording audio can have a different origin, so public call-clock offsets are not direct recording seek positions.
+
+Timing enrichment can finish after a result is published, including after the search reaches a terminal status. A later GET may therefore contain more precise evidence or call metadata with the same content, search status and terminal search duration. Stop polling at terminal status for answer collection; if your app also needs the latest timing metadata, fetch the saved snapshot again. Previously queued or delivered webhooks keep their original payloads and are not replayed for timing changes.
+
+## Answer coverage
+
+Each record contains nonempty supported answer content and evidence. Sources without supported answers are omitted entirely; there are no null-content placeholders or `empty_sources` lists. Records do not expose an error, status or completion timestamp. Do not infer a separate status from call timing.
+
+A source that answers only some requested facts is still a completed record at the same accepted price, initially $0.15. For a query asking for hours and parking, confirmed hours are returned even if parking is unknown; the unknown field is omitted. Content can truthfully explain which details were not confirmed.
+
+“We don't carry that product” is a valid negative answer. A confirmed `false`, `0` or empty list is also a real answer. Applicable output fields are returned only when supported. Source-selection criteria remain discovery context unless the request asks to verify them by phone.
+
+A settled search with one or more supported records is `completed`, including after a deadline or cancellation, and omits top-level `error`. A terminal search with no answers returns `failed` and `records: []`, with the applicable specific error or `no_results`. Running searches remain `running` while work can still produce an answer. A source call's human-conversation outcome does not determine record eligibility. See [Get a search](/api-reference/get-search).
+
+## Older results
+
+Historical responses use the same answer-only presentation and millisecond timing units. The response backfill refreshes saved presentation metadata and record counts from existing source data. It preserves supported facts, stable IDs, evidence and measured intervals, without rerunning calls or reassessing transcripts. Historical prices and charges remain unchanged.
+
+The change from seconds to milliseconds is a breaking unit change: the keys `duration`, `start` and `end` are unchanged, but their numbers are 1000 times the prior second values. Do not apply another conversion to a current response. ISO calendar timestamps and numbers inside customer-defined `output` retain their original meaning.
+
+Dashboard duration labels are compact: `950` ms appears as `950ms`, `1250` ms as `1s`, `63000` ms as `1min 3s`, `319608` ms as `5min 20s`, `71585993` ms as `19h 53min`, and `74277781` ms as `20h 38min`. Labels use at most two adjacent units: milliseconds, seconds, minutes/seconds, hours/rounded minutes, then days/rounded hours. They omit fractional digits and zero components and carry rounding across scales. Code, JSON, API responses and exact timing tooltips keep precise millisecond values.
+
+Already enqueued webhooks retain their original payloads and may contain second-based timing, earlier empty records, status fields or source errors. See [Webhooks](/guides/webhooks).

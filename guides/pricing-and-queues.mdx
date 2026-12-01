@@ -1,16 +1,16 @@
 ---
 title: "Pricing and limits"
-description: "$0.15 per record. What counts and how search limits work."
+description: "$0.25 per record. What counts and how search limits work."
 "og:image": "https://www.thred.dev/images/og/guides/pricing-and-queues.png"
 "og:image:alt": "Thred documentation: Pricing and limits"
 "twitter:image:alt": "Thred documentation: Pricing and limits"
 ---
 
-Thred costs **\$0.15 USD per returned record**.
+Thred costs **\$0.25 USD per returned record**.
 
 ## What is a record?
 
-A record is one source's answer to your query, gathered over the phone. It appears in `records` with source details and evidence supporting the answer.
+A record is one source's answer to your query, gathered over the phone. It appears in `records` with source details, evidence supporting the answer, a quality `score` and what it cost in `cost_minor` (USD cents).
 
 One record can contain several facts. A source that confirms availability, price and pickup hours produces one record.
 
@@ -18,12 +18,17 @@ One record can contain several facts. A source that confirms availability, price
 
 | What the source provides | Records | Cost |
 | --- | --- | --- |
-| Answers to all requested facts | 1 | \$0.15 |
-| Answers to some facts, with others still unknown | 1 | \$0.15 |
-| A confirmed negative answer, such as “That item is unavailable” | 1 | \$0.15 |
+| Answers to all requested facts | 1 | \$0.25 |
+| Answers to some facts, with others still unknown | 1 | \$0.25 |
+| A confirmed negative answer, such as “That item is unavailable” | 1 | \$0.25 |
+| An answer scoring below your `min_score` | 0 | \$0.00 |
 | No supported answer, including only a refusal or “I don't know” | 0 | \$0.00 |
 
-For example, a search that contacts 5 sources and returns 3 records costs **\$0.45**. If no records are returned, the cost is **\$0.00**. Reading the same search again does not create new charges.
+For example, a search that contacts 5 sources and returns 3 records costs **\$0.75**. If no records are returned, the cost is **\$0.00**. Reading the same search again does not create new charges. Searches accepted before a price change keep their original price.
+
+## Only pay for strong answers
+
+Set `min_score` on [Create a search](/api-reference/create-search) to receive only records at or above that score. Answers below it are left out and cost nothing; for discovery searches, Thred may call a replacement source in their place.
 
 ## Search limits
 

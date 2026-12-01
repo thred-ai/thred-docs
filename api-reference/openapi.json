@@ -269,6 +269,21 @@
                     "results": 2,
                     "identityId": "YOUR_IDENTITY_ID"
                   }
+                },
+                "Supplied sources": {
+                  "summary": "Call specific phone numbers directly",
+                  "description": "Provide sources to skip automatic discovery and call your own list of phone numbers.",
+                  "value": {
+                    "query": "Do you have the Nintendo Switch 2 in stock for pickup today?",
+                    "sources": [
+                      {
+                        "phone": "+15125550123",
+                        "name": "Example Electronics",
+                        "address": "Austin, TX",
+                        "url": "https://example.com/electronics"
+                      }
+                    ]
+                  }
                 }
               }
             }
@@ -374,6 +389,8 @@
                       "records": [
                         {
                           "id": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q",
+                          "score": 0.92,
+                          "cost_minor": 25,
                           "source": {
                             "details": {
                               "name": "Example Electronics",
@@ -398,6 +415,8 @@
                         },
                         {
                           "id": "rcd_k17b3a1s4c6d8e0f2g5h7j9k1m3n5p7q",
+                          "score": 0.92,
+                          "cost_minor": 25,
                           "source": {
                             "details": {
                               "name": "Example Games",
@@ -434,6 +453,8 @@
                       "records": [
                         {
                           "id": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q",
+                          "score": 0.92,
+                          "cost_minor": 25,
                           "source": {
                             "details": {
                               "name": "Example Electronics",
@@ -484,6 +505,8 @@
                       "records": [
                         {
                           "id": "rcd_legacy_source",
+                          "score": 0.92,
+                          "cost_minor": 25,
                           "source": {
                             "details": {
                               "name": "Example Historic Shop",
@@ -516,6 +539,8 @@
                       "records": [
                         {
                           "id": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q",
+                          "score": 0.92,
+                          "cost_minor": 25,
                           "source": {
                             "details": {
                               "name": "Example Electronics",
@@ -568,6 +593,8 @@
                       "records": [
                         {
                           "id": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q",
+                          "score": 0.92,
+                          "cost_minor": 25,
                           "source": {
                             "details": {
                               "name": "Example Electronics",
@@ -1093,11 +1120,61 @@
           "record_billing"
         ]
       },
+      "SuppliedSource": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "phone"
+        ],
+        "description": "A caller-supplied phone source to call directly instead of discovering sources automatically.",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "International phone number. Normalized to E.164 format; duplicate phone numbers are deduplicated preserving first-seen order.",
+            "example": "+15125550123"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "pattern": "\\S",
+            "description": "Optional source or business name, 1–500 characters.",
+            "example": "Example Electronics"
+          },
+          "address": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "pattern": "\\S",
+            "description": "Optional location or address context, 1–500 characters.",
+            "example": "Austin, TX"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "Optional HTTPS URL without embedded credentials, up to 2000 characters.",
+            "example": "https://example.com/electronics"
+          }
+        }
+      },
       "SearchRequest": {
         "type": "object",
         "required": [
-          "query",
-          "results"
+          "query"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "results"
+            ]
+          },
+          {
+            "required": [
+              "sources"
+            ]
+          }
         ],
         "additionalProperties": false,
         "properties": {
@@ -1112,9 +1189,18 @@
           "results": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 10,
-            "description": "Hard cap of call attempts to distinct sources, from 1 to 10. Unanswered calls and negative answers count; successful matches are not guaranteed.",
+            "maximum": 25,
+            "description": "Required (1 to 10) when sources is omitted: hard cap of call attempts to discovered sources. Optional when sources is provided; if supplied alongside sources, it must equal the number of deduplicated sources (1 to 25). Unanswered calls and negative answers count; successful matches are not guaranteed.",
             "example": 2
+          },
+          "sources": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 25,
+            "items": {
+              "$ref": "#/components/schemas/SuppliedSource"
+            },
+            "description": "Optional list of 1–25 phone sources to call directly. When provided, automatic source discovery and failed-source replacement are skipped while question planning, calling, results, webhooks, and billing run identically. Phone numbers are normalized to E.164 and deduplicated in first-seen order."
           },
           "identity": {
             "$ref": "#/components/schemas/Identity"
@@ -1125,6 +1211,14 @@
             "maxLength": 200,
             "pattern": "\\S",
             "description": "Active saved identity ID in the same workspace and API environment. Copy it from Settings → Identities. Mutually exclusive with identity; invalid or archived IDs are rejected."
+          },
+          "min_score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "multipleOf": 0.001,
+            "description": "Optional minimum record score, from 0 to 1 with at most three decimal places. Answers scoring below it are left out of records, send no search.result webhook and are not charged. For discovery searches, Thred may call a replacement source instead.",
+            "example": 0.75
           },
           "webhook_id": {
             "type": "string",
@@ -1144,7 +1238,7 @@
             "identityId"
           ]
         },
-        "description": "Supply identity or identityId, or omit both to use the environment default. The older callAgent and callAgentId fields are not accepted."
+        "description": "Provide results (1–10) for automatic source discovery, or sources (1–25) to call specific numbers directly. Supply identity or identityId, or omit both to use the environment default. The older callAgent and callAgentId fields are not accepted."
       },
       "Search": {
         "type": "object",
@@ -1192,7 +1286,7 @@
             "items": {
               "$ref": "#/components/schemas/SearchRecord"
             },
-            "description": "Supported answers in relevance order. New searches attempt at most 10 sources; historical searches can retain up to 100. Replace the previous snapshot or reconcile by stable record ID."
+            "description": "Supported answers sorted by score, highest first (ties keep relevance order). Discovery searches attempt at most 10 sources; supplied-source searches attempt up to 25; historical searches can retain up to 100. Replace the previous snapshot or reconcile by stable record ID."
           },
           "error": {
             "$ref": "#/components/schemas/SearchOutcomeError"
@@ -1206,6 +1300,8 @@
           "records": [
             {
               "id": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q",
+              "score": 0.92,
+              "cost_minor": 25,
               "source": {
                 "details": {
                   "name": "Example Electronics",
@@ -1230,6 +1326,8 @@
             },
             {
               "id": "rcd_k17b3a1s4c6d8e0f2g5h7j9k1m3n5p7q",
+              "score": 0.92,
+              "cost_minor": 25,
               "source": {
                 "details": {
                   "name": "Example Games",
@@ -1261,6 +1359,8 @@
         "description": "An evidence-backed answer to one or more requested facts. No per-record status, error or completion timestamp is exposed.",
         "required": [
           "id",
+          "score",
+          "cost_minor",
           "source",
           "content"
         ],
@@ -1270,6 +1370,19 @@
             "description": "Stable opaque record identifier with the rcd_ prefix. Use this canonical ID to reconcile records across full snapshots.",
             "pattern": "^rcd_[a-z0-9_-]+$",
             "example": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q"
+          },
+          "score": {
+            "type": ["number", "null"],
+            "minimum": 0,
+            "maximum": 1,
+            "description": "How well this record answers the search, from 0 to 1 (higher is better). Based on how many requested facts the call answered, whether the answer covers the full scope and meets the query's constraints, optional details answered, and supporting evidence. Records are sorted by score, highest first. Null only for older records that have not been scored.",
+            "example": 0.92
+          },
+          "cost_minor": {
+            "type": ["integer", "null"],
+            "minimum": 0,
+            "description": "What this record cost, in USD cents (25 for searches accepted from December 1, 2026; earlier searches keep their original price). Null when the search is not billed.",
+            "example": 25
           },
           "source": {
             "$ref": "#/components/schemas/SearchSource"
@@ -1282,6 +1395,8 @@
         },
         "example": {
           "id": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q",
+          "score": 0.92,
+          "cost_minor": 25,
           "source": {
             "details": {
               "name": "Example Electronics",

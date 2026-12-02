@@ -1,0 +1,21 @@
+---
+title: "Create a search"
+openapi: "api-reference/openapi.json POST /search"
+"og:image": "https://www.thred.dev/images/og/api-reference/create-search.png"
+"og:image:alt": "Thred documentation: Create a search"
+"twitter:image:alt": "Thred documentation: Create a search"
+---
+
+Send a `query` and `results` count. A new search returns HTTP `202` with `{ id, status: "running", timestamp, duration, records: [] }`; use its `sch_`-prefixed `id` to [read the answers](/api-reference/search-results).
+
+Optional `output` fields add structured values alongside the text answer. Choose **Structured answers** in the example menu to see the format.
+
+`results` accepts 1–10 and caps call attempts to distinct sources. Finding fewer eligible sources is not itself a failure. Only sources with supported answers appear in `records`. A terminal search with no returned records is `failed` with `no_results`, unless a more specific search failure applies; an in-progress search remains `running`.
+
+Creation, reads and cancellation use the same compact response: `id`, `status`, `timestamp`, `duration`, `records` and an optional `error`. Reusing an idempotency key returns the existing search's current snapshot. The response array is `records`; the incoming numeric `results` field still controls the requested source count.
+
+Valid funded searches are accepted into a durable queue. Free starts up to 5 searches per rolling minute; Pay as you go starts up to 30, shared across the workspace's keys and environments. Sources wait when the shared call pool is full. These waits remain `running` and do not themselves cause `429`.
+
+New searches have a two-hour deadline from acceptance, including queue time and result processing. Five requested sources reserve $0.75; the final charge is $0.15 per returned record, including supported answers with unresolved facts. Sources without supported answers are omitted and free. See [Pricing and limits](/guides/pricing-and-queues) for plans, card requirements, and examples.
+
+Request failures return `{ error: { code, message } }` with the HTTP status defined in [Search errors](/guides/errors). For example, invalid input is `400 invalid_request`, a full backlog is `429 rate_limited` with `Retry-After`, and service availability failures are `503 service_unavailable`. If acceptance is uncertain, retry the same parameters with the same idempotency key to avoid creating another search or credit reservation.

@@ -1,0 +1,24 @@
+---
+title: "Get a search"
+openapi: "api-reference/openapi.json GET /search/{id}"
+"og:image": "https://www.thred.dev/images/og/api-reference/get-search.png"
+"og:image:alt": "Thred documentation: Get a search"
+"twitter:image:alt": "Thred documentation: Get a search"
+---
+
+Read the current search snapshot using the `id` returned at creation. This endpoint returns the same `id`, `status`, `timestamp`, `duration`, `records` and optional `error` as [Get search records](/api-reference/search-results).
+
+Canonical search IDs use `sch_`. Existing `search_` IDs remain accepted in this route, the results route and cancellation; snapshots return the canonical `sch_` ID. Store the returned ID when refreshing older saved links.
+
+Continue polling while `status` is `running`. All other statuses finish polling:
+
+| Status | Meaning |
+| --- | --- |
+| `completed` | Processing settled with at least one supported answer record, including after a deadline or cancellation. |
+| `failed` | Processing settled with zero supported answer records. |
+
+`status` describes whether settled work returned any supported answers. Each returned record contains supported answer content. Sources without an answer are omitted entirely. Finding fewer sources than the requested attempt cap is not itself a failure. Explicit cancellation stops remaining work and follows the same record-count rule; internal cancellation still prevents later answers.
+
+A deadline with retained records returns `completed` without top-level `error`. An empty deadline response returns `failed` with `error.code: "deadline_exceeded"`. Other empty terminal searches retain the applicable specific error or use `no_results`. Successful resource reads still return HTTP `200` when the saved search failed. Invalid or unreadable saved data produces a read error rather than a fabricated empty response. See the [canonical codes](/guides/errors).
+
+Call outcomes use a different rule. A source call is completed only after destination pickup and a final transcript verifies speech from a live human at the business. IVR, voicemail, recorded announcements and AI-only speech do not qualify; a call that reaches a speaking human after IVR does. Call completion does not require an answer to the query. Independently supported IVR facts can still produce a returned record even when the call is failed, so search status and per-record billing continue to follow returned answers.

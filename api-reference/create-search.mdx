@@ -6,11 +6,17 @@ openapi: "api-reference/openapi.json POST /v1/search"
 "twitter:image:alt": "Thred documentation: Create a search"
 ---
 
-Send a `query` and a `results` count from 1–10. Thred finds relevant sources and calls them to retrieve the information.
+Send a `query` with either a `results` count (1–10) for automatic source discovery, or a `sources` array (1–25) to call specific phone numbers directly.
+
+When `sources` is provided, Thred skips automatic source discovery and replacement while keeping question planning, calling, results, webhooks, and billing unchanged. Each source requires an international `phone` number and accepts optional `name`, `address`, and HTTPS `url` fields. Phone numbers are normalized to E.164 and deduplicated in first-seen order. `results` is optional when `sources` is provided; if both are sent, `results` must equal the deduplicated source count.
+
+Questions adapt to the answers. If a requested option is unavailable, Thred can ask about useful alternatives. Include firm limits in your query, such as "only on Friday," to keep follow-ups within those limits.
 
 A new search returns HTTP `202` with `status: "running"` and a `sch_` search ID. Use that ID to [read the answers](/api-reference/get-search).
 
-`results` limits how many distinct sources the search can call; it does not guarantee that many answers. Only sources with supported answers appear in the response's `records` array.
+`results` limits how many distinct sources a discovery search can call; it does not guarantee that many answers. Only sources with supported answers appear in the response's `records` array.
+
+Set `min_score` (0–1) to receive only records at or above that [score](/api-reference/get-search). Answers below it are left out of `records`, send no `search.result` webhook and cost nothing. For discovery searches, Thred may call a replacement source in their place.
 
 Use `identityId` for a saved caller or `identity` for temporary configuration. Omit both to use your environment's default. See [Identities](/guides/identities).
 

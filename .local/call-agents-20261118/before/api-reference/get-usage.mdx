@@ -1,0 +1,21 @@
+---
+title: "Get usage"
+openapi: "api-reference/openapi.json GET /v1/usage"
+"og:image": "https://www.thred.dev/images/og/api-reference/get-usage.png"
+"og:image:alt": "Thred documentation: Get usage"
+"twitter:image:alt": "Thred documentation: Get usage"
+---
+
+Read daily activity for your workspace and environment. Dates use UTC; omit them for today or request up to 31 inclusive days.
+
+`searches`, `attempted_calls`, `answered_calls`, record counts, and `billed_minor` use the search's acceptance date. Call outcome and elapsed-time counters use each call's creation date.
+
+`call_outcome_policy` is `call-outcome-v1`. Each day exposes only `completed` and `failed` call outcome counts: completed requires pickup and verified live-human business speech; no pickup, no qualifying transcript, IVR-only or voicemail-only calls are failed. Active calls contribute to neither terminal count. These outcomes do not decide whether a supported answer record is returned or billed.
+
+Each day has `call_outcomes_status: "ready" | "unavailable"`. When coverage is unavailable, both `completed` and `failed` are `null`, not zero. The response-level `call_outcomes_status` is ready only when every requested day is ready. Other independently valid metrics remain available. `answered_calls` continues to count physical destination pickup, including IVR and voicemail; it is not a human-conversation count.
+
+`record_billing` reports incurred usage in USD cents and its billable record count. `returned_records` counts new-policy records at the accepted single rate, initially $0.15. `completed_records` and `partial_records` preserve older outcome-based billing quantities; `legacy_records` preserves earlier flat-rate quantities. `billable_records` includes all these policies. Saved `billed_minor` is authoritative for mixed historical usage.
+
+`current_price_minor` reports the current effective plan's configured record rate and `plan_revision` identifies that configuration. These fields do not recalculate historical records and are `null` when `plan_catalog_ready` is false. `effective_plan_id` accounts for the saved-card requirement; a Pay as you go workspace without an eligible card uses Free. `rate_binding_ready` indicates whether the configured rate matches verified Stripe pricing; other admission checks still apply.
+
+These costs include usage awaiting Stripe reconciliation and are not an invoice payment status. Monthly-owned searches retain their acceptance-period meter timestamp; earlier accepted searches keep their original timestamp policy. Elapsed duration does not determine the charge. `elapsed_job_ms` reports milliseconds, and `billed_ms` remains null because these counters are not billing reconciliation. These replace the earlier `elapsed_job_seconds` and `billed_seconds` response keys without changing measured intervals or charges. See [Pricing and limits](/guides/pricing-and-queues).

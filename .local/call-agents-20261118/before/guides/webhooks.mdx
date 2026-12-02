@@ -1,0 +1,36 @@
+---
+title: "Webhooks"
+description: "Receive search results in your app without polling."
+"og:image": "https://www.thred.dev/images/og/guides/webhooks.png"
+"og:image:alt": "Thred documentation: Webhooks"
+"twitter:image:alt": "Thred documentation: Webhooks"
+---
+
+Add an endpoint in [Dashboard](https://dashboard.thred.ai) → Settings → Webhooks. Save its ID and signing secret, then include the ID as `webhook_id` when creating a search in the same environment.
+
+| Event | Data |
+| --- | --- |
+| `search.result` | `{ id, result }`, where `id` is the search ID and `result` has `{ id, source, content, output? }`. Its source includes details, `{ quote, start, end }` evidence and call metadata. |
+| `search.completed` | `{ id, status, timestamp, duration, results_url, error? }`, a final notification with the authenticated URL for the full snapshot. |
+
+Only sources with supported answers produce new `search.result` events. Empty sources produce no result notification and no replacement source list; they still count toward internal search settlement.
+
+The event name `search.result`, its `data.result` field, and `data.results_url` are unchanged. The fetched snapshot uses `records`, and new event record IDs use `rcd_`.
+
+Events contain `id`, `type`, `created_at` and `data`. Use the outer event `id` to deduplicate retries; `data.id` is the canonical `sch_` search ID; `search.result` also contains a `rcd_` record ID at `data.result.id`. `search.completed` means processing has settled. New `data.status` is `completed` when at least one supported record was retained, including after a deadline or cancellation, and its top-level error is omitted. Zero records means `failed`, with the applicable specific error or `no_results`. Supported answers with unresolved facts count as records.
+
+For new completion notifications, `data.timestamp` is search acceptance time and `data.duration` is fixed elapsed search milliseconds at settlement (or `null` for unavailable historical timing). New result notifications also use milliseconds for call duration and evidence `start`/`end`. Calendar timestamps remain ISO strings. These differ from the outer event's `created_at`. Completion notifications do not embed the full records array. `data.results_url` is a relative path such as `/search/sch_…/results`; resolve it against the API origin used to create the search and send your API key when fetching it. Each read returns the full published snapshot, with stable record IDs for reconciliation.
+
+Queued deliveries retain the payload format they had when created. During a contract upgrade, older in-flight deliveries can therefore use the previous format, including second-based duration/evidence values, earlier `search_` search IDs, unprefixed source IDs or the earlier `src_` record prefix, older aggregate `partial`/`canceled` statuses or extraction-based call `incomplete`/`canceled` statuses, empty/null-content source records, source errors, per-source status/completion fields, longer evidence-bound names, flat source details or top-level quote-string evidence. Historical call/search outcome backfill and completeness reassessment update API snapshots without replaying result/completion webhooks or changing previously delivered payloads. Do not infer timing units from numeric magnitude; fetch the current API snapshot when reconciling an older delivery. Post-call recording alignment and confirmed business-call timing can enrich source metadata in later API reads, including after terminal status, without replaying webhooks, changing their saved payloads, or extending terminal search duration.
+
+New `search.result` events contain supported answers without source errors. `search.completed` uses the same outcome and [search error](/guides/errors) rules as current API snapshots and still fires when no answers were returned. Already queued events can retain earlier status and error-code aliases; signatures and retries continue to use their original payload bytes.
+
+## Verify and acknowledge
+
+`Thred-Signature` contains `t=<Unix seconds>,v1=<hex signature>`. Verify the signature using HMAC-SHA256 of `<timestamp>.<raw request body>` with the full signing secret, including its `whsec_` prefix. Compare signatures in constant time and reject stale timestamps before processing the JSON.
+
+After saving the event, return a `2xx` response within 10 seconds. Deliveries may arrive out of order and are retried up to eight total attempts. You can always [read saved results](/api-reference/search-results) through the API.
+
+New searches have a two-hour work deadline from acceptance, including time in the queue. Immutable answers finalized before the cutoff can still be published during final processing. Terminal notifications are queued after that processing; delivery retries continue independently after the two-hour cutoff. An unavailable endpoint does not reopen calls, change saved results, or create another charge. Stripe usage delivery and invoice reconciliation also continue independently; a terminal search event is not proof that an invoice was paid.
+
+Endpoints must use a public DNS hostname on HTTPS port 443 resolving to public IPv4. Redirects are not followed.

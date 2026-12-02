@@ -1,0 +1,23 @@
+---
+title: "Get a search"
+openapi: "api-reference/openapi.json GET /v1/search/{id}"
+"og:image": "https://www.thred.dev/images/og/api-reference/get-search.png"
+"og:image:alt": "Thred documentation: Get a search"
+"twitter:image:alt": "Thred documentation: Get a search"
+---
+
+Read the current status and all supported answers using the search `id` returned at creation.
+
+Answers are in `records[].content`, alongside source details, evidence and call timing. Each GET returns the full current snapshot; replace the previous snapshot or reconcile by record ID. Results are not paginated.
+
+| Status | Meaning |
+| --- | --- |
+| `running` | The search is still working. Continue polling. |
+| `completed` | The search finished with at least one supported answer. |
+| `failed` | The search finished without a supported answer. Check `error`. |
+
+Completion means an answer was found, even if some requested facts remain unknown. A deadline or cancellation with retained answers also returns `completed`, without an error.
+
+A successful read returns HTTP `200`, including when the saved search has `status: "failed"`. See [Search errors](/guides/errors) for error codes.
+
+Search IDs begin with `sch_`. Older `search_` IDs remain accepted in search lookup and cancellation routes; responses return the canonical `sch_` ID.

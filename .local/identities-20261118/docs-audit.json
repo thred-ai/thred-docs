@@ -1,0 +1,18 @@
+{
+  "localSchemaReferences": 72,
+  "authWireUnchanged": true,
+  "selectors": [
+    "identity",
+    "identityId"
+  ],
+  "mutuallyExclusive": true,
+  "redirectTargetExists": true,
+  "whitespace": "passed",
+  "sourceHashes": {
+    "api-reference/openapi.json": "dcc0b81b2e6754c974fd28cdc05921169eeaf616cbb45714f6870ec77511cb51",
+    "api-reference/create-search.mdx": "5952082b08fac603d5cf4620d1bcb3336d3868733f2a70f34de90ae0b1fa1e88",
+    "guides/identities.mdx": "3f533f9384092201e836f91a48b90d104f69f640c1ff9f615bc28c8268f2c3f4",
+    "docs.json": "5a676f03cfb60c1af95264bbb27fddbfd5d3c89740b027aecd8daf7b32e56a60"
+  },
+  "configurationValidationAndDefaultsParity": "passed"
+}

@@ -1,0 +1,285 @@
+--- a/guides/call-agents.mdx
++++ b/guides/identities.mdx
+@@ -1,35 +1,35 @@
+ ---
+-title: "Call agents"
++title: "Identities"
+ description: "Choose who makes your calls, who they represent, and how they sound."
+ ---
+ 
+-A call agent defines the caller's name, phone number, voice and optional beneficiary. Save agents in **Settings → Call agents**, or pass a temporary `callAgent` directly in a search request.
++An identity defines the caller's name, phone number, voice and optional beneficiary. Save identities in **Settings → Identities**, or pass a temporary `identity` directly in a search request.
+ 
+-Use either `callAgentId` or `callAgent`. Omit both to use the saved default for the API key's environment. Supplying both returns `400 invalid_request`.
++Use either `identityId` or `identity`. Omit both to use the saved default for the API key's environment. Supplying both returns `400 invalid_request`.
+ 
+-## Use a saved agent
++## Use a saved identity
+ 
+-Create an agent in [the dashboard](https://dashboard.thred.ai/w/development/settings/agents) and copy its ID. The agent must belong to the same workspace and environment as your API key.
++Create an identity in [the dashboard](https://dashboard.thred.ai/w/development/settings/identities) and copy its ID. The identity must belong to the same workspace and environment as your API key.
+ 
+ ```json
+ {
+   "query": "Which stores in Austin can reserve a Nintendo Switch 2 for pickup today?",
+   "results": 2,
+-  "callAgentId": "YOUR_CALL_AGENT_ID"
++  "identityId": "YOUR_IDENTITY_ID"
+ }
+ ```
+ 
+-Workspace members can view saved agents and copy their IDs. Managers can create, edit, archive and choose the environment default. Archiving the default requires choosing a replacement.
++Workspace members can view saved identities and copy their IDs. Managers can create, edit, archive and choose the environment default. Archiving the default requires choosing a replacement.
+ 
+-## Use a temporary agent
++## Use a temporary identity
+ 
+-An inline agent applies only to this search. It does not create a saved agent or inherit values from the environment default.
++An inline identity applies only to this search. It does not create a saved identity or inherit values from the environment default.
+ 
+ ```json
+ {
+   "query": "Which stores in Austin can reserve a Nintendo Switch 2 for pickup today?",
+   "results": 2,
+-  "callAgent": {
++  "identity": {
+     "name": "Alex",
+     "behalfOf": {
+       "name": "Jordan",
+@@ -39,7 +39,7 @@
+ }
+ ```
+ 
+-Here, Alex is the agent's name and Jordan is the person Alex represents. The caller number is selected automatically and the default voice is used.
++Here, Alex is the caller's name and Jordan is the person Alex represents. The caller number is selected automatically and the default voice is used.
+ 
+ | Field | Accepted value | When omitted |
+ | --- | --- | --- |
+@@ -55,16 +55,20 @@
+ 
+ ## Choose a voice
+ 
+-Open an agent's **Voice** selector in Settings. Choose a standard ElevenAgents preset, then use **Copy voice key** to obtain the exact string for `callAgent.voice`. Voice labels and raw ElevenLabs voice IDs are not accepted.
++Open an identity's **Voice** selector in Settings. Choose a standard ElevenAgents preset, then use **Copy voice key** to obtain the exact string for `identity.voice`. Voice labels and raw ElevenLabs voice IDs are not accepted.
+ 
+ Leave `voice` out to follow the catalog default. The default is resolved when each search is accepted. An explicit voice stays selected until you change it; an unavailable preset returns an error instead of switching voices.
+ 
+-Accepted searches retain their agent configuration and voice. Editing or archiving an agent changes future selections. If a chosen phone number loses authorization before a call begins, that call fails without switching numbers.
++Accepted searches retain their identity configuration and voice. Editing or archiving an identity changes future selections. If a chosen phone number loses authorization before a call begins, that call fails without switching numbers.
+ 
+ `call_reason` remains a separate search option for public or customer purpose.
+ 
+-## Migrate from identity
++## Migrate older requests
+ 
+-New requests use `callAgent` or `callAgentId` instead of `identity`. The previous identity named who the agent represented, so move that name into `callAgent.behalfOf.name`, not `callAgent.name`. The old implicit `AI assistant` default needs no beneficiary. The old `url` field has no CallAgent equivalent.
++Replace `callAgent` with `identity`, or replace `callAgentId` with `identityId` using the new ID copied from **Settings → Identities**. Saved Identity IDs differ from the former CallAgent IDs. The old fields and IDs are not aliases: requests containing either old field return `400 invalid_request`, even when its value is null or the idempotency key was accepted previously.
+ 
+-Historical requests remain readable. Retrying an already accepted request with its original idempotency key and parameters returns the same search, including requests using the old identity shape. A new request containing `identity` is rejected. Playground converts copied requests into editable drafts and shows any identity ambiguity or unsupported website field before you run them.
++A correctly renamed retry of a CallAgent-era request with its original idempotency key and equivalent parameters returns the same accepted search. Use the mapped saved Identity ID; leave selectors omitted if they were originally omitted. Changing the configuration or selection still conflicts with the accepted request.
++
++Before CallAgent, the older `identity` field named the person represented. For that generation, move the represented name into `identity.behalfOf.name`, not `identity.name`. The old implicit `AI assistant` default needs no beneficiary. The old `url` field has no Identity equivalent. A new caller-persona request cannot reuse a beneficiary-era idempotency key, even if its name happens to match.
++
++Historical requests remain readable. Playground uses the recorded contract generation when copying a request, keeps the represented party separate from the caller, and shows any beneficiary ambiguity or unsupported website field before you run it.
+--- a/api-reference/openapi.json
++++ b/api-reference/openapi.json
+@@ -65,7 +65,7 @@
+     },
+     "/v1/auth/me": {
+       "get": {
+-        "operationId": "getIdentity",
++        "operationId": "getApiKeyIdentity",
+         "tags": [
+           "Authentication"
+         ],
+@@ -77,7 +77,7 @@
+             "content": {
+               "application/json": {
+                 "schema": {
+-                  "$ref": "#/components/schemas/Identity"
++                  "$ref": "#/components/schemas/ApiKeyIdentity"
+                 },
+                 "example": {
+                   "workspace_id": "p17n2d6c9f4g7h0j3k5m8q1s6v9w2x4z",
+@@ -259,12 +259,12 @@
+                     }
+                   }
+                 },
+-                "Temporary call agent": {
+-                  "summary": "Use an inline call agent",
++                "Temporary identity": {
++                  "summary": "Use an inline identity",
+                   "value": {
+                     "query": "Which stores in Austin can reserve a Nintendo Switch 2 for pickup today?",
+                     "results": 2,
+-                    "callAgent": {
++                    "identity": {
+                       "name": "Alex",
+                       "behalfOf": {
+                         "name": "Jordan",
+@@ -273,13 +273,13 @@
+                     }
+                   }
+                 },
+-                "Saved call agent": {
+-                  "summary": "Use a saved call agent",
+-                  "description": "Replace YOUR_CALL_AGENT_ID with the ID copied from Settings → Call agents in the matching environment.",
++                "Saved identity": {
++                  "summary": "Use a saved identity",
++                  "description": "Replace YOUR_IDENTITY_ID with the ID copied from Settings → Identities in the matching environment.",
+                   "value": {
+                     "query": "Which stores in Austin can reserve a Nintendo Switch 2 for pickup today?",
+                     "results": 2,
+-                    "callAgentId": "YOUR_CALL_AGENT_ID"
++                    "identityId": "YOUR_IDENTITY_ID"
+                   }
+                 }
+               }
+@@ -1256,7 +1256,7 @@
+           "environment"
+         ]
+       },
+-      "Identity": {
++      "ApiKeyIdentity": {
+         "type": "object",
+         "properties": {
+           "workspace_id": {
+@@ -1574,15 +1574,15 @@
+             "description": "Hard cap of call attempts to distinct sources, from 1 to 10. Unanswered calls and negative answers count; successful matches are not guaranteed.",
+             "example": 2
+           },
+-          "callAgent": {
+-            "$ref": "#/components/schemas/CallAgent"
+-          },
+-          "callAgentId": {
++          "identity": {
++            "$ref": "#/components/schemas/Identity"
++          },
++          "identityId": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 200,
+             "pattern": "\\S",
+-            "description": "ID of an active saved call agent in the same workspace and API environment. Copy it from Settings → Call agents. Mutually exclusive with callAgent. Omit both selectors to use the environment default; an invalid or archived ID never falls back to another agent."
++            "description": "ID of an active saved identity in the same workspace and API environment. Copy it from Settings → Identities. Mutually exclusive with identity. Omit both selectors to use the environment default; an invalid or archived ID never falls back to another identity."
+           },
+           "call_reason": {
+             "type": "string",
+@@ -1658,11 +1658,11 @@
+         },
+         "not": {
+           "required": [
+-            "callAgent",
+-            "callAgentId"
++            "identity",
++            "identityId"
+           ]
+         },
+-        "description": "Supply either callAgent or callAgentId, or omit both to use the environment default. Newly accepted requests reject the old identity field. Accepted legacy requests remain replayable with their original idempotency key and parameters."
++        "description": "Supply either identity or identityId, or omit both to use the environment default. callAgent and callAgentId are rejected even when null or sent with an existing idempotency key; they are not aliases. A correctly renamed retry of a previously accepted CallAgent-era request uses its mapped Identity ID and retains the accepted operation. Beneficiary-era identity requests have different semantics and cannot reuse their old key for a new caller persona."
+       },
+       "Search": {
+         "type": "object",
+@@ -2068,10 +2068,10 @@
+           "picked_up_at": "2026-11-12T15:01:35.000Z"
+         }
+       },
+-      "CallAgent": {
++      "Identity": {
+         "type": "object",
+         "additionalProperties": false,
+-        "description": "Temporary caller configuration for this search. Does not create a saved agent or inherit values from the environment default. Omitted phoneNumber/name mean auto; omitted voice selects the current standard voice preset default. Null and empty supplied strings are invalid.",
++        "description": "Temporary caller configuration for this search. Does not create a saved identity or inherit values from the environment default. Omitted phoneNumber/name mean auto; omitted voice selects the current standard voice preset default. Null and empty supplied strings are invalid.",
+         "properties": {
+           "phoneNumber": {
+             "type": "string",
+@@ -2085,7 +2085,7 @@
+             "minLength": 1,
+             "maxLength": 100,
+             "pattern": "\\S",
+-            "description": "The agent’s own name. auto generates one name before calling and reuses it across this search. Otherwise provide a non-empty custom name."
++            "description": "The caller’s own name. auto generates one name before calling and reuses it across this search. Otherwise provide a non-empty custom name."
+           },
+           "behalfOf": {
+             "type": "object",
+@@ -2093,14 +2093,14 @@
+             "required": [
+               "name"
+             ],
+-            "description": "Who the agent represents. Omit the object when there is no beneficiary.",
++            "description": "Who the caller represents. Omit the object when there is no beneficiary.",
+             "properties": {
+               "name": {
+                 "type": "string",
+                 "minLength": 1,
+                 "maxLength": 100,
+                 "pattern": "\\S",
+-                "description": "Name of the person or organization represented by the agent."
++                "description": "Name of the person or organization represented by the caller."
+               },
+               "relationship": {
+                 "type": "string",
+@@ -2108,7 +2108,7 @@
+                 "minLength": 1,
+                 "maxLength": 200,
+                 "pattern": "\\S",
+-                "description": "The beneficiary’s relationship to the agent. Defaults to my colleague only when omitted."
++                "description": "The beneficiary’s relationship to the caller. Defaults to my colleague only when omitted."
+               }
+             }
+           },
+@@ -2117,7 +2117,7 @@
+             "minLength": 1,
+             "maxLength": 100,
+             "pattern": "^[a-z0-9][a-z0-9_-]{0,99}$",
+-            "description": "An active standard ElevenAgents voice key from Settings → Call agents. Copy the voice key from the voice selector. Omit to use the catalog default at acceptance. Display labels and raw provider voice IDs are not accepted."
++            "description": "An active standard ElevenAgents voice key from Settings → Identities. Copy the voice key from the voice selector. Omit to use the catalog default at acceptance. Display labels and raw provider voice IDs are not accepted."
+           },
+           "description": {
+             "type": "string",
+@@ -2161,7 +2161,7 @@
+         }
+       },
+       "TooLarge": {
+-        "description": "The request body exceeds 64 KiB. Shorten the query, output descriptions, call agent details, or metadata.",
++        "description": "The request body exceeds 64 KiB. Shorten the query, output descriptions, identity details, or metadata.",
+         "content": {
+           "application/json": {
+             "schema": {
+--- a/api-reference/create-search.mdx
++++ b/api-reference/create-search.mdx
+@@ -10,7 +10,9 @@
+ 
+ Optional `output` fields add structured values alongside the text answer. Choose **Structured answers** in the example menu to see the format.
+ 
+-Use `callAgentId` to select a saved caller or `callAgent` for temporary configuration. Supply only one; omitting both uses the environment's default agent. See [Call agents](/guides/call-agents) for names, caller numbers, beneficiaries and voice presets.
++The old `callAgent` and `callAgentId` fields are rejected, including retries with an existing idempotency key.
++
++Use `identityId` to select a saved caller or `identity` for temporary configuration. Supply only one; omitting both uses the environment's default identity. See [Identities](/guides/identities) for names, caller numbers, beneficiaries and voice presets.
+ 
+ `results` accepts 1–10 and caps call attempts to distinct sources. Finding fewer eligible sources is not itself a failure. Only sources with supported answers appear in `records`. A terminal search with no returned records is `failed` with `no_results`, unless a more specific search failure applies; an in-progress search remains `running`.
+ 
+--- a/docs.json
++++ b/docs.json
+@@ -29,7 +29,7 @@
+       {
+         "group": "Guides",
+         "pages": [
+-          "guides/call-agents",
++          "guides/identities",
+           "guides/webhooks",
+           "guides/pricing-and-queues",
+           "guides/errors"
+@@ -81,5 +81,11 @@
+   },
+   "fonts": {
+     "family": "Instrument Sans"
+-  }
++  },
++  "redirects": [
++    {
++      "source": "/guides/call-agents",
++      "destination": "/guides/identities"
++    }
++  ]
+ }

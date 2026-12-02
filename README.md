@@ -4,6 +4,12 @@ Developers supply a query and source count to `/v1/search`; Thred retrieves info
 
 Mintlify documentation for Thred, a search API, at `https://api.thred.dev`.
 
+The November 19 backend and dashboard publication retains that API origin and the
+versioned routes below. Maintainers should use the
+[production rollout record](../thred-phone-data/deployment/STATUS.md) for activation
+status and verification boundaries. A source/OpenAPI check is not evidence of a
+live call or payment, and these documentation edits do not publish the docs site.
+
 Keep reader-facing docs short and simple. Use one basic request-and-results flow, and let the generated API reference carry field details and language examples. Avoid duplicate examples and long implementation tutorials.
 
 Write for developers building apps and AI assistants. Lead with "Start building with Thred," explain that the API retrieves information over the phone, and guide readers to their first request. Frame use cases as things they can build.

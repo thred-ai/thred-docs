@@ -1,0 +1,95 @@
+---
+title: "Search errors"
+description: "Handle request failures and errors in saved search results."
+---
+
+Every search error contains two fields:
+
+```json
+{
+  "code": "internal_error",
+  "message": "The search could not finish correctly."
+}
+```
+
+Branch on `code`. `message` explains the problem for a person and can include safe validation guidance. Provider names, raw responses and diagnostic fields stay outside this contract.
+
+## Request errors
+
+A failed HTTP request returns `{ "error": { "code", "message" } }`. These errors describe the request itself, such as invalid input or unavailable search capacity.
+
+| Code | HTTP | Meaning |
+| --- | --- | --- |
+| `invalid_request` | 400 | Correct the indicated request field or JSON body. |
+| `unsupported_parameter` | 400 | Remove `cursor` and `limit`; search results are full snapshots. |
+| `request_too_large` | 413 | Reduce the request to the 64 KiB limit. |
+| `unauthorized` | 401 | Supply a valid API key for the intended environment. |
+| `forbidden` | 403 | The requested action is not permitted. |
+| `not_found` | 404 | The resource or endpoint is unavailable in this workspace and environment. |
+| `idempotency_conflict` | 409 | This idempotency key was used with different parameters. |
+| `payment_required` | 402 | Add funds before starting another search. |
+| `rate_limited` | 429 | A workspace or service backlog safety bound is full; honor `Retry-After`. Existing searches continue. |
+| `service_unavailable` | 503 | Search is currently unavailable. |
+| `internal_error` | 500 | An unexpected technical error prevented the request from completing. |
+
+Unknown technical failures return `internal_error`, rather than being classified as invalid input. When supplied, keep the `X-Request-ID` response header for troubleshooting.
+
+Exceeding the plan's search-start allowance or filling the shared call pool alone does not reject a valid funded search. It is accepted and waits in the queue. A backlog rejection creates no search or credit reservation. See [Pricing and limits](/guides/pricing-and-queues).
+
+## Errors inside an accepted search
+
+A successful GET returns HTTP `200` even if the saved search has `status: "failed"`. A valid settled search fails only when it returns no supported records; its top-level `error` gives the applicable reason. Completed searches omit top-level `error`. Current records contain only supported answers and have no source error field.
+
+| Search code | Meaning |
+| --- | --- |
+| `preparation_failed` | The search could not prepare its questions. |
+| `discovery_failed` | Source discovery could not finish. |
+| `deadline_exceeded` | The search reached its deadline without returning a supported record. |
+| `internal_error` | The search could not finish correctly, including an unavailable expected result. |
+| `no_results` | Processing ended without any supported returned records. |
+
+An in-progress search stays `running`, including while its records array is empty. When processing ends, zero returned records means `failed`, with the applicable specific error or `no_results`. A valid terminal search with answers is always `completed`, including after a deadline or cancellation, and omits top-level `error`. Individual source diagnostics remain private. Invalid or unreadable canonical data produces a read/migration error; it is not replaced with an empty response.
+
+## Source errors
+
+The following catalog documents legacy deliveries, not the current record shape.
+
+| Source code | Meaning |
+| --- | --- |
+| `preparation_failed` | The source could not be prepared for calling. |
+| `call_failed` | Call setup or execution failed. Detailed carrier and voice-provider causes remain in internal diagnostics. |
+| `transcript_unavailable` | A usable final transcript could not be obtained or verified. |
+| `extraction_failed` | The call answer could not be processed. |
+| `completeness_unverified` | Supported information exists, but complete coverage could not be verified. |
+| `deadline_exceeded` | This source could not finish before the search deadline. |
+| `no_usable_answer` | The source did not provide a usable requested answer. |
+| `result_too_large` | The source result exceeded the supported response size. |
+| `internal_error` | The source result could not be completed because of an unexpected technical failure. |
+
+These source codes apply only to historical frozen webhook payloads and private diagnostics. Current API responses omit sources without supported answers entirely. Supported answers with unresolved requested facts are returned as completed records without source errors; no separate empty-source list is exposed.
+
+## Retrying safely
+
+Correct invalid input before retrying. For `429` or `503`, wait before trying again and honor `Retry-After` when supplied. If acceptance is uncertain, retry the identical request with the same `Idempotency-Key`; a fresh key can start another search and place new calls.
+
+An error inside an accepted search does not request a retry. Continue polling only while `status` is `running`. Terminal errors do not automatically redial a source. Explicit cancellation stops further work and returns `completed` without a top-level error when supported records were retained. Otherwise it returns `failed` with the applicable specific error or `no_results`.
+
+## Earlier error codes
+
+The following names map to request/search errors or legacy source diagnostics. New integrations use current request and search-level errors; source rows apply only to older frozen deliveries.
+
+| Earlier code or cause | Canonical code |
+| --- | --- |
+| `not_configured`, `backend_unavailable`, `calling_unavailable`, `environment_unavailable`, `billing_unavailable` | `service_unavailable` for request failures |
+| `capacity_exceeded`, applicable request `limit_exceeded` | `rate_limited` |
+| `invalid_webhook` | `invalid_request` with `webhook_id` guidance |
+| `source_preparation_failed`, `search_preparation_failed`, `intro_generation_failed` | `preparation_failed` |
+| Provider-specific setup, dialing or bridge failures | `call_failed` |
+| `extraction_unavailable` | `extraction_failed` |
+| `transcript_not_finalized`, `transcript_changed`, `transcript_too_large`, `hosted_transcript_failed` | `transcript_unavailable` |
+| `no_usable_answers`, `answer_not_supported` on a source | `no_usable_answer` (source only) |
+| `source_metadata_too_large` | `result_too_large` |
+| `source_results_unavailable` or unknown technical errors | `internal_error` |
+| `canceled` on an explicitly canceled result | Source omitted; an empty canceled search uses `no_results` |
+
+Older aggregate `no_usable_answer`/`no_usable_answers` labels reflected answer quality. Individual no-answer sources are omitted. Current terminal responses are completed with at least one supported record and failed with none. Historical status correction preserves records, evidence and original charges; it does not rerun calls or answer extraction. Already queued [webhooks](/guides/webhooks) retain their original payload bytes and can contain earlier statuses or codes during an upgrade.

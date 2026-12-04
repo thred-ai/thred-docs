@@ -29,12 +29,13 @@
   --thred-code-fg: #f2f7f8;
   --thred-code-muted: #9bc4cf;
 
-  /* Brushed metallic CTA (.light-cta from spatial-hero.css) */
-  --cta-face: linear-gradient(112deg, #b5c1c7, #e1e7e9 27%, #f3f5f5 38%, #cbd4d8 53%, #acbbc2 74%, #d3dcdf);
+  /* Brushed metallic CTA (.light-cta / .hero-start from spatial-hero.css) */
+  --cta-face: linear-gradient(108deg, #a3b3bd, #dbe4e8 22%, #f9fafb 37%, #bbc9d1 54%, #e1e9ec 75%, #a3b3bd);
   --cta-grain: repeating-linear-gradient(0deg, #2e454e0b 0 1px, #ffffff26 1px 2px, transparent 2px 4px);
   --cta-border: #99a9b0;
   --cta-ink: #1d3942;
-  --cta-shadow: inset 0 1px #ffffffcd, inset 0 -1px #60737d70, 0 1px 2px rgba(32, 55, 64, 0.14);
+  --cta-shadow: inset 0 1px #ffffffed, inset 0 -1px #596f7a80, 0 1px 2px rgba(32, 55, 64, 0.16);
+  --cta-shadow-hover: inset 0 1px #fffffffa, inset 0 -1px #596f7a99, 0 3px 8px rgba(24, 107, 131, 0.16);
 
   /* Badge palette harmonized with ocean-teal */
   --thred-badge-shadow: rgba(29, 36, 38, 0.05);
@@ -84,11 +85,12 @@
   --thred-code-muted: #89b0bc;
 
   /* Brushed titanium dark metallic CTA */
-  --cta-face: linear-gradient(112deg, #1b3138, #2c4a54 27%, #395c68 38%, #223b43 53%, #182c33 74%, #27434d);
+  --cta-face: linear-gradient(108deg, #182c33, #2b4953 22%, #436c7a 37%, #223c45 54%, #315460 75%, #182c33);
   --cta-grain: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.12) 0 1px, rgba(255, 255, 255, 0.06) 1px 2px, transparent 2px 4px);
   --cta-border: #3d6370;
   --cta-ink: #edf6f8;
   --cta-shadow: inset 0 1px rgba(215, 242, 250, 0.22), inset 0 -1px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.32);
+  --cta-shadow-hover: inset 0 1px rgba(215, 242, 250, 0.34), inset 0 -1px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(58, 164, 193, 0.22);
 
   --thred-badge-shadow: rgba(0, 0, 0, 0.2);
   --thred-badge-neutral-bg: #152a31;
@@ -176,6 +178,10 @@ img.nav-logo {
   background: var(--thred-bg) !important;
 }
 
+#search-bar-entry:active {
+  transform: scale(0.992);
+}
+
 #navbar .navbar-link,
 #navbar a:not([id]):not(.select-none):not(#topbar-cta-button a) {
   color: var(--thred-muted);
@@ -190,38 +196,67 @@ img.nav-logo {
   color: var(--thred-teal);
 }
 
-/* Signature brushed metallic CTA (.light-cta from thred.ai) */
+/* Signature brushed metallic CTA with steel reflection sweep + scout swarm canvas */
 #topbar-cta-button a {
   position: relative;
   isolation: isolate;
+  overflow: hidden;
   min-height: 34px;
   padding: 6px 14px !important;
   border: 1px solid var(--cta-border) !important;
   border-radius: 7px !important;
-  background: var(--cta-grain), var(--cta-face) !important;
+  background-image: var(--cta-grain), var(--cta-face) !important;
+  background-position: 0 0, var(--steel-reflection, 25%) center !important;
+  background-size: auto, 165% 100% !important;
+  background-repeat: repeat, no-repeat !important;
   color: var(--cta-ink) !important;
   font-size: 13.5px !important;
   font-weight: 600 !important;
   box-shadow: var(--cta-shadow) !important;
-  transition: filter 160ms ease-out, transform 120ms ease-out;
+  transition: background-position 540ms ease-in-out, box-shadow 220ms ease-out, transform 120ms ease-out;
 }
 
-#topbar-cta-button a:hover {
-  filter: brightness(1.045);
+#topbar-cta-button a:hover,
+#topbar-cta-button a:focus-visible {
+  --steel-reflection: 78%;
+  box-shadow: var(--cta-shadow-hover) !important;
 }
 
 #topbar-cta-button a:active {
-  filter: brightness(0.96);
-  transform: translateY(0.5px);
+  transform: translateY(1px) scale(0.985);
 }
 
 #topbar-cta-button a > span {
+  position: relative;
+  z-index: 1;
   background: transparent !important;
   border-radius: inherit;
 }
 
 #topbar-cta-button a :is(span, svg) {
   color: inherit !important;
+}
+
+#topbar-cta-button a svg {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#topbar-cta-button a:hover svg {
+  transform: translateX(2.5px);
+}
+
+.thred-cta-swarm {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+#topbar-cta-button a[data-scout-flight]:hover .thred-cta-swarm {
+  visibility: visible;
 }
 
 #mobile-nav,
@@ -433,6 +468,7 @@ img.nav-logo {
   font-size: 12.5px !important;
   font-weight: 500 !important;
   box-shadow: none !important;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
 }
 
 #page-context-menu button:hover,
@@ -440,6 +476,12 @@ img.nav-logo {
 #header button[aria-label="More actions"]:hover {
   background: var(--thred-surface) !important;
   border-color: var(--thred-teal) !important;
+}
+
+#page-context-menu button:active,
+#header button[aria-label="Copy page"]:active,
+#header button[aria-label="More actions"]:active {
+  transform: scale(0.97);
 }
 
 :is(#content, #api-playground-2-operation-page) {
@@ -569,16 +611,38 @@ img.nav-logo {
    ========================================================================== */
 
 .card {
+  position: relative;
+  overflow: hidden;
   border: 1px solid var(--thred-hair) !important;
   border-radius: 12px !important;
   background: linear-gradient(135deg, var(--thred-surface), transparent 75%) !important;
   box-shadow: none !important;
-  transition: border-color 160ms ease, background-color 160ms ease, transform 140ms ease;
+  transition: border-color 180ms ease, background-color 180ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
+}
+
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(58, 164, 193, 0.13), transparent 70%);
+  transition: opacity 220ms ease;
 }
 
 .card:hover {
   border-color: var(--thred-teal) !important;
   background: linear-gradient(135deg, var(--thred-surface-pale), transparent 85%) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px -12px rgba(24, 107, 131, 0.25) !important;
+}
+
+.card:hover::after {
+  opacity: 1;
+}
+
+.card:active {
+  transform: translateY(0) scale(0.992);
 }
 
 [data-component-part="card-content-container"] {
@@ -590,6 +654,11 @@ img.nav-logo {
   height: 18px;
   color: var(--thred-teal) !important;
   fill: var(--thred-teal) !important;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card:hover [data-component-part="card-icon"] {
+  transform: translateY(-1px) scale(1.06);
 }
 
 :is(#content, #api-playground-2-operation-page) [data-component-part="card-title"] {
@@ -678,12 +747,43 @@ img.nav-logo {
 .code-block,
 .code-group,
 #content-container .not-prose:has(> section [data-component-part="code-block-root"]) {
+  position: relative;
+  isolation: isolate;
   border: 1px solid var(--thred-code-border) !important;
   border-radius: 8px !important;
   background: var(--thred-code-bg) !important;
   color: var(--thred-code-fg) !important;
   box-shadow: none !important;
   overflow: hidden;
+}
+
+/* Pixel-teal copy sweep wave (ported from thred.ai spatial-hero.css) */
+.thred-copy-sweep {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.thred-copy-sweep::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent, rgb(25 178 161 / 0.22) 50%, rgb(31 193 174 / 0.44)) left / calc(100% - 24px) 100% no-repeat,
+    url("/images/copy-sweep-front.svg") right top / 24px 40px repeat-y;
+  animation: thred-copy-sweep 1.35s linear both;
+}
+
+@keyframes thred-copy-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
 }
 
 #content-container .code-block-background {
@@ -700,6 +800,11 @@ img.nav-logo {
 
 :is(.code-block, .code-group, #content-container .not-prose:has(> section [data-component-part="code-block-root"])) :is(button, [role="tab"]) {
   color: var(--thred-code-muted) !important;
+  transition: color 140ms ease, background-color 140ms ease, transform 110ms ease;
+}
+
+:is(.code-block, .code-group, #content-container .not-prose:has(> section [data-component-part="code-block-root"])) button:active {
+  transform: scale(0.92);
 }
 
 :is(.code-block, .code-group, #content-container .not-prose:has(> section [data-component-part="code-block-root"])) :is(button:hover, [role="tab"]:hover, [role="tab"][aria-selected="true"]) {
@@ -772,6 +877,31 @@ pre code {
   border: 1px solid var(--thred-hair);
   border-radius: 10px;
   background: linear-gradient(135deg, var(--thred-surface), transparent 75%);
+  transition: border-color 160ms ease;
+}
+
+#pagination:hover {
+  border-color: color-mix(in srgb, var(--thred-teal) 55%, var(--thred-hair));
+}
+
+#pagination a {
+  transition: color 150ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#pagination a:active {
+  transform: scale(0.985);
+}
+
+#pagination a svg {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#pagination a:first-child:hover svg {
+  transform: translateX(-2.5px);
+}
+
+#pagination a:last-child:hover svg {
+  transform: translateX(2.5px);
 }
 
 #pagination a > div {
@@ -920,4 +1050,19 @@ button:focus-visible,
 input:focus-visible {
   outline: 2px solid var(--thred-teal);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .thred-cta-swarm,
+  .thred-copy-sweep {
+    display: none !important;
+  }
 }

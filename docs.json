@@ -3,9 +3,9 @@
   "theme": "mint",
   "name": "Thred",
   "colors": {
-    "primary": "#3AA4C1",
+    "primary": "#186B83",
     "light": "#5CC0DB",
-    "dark": "#2585A0"
+    "dark": "#155C72"
   },
   "navigation": {
     "groups": [
@@ -46,13 +46,13 @@
   },
   "favicon": "/logo/thred.svg",
   "logo": {
-    "light": "/logo/thred.svg",
-    "dark": "/logo/thred.svg"
+    "light": "/logo/thred-lockup.png",
+    "dark": "/logo/thred-lockup.png"
   },
   "background": {
     "color": {
-      "light": "#F2F2F2",
-      "dark": "#303030"
+      "light": "#FFFFFF",
+      "dark": "#0D181C"
     }
   },
   "description": "Build apps and AI assistants with information gathered over the phone.",
@@ -85,7 +85,7 @@
   "styling": {
     "codeblocks": {
       "theme": {
-        "light": "github-light",
+        "light": "github-dark-dimmed",
         "dark": "github-dark-dimmed"
       }
     }
@@ -105,7 +105,13 @@
     }
   },
   "fonts": {
-    "family": "Instrument Sans"
+    "heading": {
+      "family": "Darker Grotesque",
+      "weight": 500
+    },
+    "body": {
+      "family": "DM Sans"
+    }
   },
   "redirects": [
     {

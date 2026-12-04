@@ -153,6 +153,7 @@ textarea {
   border-bottom: 1px solid var(--thred-hair) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+  transition: none !important;
 }
 
 img.nav-logo {
@@ -459,6 +460,18 @@ img.nav-logo {
   line-height: 1.55;
 }
 
+#header > div > p,
+#header .prose p {
+  color: var(--thred-muted) !important;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+/* Endpoint path bar slashes & segments: consistent contrast in light & dark */
+#api-playground-2-operation-page .text-gray-400 {
+  color: var(--thred-muted) !important;
+}
+
 #page-context-menu button,
 #header button[aria-label="Copy page"],
 #header button[aria-label="More actions"] {
@@ -591,19 +604,34 @@ img.nav-logo {
 }
 
 /* ==========================================================================
-   Tabs
+   Tabs (MDX <Tabs> & OpenAPI Option 1 / Option 2)
    ========================================================================== */
 
-[data-component-part="tab"] {
+[data-component-part="tab"],
+#content-area [role="tablist"] [role="tab"]:not(.code-group [role="tab"]):not(.code-block [role="tab"]),
+#content-area [role="tablist"] [role="tab"]:not(.code-group [role="tab"]):not(.code-block [role="tab"]) > * {
   position: relative;
-  color: var(--thred-muted);
+  color: var(--thred-muted) !important;
   font-size: 13.5px;
   font-weight: 500;
+  transition: color 140ms ease, border-color 140ms ease;
 }
 
-[data-component-part="tab"][aria-selected="true"] {
+[data-component-part="tab"]:hover,
+#content-area [role="tablist"] [role="tab"]:not(.code-group [role="tab"]):not(.code-block [role="tab"]):hover,
+#content-area [role="tablist"] [role="tab"]:not(.code-group [role="tab"]):not(.code-block [role="tab"]):hover > * {
+  color: var(--thred-ink) !important;
+}
+
+[data-component-part="tab"][aria-selected="true"],
+#content-area [role="tablist"] [role="tab"][aria-selected="true"]:not(.code-group [role="tab"]):not(.code-block [role="tab"]),
+#content-area [role="tablist"] [role="tab"][aria-selected="true"]:not(.code-group [role="tab"]):not(.code-block [role="tab"]) > * {
   color: var(--thred-teal-dark) !important;
-  border-bottom: 2px solid var(--thred-teal) !important;
+}
+
+[data-component-part="tab"][aria-selected="true"],
+#content-area [role="tablist"] [role="tab"][aria-selected="true"]:not(.code-group [role="tab"]):not(.code-block [role="tab"]) > div {
+  border-bottom-color: var(--thred-teal) !important;
 }
 
 /* ==========================================================================
@@ -746,6 +774,7 @@ img.nav-logo {
 
 .code-block,
 .code-group,
+.not-prose:has(.code-block-background),
 #content-container .not-prose:has(> section [data-component-part="code-block-root"]) {
   position: relative;
   isolation: isolate;
@@ -786,32 +815,45 @@ img.nav-logo {
   }
 }
 
-#content-container .code-block-background {
+#content-container .code-block-background,
+.not-prose .code-block-background {
   background: var(--thred-code-bg) !important;
   color: var(--thred-code-fg) !important;
   border-radius: inherit;
 }
 
-/* Ensure code block headers, tabs, language pickers & copy icons stay legible on #12323B in light mode */
-:is(.code-block, .code-group, #content-container .not-prose:has(> section [data-component-part="code-block-root"])) :is([data-component-part="code-block-header"], [data-component-part="code-group-tab-bar"], [role="tablist"]) {
+/* Code block & OpenAPI example headers: uniform dark ocean-teal surface + high-contrast text in BOTH light and dark mode */
+:is(.code-block, .code-group, .not-prose:has(.code-block-background), #content-container .not-prose:has(> section [data-component-part="code-block-root"])) :is([data-component-part="code-block-header"], [data-component-part="code-group-tab-bar"], [role="tablist"]),
+.not-prose:has(.code-block-background) > div:first-child:not(.code-block-background) {
   background: var(--thred-code-header) !important;
-  border-bottom-color: var(--thred-code-border) !important;
+  border-bottom: 1px solid var(--thred-code-border) !important;
+  color: var(--thred-code-fg) !important;
 }
 
-:is(.code-block, .code-group, #content-container .not-prose:has(> section [data-component-part="code-block-root"])) :is(button, [role="tab"]) {
+/* Titles / filenames inside code headers (fixes black text-gray-950 on dark header in light mode) */
+:is([data-component-part="code-block-header"], [data-component-part="code-group-tab-bar"]) :is(span, div, p):not(button *):not([role="tab"] *) {
+  color: var(--thred-code-fg) !important;
+}
+
+/* Buttons, language pickers, status pickers, tabs, and copy icons inside dark code headers */
+:is(.code-block, .code-group, .not-prose:has(.code-block-background), #content-container .not-prose:has(> section [data-component-part="code-block-root"])) :is(button, button *, [role="tab"], [role="tab"] *) {
   color: var(--thred-code-muted) !important;
   transition: color 140ms ease, background-color 140ms ease, transform 110ms ease;
 }
 
-:is(.code-block, .code-group, #content-container .not-prose:has(> section [data-component-part="code-block-root"])) button:active {
+:is(.code-block, .code-group, .not-prose:has(.code-block-background), #content-container .not-prose:has(> section [data-component-part="code-block-root"])) .code-block-copy-button svg {
+  opacity: 1 !important;
+}
+
+:is(.code-block, .code-group, .not-prose:has(.code-block-background), #content-container .not-prose:has(> section [data-component-part="code-block-root"])) button:active {
   transform: scale(0.92);
 }
 
-:is(.code-block, .code-group, #content-container .not-prose:has(> section [data-component-part="code-block-root"])) :is(button:hover, [role="tab"]:hover, [role="tab"][aria-selected="true"]) {
+:is(.code-block, .code-group, .not-prose:has(.code-block-background), #content-container .not-prose:has(> section [data-component-part="code-block-root"])) :is(button:hover, button:hover *, [role="tab"]:hover, [role="tab"]:hover *, [role="tab"][aria-selected="true"], [role="tab"][aria-selected="true"] *) {
   color: var(--thred-code-fg) !important;
 }
 
-:is(.code-block, .code-group, #content-container .not-prose:has(> section [data-component-part="code-block-root"])) [role="tab"][aria-selected="true"] {
+:is(.code-block, .code-group, .not-prose:has(.code-block-background), #content-container .not-prose:has(> section [data-component-part="code-block-root"])) [role="tab"][aria-selected="true"] {
   border-bottom-color: var(--thred-brand) !important;
 }
 
@@ -855,6 +897,11 @@ pre code {
   font-size: 13px;
 }
 
+#table-of-contents-layout h2,
+#table-of-contents-layout button {
+  color: var(--thred-ink) !important;
+}
+
 #table-of-contents a:hover {
   color: var(--thred-ink);
 }
@@ -863,6 +910,24 @@ pre code {
 #table-of-contents a[aria-current="true"] {
   color: var(--thred-teal) !important;
   font-weight: 500;
+}
+
+/* Harmonize Mintlify dropdown menus (theme switcher, More actions, cURL/200 selectors) across light & dark */
+[role="menu"],
+[role="listbox"]:not([role="dialog"] [role="listbox"]) {
+  background: var(--thred-bg) !important;
+  border-color: var(--thred-hair) !important;
+  color: var(--thred-ink) !important;
+}
+
+[role="menu"] [role="menuitem"],
+[role="listbox"]:not([role="dialog"] [role="listbox"]) [role="option"] {
+  color: var(--thred-ink) !important;
+}
+
+[role="menu"] [role="menuitem"]:hover,
+[role="listbox"]:not([role="dialog"] [role="listbox"]) [role="option"]:hover {
+  background: var(--thred-hover) !important;
 }
 
 #pagination a,
@@ -884,8 +949,17 @@ pre code {
   border-color: color-mix(in srgb, var(--thred-teal) 55%, var(--thred-hair));
 }
 
-#pagination a {
+#pagination a,
+#pagination a > div,
+#pagination a span {
+  color: var(--thred-ink) !important;
   transition: color 150ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#pagination a:hover,
+#pagination a:hover > div,
+#pagination a:hover span {
+  color: var(--thred-teal) !important;
 }
 
 #pagination a:active {
@@ -912,6 +986,16 @@ pre code {
   border-top-color: var(--thred-hair) !important;
   padding-top: 24px !important;
   padding-bottom: 24px !important;
+}
+
+#footer a,
+#footer span {
+  color: var(--thred-muted) !important;
+}
+
+#footer a:hover,
+#footer a:hover span {
+  color: var(--thred-ink) !important;
 }
 
 /* ==========================================================================

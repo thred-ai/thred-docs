@@ -1047,9 +1047,25 @@ pre code {
 
 a:focus-visible,
 button:focus-visible,
-input:focus-visible {
+input:not([class*="outline-0"]):not([class*="outline-hidden"]):not(#search-input):focus-visible {
   outline: 2px solid var(--thred-teal);
   outline-offset: 2px;
+}
+
+/* Search modal input sits inside a rounded shell; style the shell instead of drawing a square outline */
+#search-input,
+#search-input:focus,
+#search-input:focus-visible,
+[role="dialog"] input:focus,
+[role="dialog"] input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+[role="dialog"] div:has(> #search-input:focus) {
+  border-color: var(--thred-teal) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--thred-teal) 14%, transparent) !important;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
 @media (prefers-reduced-motion: reduce) {

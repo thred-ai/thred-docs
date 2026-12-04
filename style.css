@@ -815,6 +815,39 @@ img.nav-logo {
   }
 }
 
+/* Top-to-bottom pixel-teal copy sweep across the page on "Copy page" */
+.thred-page-copy-sweep {
+  position: fixed;
+  z-index: 25;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.thred-page-copy-sweep::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, transparent, rgb(25 178 161 / 0.14) 50%, rgb(31 193 174 / 0.3)) top / 100% calc(100% - 24px) no-repeat,
+    url("/images/copy-sweep-front-down.svg") left bottom / 40px 24px repeat-x;
+  animation: thred-page-copy-sweep 1.35s linear both;
+}
+
+.dark .thred-page-copy-sweep::before {
+  background:
+    linear-gradient(180deg, transparent, rgb(25 178 161 / 0.22) 50%, rgb(31 193 174 / 0.42)) top / 100% calc(100% - 24px) no-repeat,
+    url("/images/copy-sweep-front-down.svg") left bottom / 40px 24px repeat-x;
+}
+
+@keyframes thred-page-copy-sweep {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+
 #content-container .code-block-background,
 .not-prose .code-block-background {
   background: var(--thred-code-bg) !important;
@@ -1162,7 +1195,8 @@ input:not([class*="outline-0"]):not([class*="outline-hidden"]):not(#search-input
   }
 
   .thred-cta-swarm,
-  .thred-copy-sweep {
+  .thred-copy-sweep,
+  .thred-page-copy-sweep {
     display: none !important;
   }
 }

@@ -340,14 +340,67 @@
     window.setTimeout(cleanup, 1800);
   }
 
+  function triggerPageCopySweep() {
+    if (!prefersMotion()) return;
+    document.querySelector(".thred-page-copy-sweep")?.remove();
+    const navbar = document.getElementById("navbar");
+    const container =
+      document.getElementById("content-container") || document.body;
+    const navRect = navbar ? navbar.getBoundingClientRect() : null;
+    const containerRect = container.getBoundingClientRect();
+    const top = navRect ? Math.max(0, Math.round(navRect.bottom)) : 0;
+    const left = Math.max(0, Math.round(containerRect.left));
+    const width = Math.max(0, Math.round(containerRect.width));
+    if (!width) return;
+
+    const sweep = document.createElement("div");
+    sweep.className = "thred-page-copy-sweep";
+    sweep.setAttribute("aria-hidden", "true");
+    sweep.style.top = `${top}px`;
+    sweep.style.left = `${left}px`;
+    sweep.style.width = `${width}px`;
+    sweep.style.bottom = "0px";
+
+    const cleanup = () => sweep.remove();
+    sweep.addEventListener("animationend", cleanup, { once: true });
+    sweep.addEventListener("animationcancel", cleanup, { once: true });
+    document.body.append(sweep);
+    window.setTimeout(cleanup, 1800);
+  }
+
   document.addEventListener(
     "click",
     (event) => {
-      const btn = event.target?.closest?.(
-        'button[aria-label*="copy" i], button[title*="copy" i]',
-      );
+      const target = event.target;
+      const menuItem = target?.closest?.('[role="menuitem"]');
+      if (menuItem) {
+        const text = (menuItem.textContent || "").trim().toLowerCase();
+        if (text.startsWith("copy page")) {
+          triggerPageCopySweep();
+          return;
+        }
+      }
+
+      const btn = target?.closest?.("button");
       if (!btn) return;
-      if (btn.closest("#page-context-menu, #header")) return;
+      const aria = (
+        btn.getAttribute("aria-label") ||
+        btn.getAttribute("title") ||
+        ""
+      )
+        .trim()
+        .toLowerCase();
+      const text = (btn.textContent || "").trim().toLowerCase();
+      const isCopyPageBtn =
+        aria.includes("copy page") ||
+        (btn.closest("#page-context-menu, #header") &&
+          !aria.includes("more actions") &&
+          (aria.includes("copy") || text.includes("copy page")));
+      if (isCopyPageBtn) {
+        triggerPageCopySweep();
+        return;
+      }
+      if (!aria.includes("copy")) return;
       const codeRoot = btn.closest(
         '.code-block, .code-group, [data-component-part="code-block-root"], .not-prose',
       );

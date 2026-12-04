@@ -8,7 +8,7 @@ openapi: "api-reference/openapi.json GET /v1/search/{id}"
 
 Read the current status and all supported answers using the search `id` returned at creation.
 
-Answers are in `records[].content`, alongside source details, evidence and call timing. Each record has a `score` from 0 to 1 for how well it answers the search, and records are sorted by score, highest first. `cost_minor` is what that record cost in USD cents, based on its score (see [Pricing and limits](/guides/pricing-and-queues)). Each GET returns the full current snapshot; replace the previous snapshot or reconcile by record ID. Results are not paginated.
+Answers are in `records[].content`, alongside source details, evidence and call timing. Each record has a `score` from 0 to 1 for how well it answers the search, and records are sorted by score, highest first. `cost_minor` is what that record cost in USD cents (1 credit = 1 cent): `20` for an indexed record or `50` for a phone call record (see [Pricing and limits](/guides/pricing-and-queues)). Each GET returns the full current snapshot; replace the previous snapshot or reconcile by record ID. Results are not paginated.
 
 `content` summarizes the confirmed answer and any useful alternatives from that source. For example: "The library has no study room available at 9am, but a room is available at 4pm that day." Both facts are supported by the call's evidence and appear in one record. An alternative does not mean the original request was satisfied.
 

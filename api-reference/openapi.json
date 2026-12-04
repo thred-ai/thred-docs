@@ -167,7 +167,7 @@
                       "failed": 0,
                       "elapsed_job_ms": 240000,
                       "billable_records": 2,
-                      "billed_minor": 30,
+                      "billed_minor": 100,
                       "completed_records": 0,
                       "partial_records": 0,
                       "legacy_records": 0,
@@ -180,14 +180,14 @@
                     "currency": "USD",
                     "unit": "returned_record",
                     "billable_records": 2,
-                    "billed_minor": 30,
+                    "billed_minor": 100,
                     "completed_records": 0,
                     "partial_records": 0,
                     "legacy_records": 0,
                     "attribution": "search_created_date",
                     "cost_status": "incurred_usage_not_invoice_payment",
                     "returned_records": 2,
-                    "current_price_minor": 15,
+                    "current_price_minor": 50,
                     "plan_catalog_version": "billing-plans-v2",
                     "plan_catalog_ready": true,
                     "effective_plan_id": "free",
@@ -390,7 +390,7 @@
                         {
                           "id": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q",
                           "score": 0.92,
-                          "cost_minor": 25,
+                          "cost_minor": 50,
                           "source": {
                             "details": {
                               "name": "Example Electronics",
@@ -416,7 +416,7 @@
                         {
                           "id": "rcd_k17b3a1s4c6d8e0f2g5h7j9k1m3n5p7q",
                           "score": 0.92,
-                          "cost_minor": 25,
+                          "cost_minor": 50,
                           "source": {
                             "details": {
                               "name": "Example Games",
@@ -454,7 +454,7 @@
                         {
                           "id": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q",
                           "score": 0.92,
-                          "cost_minor": 25,
+                          "cost_minor": 50,
                           "source": {
                             "details": {
                               "name": "Example Electronics",
@@ -506,7 +506,7 @@
                         {
                           "id": "rcd_legacy_source",
                           "score": 0.92,
-                          "cost_minor": 25,
+                          "cost_minor": 50,
                           "source": {
                             "details": {
                               "name": "Example Historic Shop",
@@ -540,7 +540,7 @@
                         {
                           "id": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q",
                           "score": 0.92,
-                          "cost_minor": 25,
+                          "cost_minor": 50,
                           "source": {
                             "details": {
                               "name": "Example Electronics",
@@ -594,7 +594,7 @@
                         {
                           "id": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q",
                           "score": 0.92,
-                          "cost_minor": 25,
+                          "cost_minor": 50,
                           "source": {
                             "details": {
                               "name": "Example Electronics",
@@ -1062,7 +1062,7 @@
                 "type": "integer",
                 "nullable": true,
                 "minimum": 1,
-                "description": "Current effective plan record rate in USD cents, or null while the catalog is unavailable. Historical charges retain their accepted prices."
+                "description": "Current effective plan phone call record rate in USD cents (1 credit = 1 cent), or null while the catalog is unavailable. Historical charges retain their accepted prices."
               },
               "returned_records": {
                 "type": "integer",
@@ -1301,7 +1301,7 @@
             {
               "id": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q",
               "score": 0.92,
-              "cost_minor": 25,
+              "cost_minor": 50,
               "source": {
                 "details": {
                   "name": "Example Electronics",
@@ -1327,7 +1327,7 @@
             {
               "id": "rcd_k17b3a1s4c6d8e0f2g5h7j9k1m3n5p7q",
               "score": 0.92,
-              "cost_minor": 25,
+              "cost_minor": 50,
               "source": {
                 "details": {
                   "name": "Example Games",
@@ -1372,17 +1372,19 @@
             "example": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q"
           },
           "score": {
-            "type": ["number", "null"],
+            "type": "number",
+            "nullable": true,
             "minimum": 0,
             "maximum": 1,
             "description": "How well this record answers the search, from 0 to 1 (higher is better). Based on how many requested facts the call answered, whether the answer covers the full scope and meets the query's constraints, optional details answered, and supporting evidence. Records are sorted by score, highest first. Null only for older records that have not been scored.",
             "example": 0.92
           },
           "cost_minor": {
-            "type": ["integer", "null"],
+            "type": "integer",
+            "nullable": true,
             "minimum": 0,
-            "description": "What this record cost, in USD cents (25 for searches accepted from December 1, 2026; earlier searches keep their original price). Null when the search is not billed.",
-            "example": 25
+            "description": "What this record cost, in USD cents (1 credit = 1 cent): 20 for an indexed record or 50 for a phone call record; earlier searches keep their original price. Null when the search is not billed.",
+            "example": 50
           },
           "source": {
             "$ref": "#/components/schemas/SearchSource"
@@ -1396,7 +1398,7 @@
         "example": {
           "id": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q",
           "score": 0.92,
-          "cost_minor": 25,
+          "cost_minor": 50,
           "source": {
             "details": {
               "name": "Example Electronics",

@@ -1,11 +1,11 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "maple",
+  "theme": "mint",
   "name": "Thred",
   "colors": {
     "primary": "#3AA4C1",
-    "light": "#3AA4C1",
-    "dark": "#3AA4C1"
+    "light": "#5CC0DB",
+    "dark": "#2585A0"
   },
   "navigation": {
     "groups": [
@@ -51,18 +51,44 @@
   },
   "background": {
     "color": {
-      "light": "#FFFFFF",
-      "dark": "#1D1D1D"
+      "light": "#F2F2F2",
+      "dark": "#303030"
     }
   },
   "description": "Build apps and AI assistants with information gathered over the phone.",
   "navbar": {
     "links": [
       {
+        "label": "Community",
+        "href": "https://discord.gg/p2vf4NAVUv"
+      },
+      {
         "label": "Website",
         "href": "https://thred.ai"
       }
+    ],
+    "primary": {
+      "type": "button",
+      "label": "Dashboard",
+      "href": "https://dashboard.thred.ai"
+    }
+  },
+  "contextual": {
+    "options": [
+      "copy",
+      "view",
+      "chatgpt",
+      "claude",
+      "cursor"
     ]
+  },
+  "styling": {
+    "codeblocks": {
+      "theme": {
+        "light": "github-light",
+        "dark": "github-dark-dimmed"
+      }
+    }
   },
   "api": {
     "openapi": "api-reference/openapi.json",

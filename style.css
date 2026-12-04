@@ -876,15 +876,15 @@ img.nav-logo {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, transparent, rgb(25 178 161 / 0.14) 50%, rgb(31 193 174 / 0.3)) top / 100% calc(100% - 24px) no-repeat,
-    url("/images/copy-sweep-front-down.svg") left bottom / 40px 24px repeat-x;
-  animation: thred-page-copy-sweep 1.35s linear both;
+    linear-gradient(180deg, transparent, rgb(25 178 161 / 0.14) 52%, rgb(31 193 174 / 0.34)) top / 100% calc(100% - 42px) no-repeat,
+    url("/images/copy-sweep-front-down.svg") left bottom / 60px 42px repeat-x;
+  animation: thred-page-copy-sweep 1.75s linear both;
 }
 
 .dark .thred-page-copy-sweep::before {
   background:
-    linear-gradient(180deg, transparent, rgb(25 178 161 / 0.22) 50%, rgb(31 193 174 / 0.42)) top / 100% calc(100% - 24px) no-repeat,
-    url("/images/copy-sweep-front-down.svg") left bottom / 40px 24px repeat-x;
+    linear-gradient(180deg, transparent, rgb(25 178 161 / 0.22) 52%, rgb(31 193 174 / 0.44)) top / 100% calc(100% - 42px) no-repeat,
+    url("/images/copy-sweep-front-down.svg") left bottom / 60px 42px repeat-x;
 }
 
 @keyframes thred-page-copy-sweep {

@@ -370,7 +370,7 @@
     sweep.addEventListener("animationend", cleanup, { once: true });
     sweep.addEventListener("animationcancel", cleanup, { once: true });
     document.body.append(sweep);
-    window.setTimeout(cleanup, 2200);
+    window.setTimeout(cleanup, 2400);
   }
 
   document.addEventListener(

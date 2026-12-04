@@ -344,21 +344,26 @@
     if (!prefersMotion()) return;
     document.querySelector(".thred-page-copy-sweep")?.remove();
     const navbar = document.getElementById("navbar");
+    const sidebar = document.getElementById("sidebar");
     const container =
       document.getElementById("content-container") || document.body;
     const navRect = navbar ? navbar.getBoundingClientRect() : null;
+    const sidebarRect =
+      sidebar && sidebar.getBoundingClientRect().width > 0
+        ? sidebar.getBoundingClientRect()
+        : null;
     const containerRect = container.getBoundingClientRect();
     const top = navRect ? Math.max(0, Math.round(navRect.bottom)) : 0;
-    const left = Math.max(0, Math.round(containerRect.left));
-    const width = Math.max(0, Math.round(containerRect.width));
-    if (!width) return;
+    const left = sidebarRect
+      ? Math.max(0, Math.round(sidebarRect.right))
+      : Math.max(0, Math.round(containerRect.left));
 
     const sweep = document.createElement("div");
     sweep.className = "thred-page-copy-sweep";
     sweep.setAttribute("aria-hidden", "true");
     sweep.style.top = `${top}px`;
     sweep.style.left = `${left}px`;
-    sweep.style.width = `${width}px`;
+    sweep.style.right = "0px";
     sweep.style.bottom = "0px";
 
     const cleanup = () => sweep.remove();

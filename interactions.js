@@ -366,11 +366,52 @@
     sweep.style.right = "0px";
     sweep.style.bottom = "0px";
 
-    const cleanup = () => sweep.remove();
-    sweep.addEventListener("animationend", cleanup, { once: true });
-    sweep.addEventListener("animationcancel", cleanup, { once: true });
+    const wave = document.createElement("div");
+    wave.className = "thred-page-copy-sweep-wave";
+
+    const tail = document.createElement("div");
+    tail.className = "thred-page-copy-sweep-tail";
+
+    const edge = document.createElement("div");
+    edge.className = "thred-page-copy-sweep-edge";
+
+    const paneWidth = Math.max(180, window.innerWidth - left);
+    const cols = Math.ceil(paneWidth / 18) + 1;
+    const heights = [18, 24, 12, 22, 10, 20, 26, 14, 22, 16];
+    for (let i = 0; i < cols; i++) {
+      const col = document.createElement("span");
+      col.className = "thred-px-col";
+
+      const bar = document.createElement("span");
+      bar.className = "thred-px-bar";
+      const h = heights[i % heights.length] + Math.round((Math.random() - 0.5) * 4);
+      bar.style.height = `${Math.max(8, Math.min(26, h))}px`;
+      bar.style.setProperty("--dur", `${320 + Math.round(Math.random() * 140)}ms`);
+      bar.style.setProperty("--delay", `-${Math.round(Math.random() * 640)}ms`);
+      col.append(bar);
+
+      if (i % 2 === 0 || Math.random() < 0.35) {
+        const sq = document.createElement("span");
+        sq.className = "thred-px-sq";
+        sq.style.top = `${16 + Math.round(Math.random() * 8)}px`;
+        sq.style.setProperty("--sq-dur", `${280 + Math.round(Math.random() * 130)}ms`);
+        sq.style.setProperty("--sq-delay", `-${Math.round(Math.random() * 560)}ms`);
+        col.append(sq);
+      }
+      edge.append(col);
+    }
+
+    wave.append(tail, edge);
+    sweep.append(wave);
+
+    const cleanup = (e) => {
+      if (e && e.target !== wave) return;
+      sweep.remove();
+    };
+    wave.addEventListener("animationend", cleanup);
+    wave.addEventListener("animationcancel", cleanup);
     document.body.append(sweep);
-    window.setTimeout(cleanup, 2400);
+    window.setTimeout(() => sweep.remove(), 2400);
   }
 
   document.addEventListener(

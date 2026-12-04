@@ -871,19 +871,86 @@ img.nav-logo {
   pointer-events: none;
 }
 
-.thred-page-copy-sweep::before {
-  content: "";
+.thred-page-copy-sweep-wave {
   position: absolute;
   inset: 0;
+  display: flex;
+  flex-direction: column;
   opacity: 0.36;
-  background:
-    linear-gradient(180deg, rgba(25, 178, 161, 0) 0%, rgba(25, 178, 161, 0.52) 56%, #1fc1ae 100%) top / 100% calc(100% - 45px) no-repeat,
-    url("/images/copy-sweep-front-down.svg") left bottom / 180px 46px repeat-x;
+  will-change: transform;
   animation: thred-page-copy-sweep 1.85s linear both;
 }
 
-.dark .thred-page-copy-sweep::before {
+.dark .thred-page-copy-sweep-wave {
   opacity: 0.44;
+}
+
+.thred-page-copy-sweep-tail {
+  flex: 1 1 auto;
+  background: linear-gradient(
+    180deg,
+    rgba(25, 178, 161, 0) 0%,
+    rgba(25, 178, 161, 0.5) 56%,
+    #1fc1ae 100%
+  );
+}
+
+.thred-page-copy-sweep-edge {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  flex: 0 0 42px;
+  height: 42px;
+  margin-top: -1px;
+}
+
+.thred-px-col {
+  position: relative;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 42px;
+}
+
+.thred-px-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 18px;
+  background: #1fc1ae;
+  transform-origin: top center;
+  will-change: transform;
+  animation: thred-px-reach var(--dur, 380ms) ease-in-out var(--delay, 0ms) infinite alternate;
+}
+
+.thred-px-sq {
+  position: absolute;
+  left: 0;
+  width: 18px;
+  height: 18px;
+  background: #1fc1ae;
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: thred-px-pop var(--sq-dur, 340ms) ease-in-out var(--sq-delay, 0ms) infinite alternate;
+}
+
+@keyframes thred-px-reach {
+  from {
+    transform: scaleY(0.2);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes thred-px-pop {
+  from {
+    transform: translateY(-8px) scale(0.2);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(4px) scale(1);
+    opacity: 1;
+  }
 }
 
 @keyframes thred-page-copy-sweep {

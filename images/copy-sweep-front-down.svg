@@ -1,56 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="120" height="72" viewBox="0 0 120 72">
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="46" viewBox="0 0 180 46">
   <style>
     .col {
-      animation: reach 380ms ease-in-out infinite alternate;
+      animation: reach 400ms ease-in-out infinite alternate;
       transform-origin: top;
     }
     .pixel {
-      animation: pulse-drop 340ms ease-in-out infinite alternate;
-      transform-box: fill-box;
-      transform-origin: center;
-    }
-    .spark {
-      animation: blink-drift 300ms ease-in-out infinite alternate;
+      animation: pop-pixel 340ms ease-in-out infinite alternate;
       transform-box: fill-box;
       transform-origin: center;
     }
     @keyframes reach {
-      from { transform: scaleY(.12); opacity: .45; }
-      to { transform: scaleY(1); opacity: .88; }
+      from { transform: scaleY(.22); }
+      to { transform: scaleY(1); }
     }
-    @keyframes pulse-drop {
-      from { transform: translateY(-14px) scale(.45); opacity: .1; }
-      to { transform: translateY(10px) scale(1); opacity: .95; }
-    }
-    @keyframes blink-drift {
-      from { transform: translateY(-10px) scale(.35); opacity: 0; }
-      to { transform: translateY(14px) scale(1); opacity: .92; }
+    @keyframes pop-pixel {
+      from { transform: translateY(-8px) scale(.2); opacity: 0; }
+      to { transform: translateY(4px) scale(1); opacity: 1; }
     }
   </style>
-  <g fill="#19b2a1" shape-rendering="crispEdges">
-    <rect class="col" x="0" width="12" height="40"/>
-    <rect class="col" x="12" width="12" height="52" style="animation-delay:-110ms"/>
-    <rect class="col" x="24" width="12" height="28" style="animation-delay:-240ms"/>
-    <rect class="col" x="36" width="12" height="48" style="animation-delay:-360ms"/>
-    <rect class="col" x="48" width="12" height="24" style="animation-delay:-480ms"/>
-    <rect class="col" x="60" width="12" height="44" style="animation-delay:-300ms"/>
-    <rect class="col" x="72" width="12" height="56" style="animation-delay:-170ms"/>
-    <rect class="col" x="84" width="12" height="28" style="animation-delay:-50ms"/>
-    <rect class="col" x="96" width="12" height="48" style="animation-delay:-540ms"/>
-    <rect class="col" x="108" width="12" height="36" style="animation-delay:-640ms"/>
-  </g>
   <g fill="#1fc1ae" shape-rendering="crispEdges">
-    <rect class="pixel" x="0" y="42" width="12" height="12" style="animation-delay:-220ms"/>
-    <rect class="pixel" x="24" y="34" width="12" height="12" style="animation-delay:-70ms"/>
-    <rect class="pixel" x="48" y="36" width="12" height="12" style="animation-delay:-310ms"/>
-    <rect class="pixel" x="84" y="40" width="12" height="12" style="animation-delay:-410ms"/>
-    <rect class="pixel" x="108" y="44" width="12" height="12" style="animation-delay:-160ms"/>
-  </g>
-  <g fill="#38e0cc" shape-rendering="crispEdges">
-    <rect class="spark" x="12" y="48" width="12" height="12" style="animation-delay:-140ms"/>
-    <rect class="spark" x="36" y="46" width="12" height="12" style="animation-delay:-290ms"/>
-    <rect class="spark" x="60" y="44" width="12" height="12" style="animation-delay:-40ms"/>
-    <rect class="spark" x="72" y="50" width="12" height="12" style="animation-delay:-370ms"/>
-    <rect class="spark" x="96" y="46" width="12" height="12" style="animation-delay:-210ms"/>
+    <rect class="col" x="0" y="0" width="18" height="22"/>
+    <rect class="col" x="18" y="0" width="18" height="28" style="animation-delay:-110ms"/>
+    <rect class="col" x="36" y="0" width="18" height="14" style="animation-delay:-240ms"/>
+    <rect class="col" x="54" y="0" width="18" height="26" style="animation-delay:-360ms"/>
+    <rect class="col" x="72" y="0" width="18" height="14" style="animation-delay:-480ms"/>
+    <rect class="col" x="90" y="0" width="18" height="24" style="animation-delay:-300ms"/>
+    <rect class="col" x="108" y="0" width="18" height="30" style="animation-delay:-170ms"/>
+    <rect class="col" x="126" y="0" width="18" height="16" style="animation-delay:-50ms"/>
+    <rect class="col" x="144" y="0" width="18" height="26" style="animation-delay:-540ms"/>
+    <rect class="col" x="162" y="0" width="18" height="18" style="animation-delay:-640ms"/>
+
+    <rect class="pixel" x="0" y="24" width="18" height="18" style="animation-delay:-210ms"/>
+    <rect class="pixel" x="36" y="20" width="18" height="18" style="animation-delay:-70ms"/>
+    <rect class="pixel" x="72" y="22" width="18" height="18" style="animation-delay:-310ms"/>
+    <rect class="pixel" x="126" y="22" width="18" height="18" style="animation-delay:-410ms"/>
+    <rect class="pixel" x="162" y="24" width="18" height="18" style="animation-delay:-150ms"/>
   </g>
 </svg>

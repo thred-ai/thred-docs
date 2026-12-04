@@ -197,6 +197,24 @@ img.nav-logo {
   color: var(--thred-teal);
 }
 
+#navbar .theme-preference-menu-trigger {
+  color: var(--thred-muted) !important;
+  border-radius: 7px !important;
+  border: 1px solid transparent;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 110ms ease;
+}
+
+#navbar .theme-preference-menu-trigger:hover,
+#navbar .theme-preference-menu-trigger[aria-expanded="true"] {
+  color: var(--thred-ink) !important;
+  background: var(--thred-hover) !important;
+  border-color: var(--thred-hair) !important;
+}
+
+#navbar .theme-preference-menu-trigger:active {
+  transform: scale(0.94);
+}
+
 /* Signature brushed metallic CTA with steel reflection sweep + scout swarm canvas */
 #topbar-cta-button a {
   position: relative;
@@ -467,9 +485,28 @@ img.nav-logo {
   line-height: 1.55;
 }
 
-/* Endpoint path bar slashes & segments: consistent contrast in light & dark */
+/* Endpoint path bar & inline copy trigger: uniform radius, hairline border, and contrast */
 #api-playground-2-operation-page .text-gray-400 {
   color: var(--thred-muted) !important;
+}
+
+#api-playground-2-operation-page div:has(> .method-pill) {
+  border-color: var(--thred-hair) !important;
+  border-radius: 8px !important;
+}
+
+#api-playground-2-operation-page div:has(> .method-pill) button[aria-label="Copy"] {
+  background: var(--thred-surface) !important;
+  border: 1px solid var(--thred-hair) !important;
+  border-radius: 6px !important;
+  color: var(--thred-muted) !important;
+  transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease, opacity 140ms ease;
+}
+
+#api-playground-2-operation-page div:has(> .method-pill) button[aria-label="Copy"]:hover {
+  color: var(--thred-teal) !important;
+  border-color: var(--thred-teal) !important;
+  background: var(--thred-bg) !important;
 }
 
 #page-context-menu button,
@@ -484,9 +521,20 @@ img.nav-logo {
   transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
 }
 
+#header button[aria-label="Copy page"] {
+  border-top-left-radius: 8px !important;
+  border-bottom-left-radius: 8px !important;
+}
+
+#header button[aria-label="More actions"] {
+  border-top-right-radius: 8px !important;
+  border-bottom-right-radius: 8px !important;
+}
+
 #page-context-menu button:hover,
 #header button[aria-label="Copy page"]:hover,
-#header button[aria-label="More actions"]:hover {
+#header button[aria-label="More actions"]:hover,
+#header button[aria-label="More actions"][aria-expanded="true"] {
   background: var(--thred-surface) !important;
   border-color: var(--thred-teal) !important;
 }
@@ -871,7 +919,45 @@ img.nav-logo {
 /* Buttons, language pickers, status pickers, tabs, and copy icons inside dark code headers */
 :is(.code-block, .code-group, .not-prose:has(.code-block-background), #content-container .not-prose:has(> section [data-component-part="code-block-root"])) :is(button, button *, [role="tab"], [role="tab"] *) {
   color: var(--thred-code-muted) !important;
-  transition: color 140ms ease, background-color 140ms ease, transform 110ms ease;
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, transform 110ms ease;
+}
+
+/* Uniform sleek ocean-teal hover/active surfaces on code header controls (replaces clunky gray-700/gray-200 rounded-[10px] pills) */
+:is(.code-block, .code-group, .not-prose:has(.code-block-background), #content-container .not-prose:has(> section [data-component-part="code-block-root"])) button {
+  background: transparent !important;
+  border-radius: 6px !important;
+}
+
+:is(.code-block, .code-group, .not-prose:has(.code-block-background), #content-container .not-prose:has(> section [data-component-part="code-block-root"])) button[aria-label="Select language"] {
+  padding-top: 2px !important;
+  padding-bottom: 2px !important;
+}
+
+:is(.code-block, .code-group, .not-prose:has(.code-block-background), #content-container .not-prose:has(> section [data-component-part="code-block-root"])) button > div {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 6px !important;
+  padding: 3px 8px !important;
+}
+
+:is(.code-block, .code-group, .not-prose:has(.code-block-background), #content-container .not-prose:has(> section [data-component-part="code-block-root"])) :is(button:hover, button[aria-expanded="true"]) > div {
+  background: rgba(92, 192, 219, 0.14) !important;
+  border-color: rgba(92, 192, 219, 0.28) !important;
+}
+
+:is(.code-block, .code-group, .not-prose:has(.code-block-background), #content-container .not-prose:has(> section [data-component-part="code-block-root"])) .code-block-copy-button button {
+  border: 1px solid transparent !important;
+  border-radius: 6px !important;
+}
+
+:is(.code-block, .code-group, .not-prose:has(.code-block-background), #content-container .not-prose:has(> section [data-component-part="code-block-root"])) [data-floating-buttons] button {
+  background: rgba(14, 40, 48, 0.82) !important;
+  border: 1px solid var(--thred-code-border) !important;
+}
+
+:is(.code-block, .code-group, .not-prose:has(.code-block-background), #content-container .not-prose:has(> section [data-component-part="code-block-root"])) .code-block-copy-button button:hover {
+  background: rgba(92, 192, 219, 0.14) !important;
+  border-color: rgba(92, 192, 219, 0.28) !important;
 }
 
 :is(.code-block, .code-group, .not-prose:has(.code-block-background), #content-container .not-prose:has(> section [data-component-part="code-block-root"])) .code-block-copy-button svg {
@@ -879,10 +965,10 @@ img.nav-logo {
 }
 
 :is(.code-block, .code-group, .not-prose:has(.code-block-background), #content-container .not-prose:has(> section [data-component-part="code-block-root"])) button:active {
-  transform: scale(0.92);
+  transform: scale(0.95);
 }
 
-:is(.code-block, .code-group, .not-prose:has(.code-block-background), #content-container .not-prose:has(> section [data-component-part="code-block-root"])) :is(button:hover, button:hover *, [role="tab"]:hover, [role="tab"]:hover *, [role="tab"][aria-selected="true"], [role="tab"][aria-selected="true"] *) {
+:is(.code-block, .code-group, .not-prose:has(.code-block-background), #content-container .not-prose:has(> section [data-component-part="code-block-root"])) :is(button:hover, button:hover *, button[aria-expanded="true"], button[aria-expanded="true"] *, [role="tab"]:hover, [role="tab"]:hover *, [role="tab"][aria-selected="true"], [role="tab"][aria-selected="true"] *) {
   color: var(--thred-code-fg) !important;
 }
 
@@ -949,18 +1035,48 @@ pre code {
 [role="menu"],
 [role="listbox"]:not([role="dialog"] [role="listbox"]) {
   background: var(--thred-bg) !important;
-  border-color: var(--thred-hair) !important;
+  border: 1px solid var(--thred-hair) !important;
+  border-radius: 8px !important;
   color: var(--thred-ink) !important;
+  box-shadow: 0 10px 28px -10px rgba(13, 24, 28, 0.22) !important;
+}
+
+.dark [role="menu"],
+.dark [role="listbox"]:not([role="dialog"] [role="listbox"]) {
+  background: var(--thred-surface) !important;
+  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.55) !important;
 }
 
 [role="menu"] [role="menuitem"],
 [role="listbox"]:not([role="dialog"] [role="listbox"]) [role="option"] {
   color: var(--thred-ink) !important;
+  border-radius: 6px !important;
+  transition: background-color 120ms ease, color 120ms ease;
 }
 
-[role="menu"] [role="menuitem"]:hover,
-[role="listbox"]:not([role="dialog"] [role="listbox"]) [role="option"]:hover {
+[role="menu"] [role="menuitem"]:is(:hover, [data-highlighted], [aria-selected="true"]),
+[role="listbox"]:not([role="dialog"] [role="listbox"]) [role="option"]:is(:hover, [data-highlighted], [aria-selected="true"]) {
   background: var(--thred-hover) !important;
+  color: var(--thred-ink) !important;
+}
+
+/* Harmonize Search modal shell & selected result hover row */
+[role="dialog"] [role="listbox"] [role="option"]:is(:hover, [aria-selected="true"], [data-selected="true"]) {
+  background: var(--thred-hover) !important;
+  border-radius: 8px !important;
+}
+
+/* OpenAPI inline Response 200 / application/json & expandable controls */
+#api-playground-2-operation-page .expandable,
+#api-playground-2-operation-page [data-component-part="expandable-button"] {
+  border-color: var(--thred-hair) !important;
+  border-radius: 8px !important;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+#api-playground-2-operation-page [data-component-part="expandable-button"]:hover {
+  border-color: var(--thred-teal) !important;
+  background: var(--thred-surface) !important;
 }
 
 #pagination a,

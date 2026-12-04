@@ -875,16 +875,15 @@ img.nav-logo {
   content: "";
   position: absolute;
   inset: 0;
+  opacity: 0.36;
   background:
-    linear-gradient(180deg, transparent, rgb(25 178 161 / 0.14) 52%, rgb(31 193 174 / 0.34)) top / 100% calc(100% - 71px) no-repeat,
-    url("/images/copy-sweep-front-down.svg") left bottom / 120px 72px repeat-x;
+    linear-gradient(180deg, rgba(25, 178, 161, 0) 0%, rgba(25, 178, 161, 0.52) 56%, #1fc1ae 100%) top / 100% calc(100% - 45px) no-repeat,
+    url("/images/copy-sweep-front-down.svg") left bottom / 180px 46px repeat-x;
   animation: thred-page-copy-sweep 1.85s linear both;
 }
 
 .dark .thred-page-copy-sweep::before {
-  background:
-    linear-gradient(180deg, transparent, rgb(25 178 161 / 0.22) 52%, rgb(31 193 174 / 0.44)) top / 100% calc(100% - 71px) no-repeat,
-    url("/images/copy-sweep-front-down.svg") left bottom / 120px 72px repeat-x;
+  opacity: 0.44;
 }
 
 @keyframes thred-page-copy-sweep {

@@ -113,14 +113,14 @@ textarea {
    ========================================================================== */
 
 #navbar {
-  background: transparent;
+  background: var(--thred-shell-bg) !important;
 }
 
 #navbar-transition {
-  background: color-mix(in srgb, var(--thred-shell-bg) 92%, transparent) !important;
+  background: var(--thred-shell-bg) !important;
   border-bottom-color: transparent !important;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 img.nav-logo {
@@ -198,6 +198,7 @@ img.nav-logo {
 
 #sidebar-title,
 .sidebar-title,
+#navigation-items h3,
 #navigation-items h5 {
   color: var(--thred-secondary-text) !important;
   font-size: 11.5px !important;
@@ -739,8 +740,17 @@ pre code {
    ========================================================================== */
 
 @media (min-width: 1024px) {
+  /* Full-width PowerShell outer frame matching dashboard.thred.ai */
+  #navbar > div:last-child,
+  #navbar + div {
+    max-width: none !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+
   #sidebar {
-    width: 16.5rem !important;
+    width: 248px !important;
+    --sidebar-width: 248px;
     background: transparent !important;
     border-right: 0 !important;
   }
@@ -751,33 +761,68 @@ pre code {
     padding-left: 2px;
   }
 
-  /* Elevate the entire main page + right rail into the PowerWorkspace card */
-  #content-container > div:last-of-type {
-    margin-left: 17.25rem !important;
-    width: calc(100% - 17.25rem) !important;
+  nav#sidebar #sidebar-content > div {
+    padding-top: 12px !important;
+    padding-right: 16px !important;
+    padding-left: 2px !important;
+  }
+
+  /* Production Mintlify: <nav#sidebar> and <main#content-container> are flex siblings */
+  main#content-container > div:last-of-type {
+    margin-left: 0 !important;
+    width: 100% !important;
+    justify-content: center !important;
     background: var(--thred-workspace-bg);
     border: 1px solid var(--thred-portal-border);
-    border-radius: 8px;
+    border-radius: 6px;
     box-shadow: var(--thred-portal-shadow);
-    padding: 36px 40px 52px !important;
-    margin-top: 2px;
-    margin-bottom: 24px;
-    min-height: calc(100vh - 88px);
-    gap: 36px !important;
+    padding: 40px 48px 56px !important;
+    margin-top: 0 !important;
+    margin-bottom: 16px !important;
+    min-height: calc(100vh - 80px);
+    gap: 48px !important;
+  }
+
+  /* Local mint dev fallback: <div#sidebar> is fixed, <div#content-container> overlays */
+  div#content-container > div:last-of-type {
+    margin-left: 260px !important;
+    width: calc(100% - 260px) !important;
+    justify-content: center !important;
+    background: var(--thred-workspace-bg);
+    border: 1px solid var(--thred-portal-border);
+    border-radius: 6px;
+    box-shadow: var(--thred-portal-shadow);
+    padding: 40px 48px 56px !important;
+    margin-top: 0 !important;
+    margin-bottom: 16px !important;
+    min-height: calc(100vh - 80px);
+    gap: 48px !important;
+  }
+
+  /* Collapse empty TOC rail on pages without headings (e.g. Start building) */
+  #content-side-layout:has(> #table-of-contents-layout:empty) {
+    display: none !important;
   }
 
   #content-area {
     padding-left: 0 !important;
     margin-left: 0 !important;
-    min-width: 0;
-    flex: 1 1 0%;
+    margin-right: 0 !important;
+    min-width: 0 !important;
+    flex: 1 1 0% !important;
     width: auto !important;
+    max-width: 780px !important;
   }
 
   #content-side-layout {
-    top: 5.25rem !important;
+    flex: 0 0 auto !important;
+    top: 5.5rem !important;
     height: calc(100vh - 7rem) !important;
-    flex-shrink: 0;
+  }
+
+  #table-of-contents-layout {
+    padding-left: 0 !important;
+    width: 15rem !important;
   }
 }
 
@@ -788,12 +833,13 @@ pre code {
 @media (max-width: 1023px) {
   html,
   body,
-  #background-color {
+  #background-color,
+  #navbar,
+  #navbar-transition {
     background-color: var(--thred-workspace-bg) !important;
   }
 
   #navbar-transition {
-    background: color-mix(in srgb, var(--thred-workspace-bg) 92%, transparent) !important;
     border-bottom-color: var(--thred-panel-border) !important;
   }
 

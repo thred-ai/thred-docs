@@ -1,85 +1,404 @@
-/* Shared with thred-phone-data: tailwind.config.ts, globals.css, SettingsButton,
-   and PowerWorkspace. Keep docs prose readable while using the product's UI. */
+/* Matches apps/dashboard (PowerShell, PowerWorkspace, SettingsButton,
+   SettingsSection, DeveloperCode, UsageRequestLog, and globals.css). */
+
 :root {
-  --thred-surface: #ffffff;
-  --thred-muted-surface: #f2f2f2;
+  --thred-shell-bg: #f2f2f2;
+  --thred-workspace-bg: #ffffff;
+  --thred-subtle-bg: #f7f8f9;
+  --thred-code-bg: #f8f9fa;
+  --thred-shell-hover: #e6e7e9;
+  --thred-workspace-hover: #f3f3f3;
   --thred-text: #2b333b;
+  --thred-heading: #1e242b;
   --thred-secondary-text: #717989;
   --thred-border: #dcdcdc;
   --thred-panel-border: #f0f0f0;
-  --thred-hover: #f3f3f3;
+  --thred-portal-border: #e8e8e8;
+  --thred-portal-shadow: 0 0 28px rgba(0, 0, 0, 0.08);
   --thred-accent: #3aa4c1;
-  --thred-link: #0957d0;
-  --thred-divider-shadow: rgb(0 0 0 / 6%);
-  --sidebar-width: 14rem;
-  --content-width: 48rem;
+  --thred-accent-text: #2585a0;
+  --thred-active-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.06);
+
+  /* Solid-tinted badge palette (mirrored from apps/dashboard/src/app/globals.css) */
+  --thred-badge-shadow: rgba(0, 0, 0, 0.06);
+  --thred-badge-neutral-bg: #f0f1f3;
+  --thred-badge-neutral-border: #b9bec6;
+  --thred-badge-neutral-text: #4b5563;
+  --thred-badge-success-bg: #ccedd9;
+  --thred-badge-success-border: #87b79a;
+  --thred-badge-success-text: #205339;
+  --thred-badge-danger-bg: #f9d4d1;
+  --thred-badge-danger-border: #d59a94;
+  --thred-badge-danger-text: #7f2729;
+  --thred-badge-warning-bg: #fae5a7;
+  --thred-badge-warning-border: #c9a855;
+  --thred-badge-warning-text: #714a12;
+  --thred-badge-info-bg: #d3e5fd;
+  --thred-badge-info-border: #94b4df;
+  --thred-badge-info-text: #244e83;
+  --thred-badge-brand-bg: #ceecf5;
+  --thred-badge-brand-border: #88b9c7;
+  --thred-badge-brand-text: #154c5c;
 }
 
 .dark {
-  --thred-surface: #1d1d1d;
-  --thred-muted-surface: #303030;
+  --thred-shell-bg: #303030;
+  --thred-workspace-bg: #1d1d1d;
+  --thred-subtle-bg: #252525;
+  --thred-code-bg: #161616;
+  --thred-shell-hover: #3b3b3b;
+  --thred-workspace-hover: #2a2a2a;
   --thred-text: lch(77.594 1 139.088);
+  --thred-heading: #eceeef;
   --thred-secondary-text: lch(67.594 1 139.088);
   --thred-border: #414141;
   --thred-panel-border: #2d2d2d;
-  --thred-hover: #2a2a2a;
-  --thred-link: #8ab4f8;
-  --thred-divider-shadow: rgb(0 0 0 / 28%);
+  --thred-portal-border: #2d2d2d;
+  --thred-portal-shadow: 0 0 28px rgba(0, 0, 0, 0.4);
+  --thred-accent: #3aa4c1;
+  --thred-accent-text: #5cc0db;
+  --thred-active-shadow: 0 1px 3px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.07);
+
+  --thred-badge-shadow: rgba(0, 0, 0, 0.15);
+  --thred-badge-neutral-bg: #343434;
+  --thred-badge-neutral-border: #565656;
+  --thred-badge-neutral-text: #e5e7eb;
+  --thred-badge-success-bg: #1e4533;
+  --thred-badge-success-border: #417c57;
+  --thred-badge-success-text: #c5f6d5;
+  --thred-badge-danger-bg: #53282a;
+  --thred-badge-danger-border: #965251;
+  --thred-badge-danger-text: #ffdad6;
+  --thred-badge-warning-bg: #4a3716;
+  --thred-badge-warning-border: #8f7038;
+  --thred-badge-warning-text: #ffe0a3;
+  --thred-badge-info-bg: #1e3654;
+  --thred-badge-info-border: #456c9b;
+  --thred-badge-info-text: #d3e7ff;
+  --thred-badge-brand-bg: #143d49;
+  --thred-badge-brand-border: #39798b;
+  --thred-badge-brand-text: #caeff8;
 }
 
-html, body {
-  background: var(--thred-surface);
+/* ==========================================================================
+   Base & Shell Canvas (PowerShell outer surface)
+   ========================================================================== */
+
+html,
+body {
+  background-color: var(--thred-shell-bg);
 }
 
 body {
   color: var(--thred-text);
   font-size: 14px;
-  letter-spacing: calc(0.6px - 0.05em);
+  letter-spacing: calc(0.45px - 0.035em);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-button, input, select, textarea {
+button,
+input,
+select,
+textarea {
   font-family: inherit;
 }
 
-#navbar, #navbar-transition {
-  background: var(--thred-surface);
-  border-color: transparent;
-}
-
-#mobile-nav, #mobile-nav-content {
-  background: var(--thred-surface);
-  border-color: var(--thred-panel-border);
-}
-
 #background-color {
-  background: var(--thred-surface);
+  background-color: var(--thred-shell-bg) !important;
+}
+
+/* ==========================================================================
+   Top Navigation Bar (matches PowerShell header)
+   ========================================================================== */
+
+#navbar {
+  background: transparent;
+}
+
+#navbar-transition {
+  background: color-mix(in srgb, var(--thred-shell-bg) 92%, transparent) !important;
+  border-bottom-color: transparent !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 img.nav-logo {
-  height: 48px !important;
+  height: 30px !important;
   width: auto !important;
   object-fit: contain;
 }
 
-#page-title {
-  color: var(--thred-text);
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 28px;
-  letter-spacing: -0.025em;
+#search-bar-entry {
+  height: 34px;
+  border: 1px solid var(--thred-border) !important;
+  border-radius: 6px !important;
+  background: var(--thred-workspace-bg) !important;
+  color: var(--thred-secondary-text) !important;
+  font-size: 13px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+  filter: none !important;
+  transition: border-color 150ms ease, background-color 150ms ease;
 }
 
-#header .eyebrow {
+#search-bar-entry:hover {
+  border-color: color-mix(in srgb, var(--thred-accent) 55%, var(--thred-border)) !important;
+}
+
+#navbar .navbar-link,
+#navbar a:not([id]):not(.select-none):not(#topbar-cta-button a) {
   color: var(--thred-secondary-text);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
+  border-radius: 6px;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+#navbar .navbar-link:hover,
+#navbar a:not([id]):not(.select-none):not(#topbar-cta-button a):hover {
+  color: var(--thred-heading);
+}
+
+/* Primary CTA — exact SettingsButton / Button variant="default" */
+#topbar-cta-button a {
+  min-height: 30px;
+  padding: 5px 12px !important;
+  border: 1px solid var(--thred-accent) !important;
+  border-radius: 6px !important;
+  background: color-mix(in srgb, var(--thred-accent) 82%, transparent) !important;
+  color: #1c242b !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+#topbar-cta-button a:hover {
+  background: color-mix(in srgb, var(--thred-accent) 65%, transparent) !important;
+}
+
+#topbar-cta-button a > span {
+  background: transparent !important;
+  border-radius: inherit;
+}
+
+#topbar-cta-button a :is(span, svg) {
+  color: inherit !important;
+}
+
+#mobile-nav,
+#mobile-nav-content {
+  background: var(--thred-workspace-bg);
+  border-color: var(--thred-panel-border);
+}
+
+/* ==========================================================================
+   Sidebar Navigation (PowerShell left rail)
+   ========================================================================== */
+
+#sidebar-title,
+.sidebar-title,
+#navigation-items h5 {
+  color: var(--thred-secondary-text) !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em;
+  margin-bottom: 6px;
+}
+
+#navigation-items .sidebar-group a {
+  margin-left: 0;
+  width: 100%;
+  border-left: 0;
+}
+
+#navigation-items a {
+  color: var(--thred-secondary-text);
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 20px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  transition: color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+}
+
+#navigation-items a:hover {
+  color: var(--thred-heading);
+  background: var(--thred-shell-hover);
+}
+
+/* Active page indicator — Mintlify applies .text-primary / .bg-primary/10 (and aria-current) */
+#navigation-items a[aria-current="page"],
+#navigation-items a.text-primary,
+#navigation-items a[class*="bg-primary"] {
+  background: var(--thred-workspace-bg) !important;
+  color: var(--thred-heading) !important;
+  font-weight: 500 !important;
+  text-shadow: none !important;
+  box-shadow: var(--thred-active-shadow);
+  position: relative;
+}
+
+#navigation-items a[aria-current="page"]::before,
+#navigation-items a.text-primary::before,
+#navigation-items a[class*="bg-primary"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 2.5px;
+  border-radius: 999px;
+  background: var(--thred-accent);
+}
+
+/* ==========================================================================
+   Signature Solid-Tinted Badges (.thred-badge parity)
+   ========================================================================== */
+
+.method-nav-pill > span,
+.method-pill {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-weight: 600 !important;
+  letter-spacing: 0.03em;
+  border-style: solid !important;
+  border-width: 1px !important;
+  box-shadow: 0 1px 1px var(--thred-badge-shadow);
+}
+
+.method-nav-pill > span {
+  font-size: 9.5px !important;
+  line-height: 1 !important;
+  padding: 2.5px 5px !important;
+  border-radius: 4px !important;
+}
+
+.method-pill {
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+  padding: 2.5px 7px !important;
+  border-radius: 5px !important;
+}
+
+/* GET -> success badge */
+.method-nav-pill > span[class*="green"],
+.method-nav-pill > span[class*="emerald"],
+.method-nav-pill > span[class*="2AB673"],
+.method-pill[class*="green"],
+.method-pill[class*="emerald"] {
+  background: var(--thred-badge-success-bg) !important;
+  border-color: var(--thred-badge-success-border) !important;
+  color: var(--thred-badge-success-text) !important;
+}
+
+/* POST -> brand teal badge */
+.method-nav-pill > span[class*="blue"],
+.method-nav-pill > span[class*="sky"],
+.method-nav-pill > span[class*="3064E3"],
+.method-pill[class*="blue"],
+.method-pill[class*="sky"] {
+  background: var(--thred-badge-brand-bg) !important;
+  border-color: var(--thred-badge-brand-border) !important;
+  color: var(--thred-badge-brand-text) !important;
+}
+
+/* PUT / PATCH -> warning badge */
+.method-nav-pill > span[class*="amber"],
+.method-nav-pill > span[class*="yellow"],
+.method-nav-pill > span[class*="orange"],
+.method-pill[class*="amber"],
+.method-pill[class*="yellow"],
+.method-pill[class*="orange"] {
+  background: var(--thred-badge-warning-bg) !important;
+  border-color: var(--thred-badge-warning-border) !important;
+  color: var(--thred-badge-warning-text) !important;
+}
+
+/* DELETE -> danger badge */
+.method-nav-pill > span[class*="red"],
+.method-pill[class*="red"] {
+  background: var(--thred-badge-danger-bg) !important;
+  border-color: var(--thred-badge-danger-border) !important;
+  color: var(--thred-badge-danger-text) !important;
+}
+
+/* OpenAPI field badges */
+[data-component-part="field-info-pill"] {
+  background: var(--thred-badge-neutral-bg) !important;
+  border: 1px solid var(--thred-badge-neutral-border) !important;
+  color: var(--thred-badge-neutral-text) !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  border-radius: 5px !important;
+  padding: 1px 6px !important;
+  box-shadow: 0 1px 1px var(--thred-badge-shadow);
+}
+
+[data-component-part="field-required-pill"] {
+  background: var(--thred-badge-danger-bg) !important;
+  border: 1px solid var(--thred-badge-danger-border) !important;
+  color: var(--thred-badge-danger-text) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  border-radius: 5px !important;
+  padding: 1px 6px !important;
+  box-shadow: 0 1px 1px var(--thred-badge-shadow);
+}
+
+/* Response presence guarantees stay in OpenAPI, not request-style badges. */
+.param-head[id^="response-"] [data-component-part="field-required-pill"] {
+  display: none;
+}
+
+[data-component-part="field-name"] {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: var(--thred-heading) !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+}
+
+/* ==========================================================================
+   Page Header & Typography
+   ========================================================================== */
+
+#header .eyebrow {
+  color: var(--thred-accent-text) !important;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+#page-title {
+  color: var(--thred-heading) !important;
+  font-size: 26px !important;
+  font-weight: 600 !important;
+  line-height: 34px !important;
+  letter-spacing: -0.025em !important;
 }
 
 #header > div {
   color: var(--thred-secondary-text);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 24px;
+}
+
+/* Copy page contextual button — SettingsButton outline parity */
+#page-context-menu button,
+#header button[aria-label="Copy page"],
+#header button[aria-label="More actions"] {
+  border-color: var(--thred-border) !important;
+  background: var(--thred-workspace-bg) !important;
+  color: var(--thred-text) !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+}
+
+#page-context-menu button:hover,
+#header button[aria-label="Copy page"]:hover,
+#header button[aria-label="More actions"]:hover {
+  background: var(--thred-workspace-hover) !important;
 }
 
 :is(#content, #api-playground-2-operation-page) {
@@ -89,35 +408,42 @@ img.nav-logo {
 #content-container .prose,
 #api-playground-2-operation-page {
   color: var(--thred-text);
-  font-size: 14px;
+  font-size: 14.5px;
   line-height: 24px;
   --tw-prose-body: var(--thred-text);
-  --tw-prose-headings: var(--thred-text);
-  --tw-prose-bold: var(--thred-text);
-  --tw-prose-links: var(--thred-link);
+  --tw-prose-headings: var(--thred-heading);
+  --tw-prose-bold: var(--thred-heading);
+  --tw-prose-links: var(--thred-accent-text);
   --tw-prose-counters: var(--thred-secondary-text);
   --tw-prose-bullets: var(--thred-secondary-text);
-  --tw-prose-code: var(--thred-text);
+  --tw-prose-code: var(--thred-heading);
   --tw-prose-th-borders: var(--thred-border);
   --tw-prose-td-borders: var(--thred-panel-border);
 }
 
 :is(#content, #api-playground-2-operation-page) :is(h2, h3, h4) {
-  color: var(--thred-text);
+  color: var(--thred-heading);
   font-weight: 600;
-  letter-spacing: calc(0.6px - 0.05em);
+  letter-spacing: -0.015em;
 }
 
 :is(#content, #api-playground-2-operation-page) h2 {
-  font-size: 16px;
-  line-height: 24px;
-  margin-top: 32px;
+  font-size: 18px;
+  line-height: 26px;
+  margin-top: 34px;
   margin-bottom: 12px;
 }
 
-:is(#content, #api-playground-2-operation-page) h3, :is(#content, #api-playground-2-operation-page) h4 {
-  font-size: 14px;
-  line-height: 24px;
+:is(#content, #api-playground-2-operation-page) h3 {
+  font-size: 15px;
+  line-height: 22px;
+  margin-top: 24px;
+  margin-bottom: 8px;
+}
+
+:is(#content, #api-playground-2-operation-page) h4 {
+  font-size: 13.5px;
+  line-height: 20px;
 }
 
 :is(#content, #api-playground-2-operation-page) :is(p, ul, ol) {
@@ -126,281 +452,359 @@ img.nav-logo {
 }
 
 :is(#content, #api-playground-2-operation-page) strong {
-  color: var(--thred-text);
+  color: var(--thred-heading);
   font-weight: 600;
 }
 
-/* Response presence guarantees stay in OpenAPI, not request-style badges. */
-.param-head[id^="response-"] [data-component-part="field-required-pill"] {
-  display: none;
-}
-
+/* Brand teal links (replaces outdated royal blue) */
 :is(#content, #api-playground-2-operation-page) a:not(.card):not([aria-label]) {
-  color: var(--thred-link);
+  color: var(--thred-accent-text);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--thred-accent-text) 40%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
+  transition: color 120ms ease, text-decoration-color 120ms ease;
 }
 
-#navigation-items a {
+:is(#content, #api-playground-2-operation-page) a:not(.card):not([aria-label]):hover {
+  text-decoration-color: var(--thred-accent-text);
+}
+
+/* Blockquotes */
+:is(#content, #api-playground-2-operation-page) blockquote {
+  border-left: 3px solid var(--thred-accent);
+  background: var(--thred-subtle-bg);
+  border-radius: 0 6px 6px 0;
+  padding: 10px 16px;
+  color: var(--thred-text);
+  font-style: normal;
+}
+
+/* ==========================================================================
+   Signature Brush-Stroke Active Tab (from apps/dashboard .thred-tab-trigger)
+   ========================================================================== */
+
+[data-component-part="tab"] {
+  position: relative;
   color: var(--thred-secondary-text);
-  font-size: 14px;
-  font-weight: 400;
-  border-radius: 6px;
-}
-
-#navigation-items .sidebar-group a {
-  margin-left: 0;
-  width: 100%;
-  border-left: 0;
-}
-
-#navigation-items a:hover {
-  color: var(--thred-text);
-  background: var(--thred-hover);
-}
-
-/* Keep the current page styled like the dashboard's selected navigation. */
-#navigation-items .sidebar-group a[aria-current="page"] {
-  color: var(--thred-text);
-  background: var(--thred-muted-surface);
+  font-size: 13px;
   font-weight: 500;
-  text-shadow: none;
 }
 
-#sidebar-title, .sidebar-title {
+[data-component-part="tab"][aria-selected="true"] {
+  color: var(--thred-heading) !important;
+  border-color: transparent !important;
+}
+
+[data-component-part="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 4px;
+  background: var(--thred-accent);
+  clip-path: polygon(
+    0% 56%,
+    3% 30%,
+    9% 18%,
+    17% 28%,
+    25% 15%,
+    34% 25%,
+    44% 12%,
+    54% 23%,
+    64% 16%,
+    75% 24%,
+    85% 14%,
+    93% 26%,
+    98% 40%,
+    100% 60%,
+    97% 84%,
+    90% 94%,
+    80% 80%,
+    70% 95%,
+    59% 82%,
+    48% 96%,
+    37% 80%,
+    26% 93%,
+    15% 82%,
+    6% 92%,
+    1% 78%
+  );
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Cards (matches SettingsSection.tsx)
+   ========================================================================== */
+
+.card {
+  border: 1px solid var(--thred-border) !important;
+  border-radius: 10px !important;
+  background: var(--thred-workspace-bg) !important;
+  box-shadow: none !important;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.card:hover {
+  border-color: color-mix(in srgb, var(--thred-accent) 65%, var(--thred-border)) !important;
+  background: var(--thred-subtle-bg) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05) !important;
+}
+
+.dark .card:hover {
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25) !important;
+}
+
+[data-component-part="card-content-container"] {
+  padding: 18px 20px;
+}
+
+[data-component-part="card-icon"] {
+  width: 18px;
+  height: 18px;
+  color: var(--thred-accent) !important;
+  fill: var(--thred-accent) !important;
+}
+
+:is(#content, #api-playground-2-operation-page) [data-component-part="card-title"] {
+  color: var(--thred-heading) !important;
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+  line-height: 22px !important;
+  margin-top: 10px;
+  margin-bottom: 4px;
+}
+
+[data-component-part="card-content"] {
+  color: var(--thred-secondary-text) !important;
+  font-size: 13.5px !important;
+  line-height: 21px !important;
+}
+
+/* ==========================================================================
+   Tables (matches UsageRequestLog.tsx)
+   ========================================================================== */
+
+:is(#content, #api-playground-2-operation-page) table {
+  width: 100%;
+  font-size: 13.5px;
+  line-height: 22px;
+  font-variant-numeric: tabular-nums;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--thred-border);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-top: 16px;
+  margin-bottom: 20px;
+}
+
+:is(#content, #api-playground-2-operation-page) th,
+:is(#content, #api-playground-2-operation-page) td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--thred-panel-border);
+  vertical-align: top;
+}
+
+:is(#content, #api-playground-2-operation-page) tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+:is(#content, #api-playground-2-operation-page) tbody tr:hover td {
+  background: color-mix(in srgb, var(--thred-workspace-hover) 55%, transparent);
+}
+
+:is(#content, #api-playground-2-operation-page) th {
+  background: var(--thred-subtle-bg);
   color: var(--thred-secondary-text);
   font-size: 12px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--thred-border);
+  text-align: left;
+}
+
+/* ==========================================================================
+   Callouts & Code Blocks (matches DeveloperCode.tsx)
+   ========================================================================== */
+
+:is(#content, #api-playground-2-operation-page) .callout {
+  border: 1px solid var(--thred-border);
+  border-radius: 8px;
+  background: var(--thred-subtle-bg);
+  color: var(--thred-text);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+:is(#content, #api-playground-2-operation-page) [data-component-part="callout-content"] {
+  color: var(--thred-text);
+  line-height: 22px;
+}
+
+:is(#content, #api-playground-2-operation-page) [data-component-part="callout-icon"] svg {
+  color: var(--thred-accent);
+}
+
+.code-block,
+.code-group,
+#content-container .not-prose:has(> section [data-component-part="code-block-root"]) {
+  border: 1px solid var(--thred-border) !important;
+  border-radius: 8px !important;
+  background: var(--thred-code-bg) !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+
+#content-container .code-block-background {
+  background: var(--thred-code-bg) !important;
+  border-radius: inherit;
+}
+
+#content-container [data-fade-overlay] {
+  --fade-color-light: var(--thred-code-bg) !important;
+  --fade-color-dark: var(--thred-code-bg) !important;
+}
+
+pre,
+code,
+kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  letter-spacing: 0;
+}
+
+pre,
+pre code {
+  font-size: 12.5px;
+  line-height: 22px;
+}
+
+:is(#content, #api-playground-2-operation-page) :not(pre) > code {
+  background: var(--thred-subtle-bg);
+  color: var(--thred-heading);
+  border: 1px solid var(--thred-panel-border);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 12.5px;
   font-weight: 500;
 }
 
-#table-of-contents, #table-of-contents a, #footer, .navbar-link {
+/* ==========================================================================
+   Right Rail (TOC), Pagination, Expandables, Footer
+   ========================================================================== */
+
+#table-of-contents,
+#table-of-contents a,
+#footer {
   color: var(--thred-secondary-text);
   font-size: 13px;
 }
 
 #table-of-contents a:hover {
-  color: var(--thred-text);
+  color: var(--thred-heading);
 }
 
-#search-bar-entry {
-  height: 32px;
-  border: 1px solid var(--thred-border);
-  border-radius: 6px;
-  background: var(--thred-surface);
-  color: var(--thred-secondary-text);
-  font-size: 13px;
-  box-shadow: none;
-  filter: none;
-}
-
-#topbar-cta-button a {
-  min-height: 28px;
-  padding: 4px 10px;
-  border: 1px solid var(--thred-accent);
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--thred-accent) 80%, transparent);
-  color: #2b333b;
-  font-size: 13px;
-  font-weight: 400;
-  box-shadow: none;
-}
-
-#topbar-cta-button a:hover {
-  background: color-mix(in srgb, var(--thred-accent) 60%, transparent);
-}
-
-#topbar-cta-button a > span {
-  background: transparent;
-  border-radius: inherit;
-}
-
-#topbar-cta-button a :is(span, svg) {
-  color: inherit;
-}
-
-.card {
-  border: 1px solid var(--thred-border);
-  border-radius: 12px;
-  background: var(--thred-surface);
-  box-shadow: none;
-}
-
-.card:hover {
-  border-color: var(--thred-border) !important;
-  background: var(--thred-hover);
-}
-
-[data-component-part="card-content-container"] {
-  padding: 20px;
-}
-
-[data-component-part="card-icon"] {
-  width: 16px;
-  height: 16px;
-  color: var(--thred-secondary-text);
-  fill: var(--thred-secondary-text);
-}
-
-:is(#content, #api-playground-2-operation-page) [data-component-part="card-title"] {
-  color: var(--thred-text);
-  font-size: 14px;
-  line-height: 24px;
-  margin-top: 12px;
-  margin-bottom: 4px;
-}
-
-[data-component-part="card-content"] {
-  color: var(--thred-secondary-text);
-  font-size: 14px;
-  line-height: 24px;
-}
-
-:is(#content, #api-playground-2-operation-page) table {
-  width: 100%;
-  font-size: 14px;
-  line-height: 24px;
-}
-
-:is(#content, #api-playground-2-operation-page) th, :is(#content, #api-playground-2-operation-page) td {
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--thred-panel-border);
-}
-
-:is(#content, #api-playground-2-operation-page) th {
-  background: var(--thred-muted-surface);
-  color: var(--thred-secondary-text);
-  font-size: 12px;
+#table-of-contents a.text-primary,
+#table-of-contents a[aria-current="true"] {
+  color: var(--thred-accent-text) !important;
   font-weight: 500;
 }
 
-:is(#content, #api-playground-2-operation-page) .callout {
-  border: 1px solid var(--thred-border);
-  border-radius: 6px;
-  background: var(--thred-muted-surface);
-  color: var(--thred-text);
-  font-size: 14px;
-  line-height: 24px;
-}
-
-:is(#content, #api-playground-2-operation-page) [data-component-part="callout-content"] {
-  color: var(--thred-text);
-  line-height: 24px;
-}
-
-:is(#content, #api-playground-2-operation-page) [data-component-part="callout-icon"] svg {
-  color: var(--thred-secondary-text);
-}
-
-.code-block, .code-group,
-#content-container .not-prose:has(> section [data-component-part="code-block-root"]) {
-  border: 1px solid var(--thred-border);
-  border-radius: 8px;
-  background: var(--thred-surface);
-  box-shadow: none;
-}
-
-#content-container .code-block-background {
-  /* Mint's syntax theme sets its background with !important. */
-  background: var(--thred-surface) !important;
-  border-radius: inherit;
-}
-
-#content-container [data-fade-overlay] {
-  --fade-color-light: var(--thred-surface) !important;
-  --fade-color-dark: var(--thred-surface) !important;
-}
-
-pre, code, kbd {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-  letter-spacing: 0;
-}
-
-pre, pre code {
-  font-size: 12px;
-  line-height: 24px;
-}
-
-:is(#content, #api-playground-2-operation-page) :not(pre) > code {
-  background: var(--thred-muted-surface);
-  color: var(--thred-text);
-  border-color: var(--thred-border);
-  border-radius: 4px;
-  font-size: 12px;
-}
-
-#pagination a, .expandable, .option-dropdown {
-  border-color: var(--thred-border);
-  border-radius: 6px;
+#pagination a,
+.expandable,
+.option-dropdown {
+  border-color: var(--thred-border) !important;
+  border-radius: 8px !important;
 }
 
 #pagination {
-  padding: 0;
+  padding: 12px 16px;
   border: 1px solid var(--thred-border);
-  border-radius: 6px;
-  background: var(--thred-surface);
+  border-radius: 8px;
+  background: var(--thred-workspace-bg);
 }
 
 #pagination a > div {
   border-radius: 6px;
 }
 
+#footer {
+  border-top-color: var(--thred-panel-border) !important;
+  padding-top: 24px !important;
+  padding-bottom: 8px !important;
+}
+
+/* ==========================================================================
+   Desktop Framed Layout: PowerShell (#F2F2F2/#303030) + PowerWorkspace Card
+   ========================================================================== */
+
 @media (min-width: 1024px) {
-  /* Maple owns the full-height sidebar, including its logo and search. */
   #sidebar {
-    border-right-color: var(--thred-panel-border);
+    width: 16.5rem !important;
+    background: transparent !important;
+    border-right: 0 !important;
   }
 
-  /* Keep the native theme control above the sidebar's Website link. */
-  #sidebar [role="group"][aria-label="Theme preference"] {
-    position: fixed;
-    left: 32px;
-    bottom: 60px;
-    z-index: 1;
+  #sidebar-content {
+    padding-top: 12px;
+    padding-right: 16px !important;
+    padding-left: 2px;
   }
 
-  #sidebar > ul:last-child {
-    position: relative;
-    padding-top: 64px;
-    padding-bottom: 12px;
-    border-top-color: transparent;
-  }
-
-  /* One divider below the theme control, above Website. */
-  #sidebar > ul:last-child::after {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    bottom: 52px;
-    border-top: 1px solid var(--thred-panel-border);
-    pointer-events: none;
-  }
-
-  #sidebar::after {
-    content: "";
-    position: absolute;
-    inset: 0 -20px 0 auto;
-    width: 20px;
-    background: linear-gradient(to right, var(--thred-divider-shadow), transparent);
-    pointer-events: none;
-  }
-
-  #content-container {
-    padding-left: 48px;
+  /* Elevate the entire main page + right rail into the PowerWorkspace card */
+  #content-container > div:last-of-type {
+    margin-left: 17.25rem !important;
+    width: calc(100% - 17.25rem) !important;
+    background: var(--thred-workspace-bg);
+    border: 1px solid var(--thred-portal-border);
+    border-radius: 8px;
+    box-shadow: var(--thred-portal-shadow);
+    padding: 36px 40px 52px !important;
+    margin-top: 2px;
+    margin-bottom: 24px;
+    min-height: calc(100vh - 88px);
+    gap: 36px !important;
   }
 
   #content-area {
+    padding-left: 0 !important;
+    margin-left: 0 !important;
     min-width: 0;
-    margin-inline: 0 auto;
+    flex: 1 1 0%;
+    width: auto !important;
+  }
+
+  #content-side-layout {
+    top: 5.25rem !important;
+    height: calc(100vh - 7rem) !important;
+    flex-shrink: 0;
   }
 }
 
-a:focus-visible, button:focus-visible, input:focus-visible {
-  outline: 2px solid var(--thred-accent);
-  outline-offset: 3px;
-}
+/* ==========================================================================
+   Mobile & Focus Accessibility
+   ========================================================================== */
 
 @media (max-width: 1023px) {
+  html,
+  body,
+  #background-color {
+    background-color: var(--thred-workspace-bg) !important;
+  }
+
+  #navbar-transition {
+    background: color-mix(in srgb, var(--thred-workspace-bg) 92%, transparent) !important;
+    border-bottom-color: var(--thred-panel-border) !important;
+  }
+
   #content-area {
     padding-inline: 12px;
   }
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--thred-accent);
+  outline-offset: 2px;
 }

@@ -124,7 +124,7 @@ textarea {
 }
 
 img.nav-logo {
-  height: 30px !important;
+  height: 32px !important;
   width: auto !important;
   object-fit: contain;
 }
@@ -746,6 +746,12 @@ pre code {
     max-width: none !important;
     padding-left: 16px !important;
     padding-right: 16px !important;
+  }
+
+  /* Align navbar logo flush with sidebar items (x=36) and right controls flush with workspace card */
+  #navbar > div:last-child > div > div > div {
+    padding-left: 20px !important;
+    padding-right: 0 !important;
   }
 
   #sidebar {

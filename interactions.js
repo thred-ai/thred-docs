@@ -345,18 +345,13 @@
     document.querySelector(".thred-page-copy-sweep")?.remove();
     const navbar = document.getElementById("navbar");
     const sidebar = document.getElementById("sidebar");
-    const container =
-      document.getElementById("content-container") || document.body;
     const navRect = navbar ? navbar.getBoundingClientRect() : null;
     const sidebarRect =
       sidebar && sidebar.getBoundingClientRect().width > 0
         ? sidebar.getBoundingClientRect()
         : null;
-    const containerRect = container.getBoundingClientRect();
     const top = navRect ? Math.max(0, Math.round(navRect.bottom)) : 0;
-    const left = sidebarRect
-      ? Math.max(0, Math.round(sidebarRect.right))
-      : Math.max(0, Math.round(containerRect.left));
+    const left = sidebarRect ? Math.max(0, Math.round(sidebarRect.right)) : 0;
 
     const isLandscape = window.innerWidth > window.innerHeight;
 

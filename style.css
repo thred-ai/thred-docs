@@ -863,7 +863,7 @@ img.nav-logo {
   }
 }
 
-/* Top-to-bottom pixel-teal copy sweep across the page on "Copy page" */
+/* Pixel-teal copy sweep across the page on "Copy page" (left-to-right in landscape, top-to-bottom in portrait) */
 .thred-page-copy-sweep {
   position: fixed;
   z-index: 25;
@@ -878,7 +878,7 @@ img.nav-logo {
   flex-direction: column;
   opacity: 0.36;
   will-change: transform;
-  animation: thred-page-copy-sweep 1.85s linear both;
+  animation: thred-page-copy-sweep-y 1.85s linear both;
 }
 
 .dark .thred-page-copy-sweep-wave {
@@ -919,7 +919,7 @@ img.nav-logo {
   background: #1fc1ae;
   transform-origin: top center;
   will-change: transform;
-  animation: thred-px-reach var(--dur, 380ms) ease-in-out var(--delay, 0ms) infinite alternate;
+  animation: thred-px-reach-y var(--dur, 380ms) ease-in-out var(--delay, 0ms) infinite alternate;
 }
 
 .thred-px-sq {
@@ -930,10 +930,49 @@ img.nav-logo {
   background: #1fc1ae;
   transform-origin: center;
   will-change: transform, opacity;
-  animation: thred-px-pop var(--sq-dur, 340ms) ease-in-out var(--sq-delay, 0ms) infinite alternate;
+  animation: thred-px-pop-y var(--sq-dur, 340ms) ease-in-out var(--sq-delay, 0ms) infinite alternate;
 }
 
-@keyframes thred-px-reach {
+/* Landscape orientation: sweep left-to-right */
+.thred-page-copy-sweep[data-orientation="landscape"] .thred-page-copy-sweep-wave {
+  flex-direction: row;
+  animation-name: thred-page-copy-sweep-x;
+}
+
+.thred-page-copy-sweep[data-orientation="landscape"] .thred-page-copy-sweep-tail {
+  background: linear-gradient(
+    90deg,
+    rgba(25, 178, 161, 0) 0%,
+    rgba(25, 178, 161, 0.5) 56%,
+    #1fc1ae 100%
+  );
+}
+
+.thred-page-copy-sweep[data-orientation="landscape"] .thred-page-copy-sweep-edge {
+  flex-direction: column;
+  width: 42px;
+  height: auto;
+  margin-top: 0;
+  margin-left: -1px;
+}
+
+.thred-page-copy-sweep[data-orientation="landscape"] .thred-px-col {
+  width: 42px;
+  height: 18px;
+}
+
+.thred-page-copy-sweep[data-orientation="landscape"] .thred-px-bar {
+  height: 18px;
+  transform-origin: left center;
+  animation-name: thred-px-reach-x;
+}
+
+.thred-page-copy-sweep[data-orientation="landscape"] .thred-px-sq {
+  top: 0;
+  animation-name: thred-px-pop-x;
+}
+
+@keyframes thred-px-reach-y {
   from {
     transform: scaleY(0.2);
   }
@@ -942,7 +981,16 @@ img.nav-logo {
   }
 }
 
-@keyframes thred-px-pop {
+@keyframes thred-px-reach-x {
+  from {
+    transform: scaleX(0.2);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes thred-px-pop-y {
   from {
     transform: translateY(-8px) scale(0.2);
     opacity: 0;
@@ -953,12 +1001,32 @@ img.nav-logo {
   }
 }
 
-@keyframes thred-page-copy-sweep {
+@keyframes thred-px-pop-x {
+  from {
+    transform: translateX(-8px) scale(0.2);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(4px) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes thred-page-copy-sweep-y {
   from {
     transform: translateY(-100%);
   }
   to {
     transform: translateY(100%);
+  }
+}
+
+@keyframes thred-page-copy-sweep-x {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
   }
 }
 

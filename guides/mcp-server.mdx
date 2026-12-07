@@ -1,0 +1,86 @@
+---
+title: "MCP server"
+description: "Connect Cursor, Claude, and ChatGPT to Thred Search over remote Streamable HTTP MCP."
+"og:image": "https://www.thred.dev/images/og/introduction.png"
+"og:image:alt": "Thred documentation: MCP server"
+"twitter:image:alt": "Thred documentation: MCP server"
+---
+
+Connect AI assistants directly to Thred Search using the hosted remote **Streamable HTTP MCP server**—no local server or npm package required.
+
+- **MCP endpoint:** `https://mcp.thred.dev/mcp`
+- **Authentication:** `Authorization: Bearer <THRED_API_KEY>` (create a key in [Dashboard](https://app.thred.ai) → **Settings → Developer**)
+
+## Connect your client
+
+<CodeGroup>
+```bash Claude Code
+claude mcp add --transport http thred https://mcp.thred.dev/mcp \
+  --header "Authorization: Bearer $THRED_API_KEY"
+```
+
+```json Cursor (.cursor/mcp.json)
+{
+  "mcpServers": {
+    "thred": {
+      "url": "https://mcp.thred.dev/mcp",
+      "headers": {
+        "Authorization": "Bearer ${THRED_API_KEY}"
+      }
+    }
+  }
+}
+```
+
+```json Claude Desktop (.mcp.json)
+{
+  "mcpServers": {
+    "thred": {
+      "type": "http",
+      "url": "https://mcp.thred.dev/mcp",
+      "headers": {
+        "Authorization": "Bearer ${THRED_API_KEY}"
+      }
+    }
+  }
+}
+```
+</CodeGroup>
+
+**ChatGPT (Custom MCP Connector):** Open **Settings → Apps & Connectors → Create**, set **MCP Server URL** to `https://mcp.thred.dev/mcp`, select **Bearer / API key** authentication, and provide `Authorization: Bearer thr_YOUR_API_KEY`.
+
+## Available tools
+
+Prefer these MCP tools over raw REST calls whenever Thred MCP is connected:
+
+| Tool | Underlying API | Purpose |
+| --- | --- | --- |
+| `search` | `POST /v1/search` | Start a search (defaults to `mode: "auto"`), stream live SSE progress, and return immediately when new verified results arrive (up to `wait_seconds`, `0`–`45`, default `45`). |
+| `get_search` | `GET /v1/search/{id}` | Poll an in-progress search using its internal `search_id` and `seen_records` (default `wait_seconds: 45`), returning immediately when new results arrive or the search settles. |
+| `cancel_search` | `POST /v1/search/{id}/cancel` | Stop unfinished calls and return any finalized answers. |
+| `get_usage` | `GET /v1/usage` | Read daily search usage and incurred record cost (`from`, `to` as `YYYY-MM-DD`). |
+| `get_account` | `GET /v1/auth/me` | Verify API key validity and workspace scope. |
+
+## Agent best practices
+
+### Mode selection
+
+**Always default to `"auto"`** (omit `mode` or pass `"auto"`) unless the user explicitly asks for `"instant"`, `"fast"`, or `"deep"`. Never switch to `"fast"`, `"instant"`, or `"deep"` on your own:
+
+- **`"auto"` (default):** Checks the verified knowledge index first, then dials exact remaining live slots (`300s` per call, `2h` deadline, up to `1` replacement per slot, holds `results × 50` credits).
+- **`"instant"`:** Reads the verified knowledge index only (~2–5s, zero live phone calls, holds `results × 20` credits). Cannot be combined with `max_age_hours: 0`.
+- **`"fast"`:** Index-first, then over-dials up to `min(15, ceil(remaining × 1.5) + 1)` candidates concurrently (`20s` discovery cap, `120s` per-call cap, `3m` deadline, `0` replacements) and cancels stragglers once `results` records return (`0` credits for canceled stragglers).
+- **`"deep"`:** Index-first, full discovery (`300s` per call, `2h` deadline), and up to `10` distinct replacements per failed/filtered discovered slot without redialing prior numbers.
+
+### Incremental delivery and polling
+
+- `search` and `get_search` return immediately as soon as new verified results arrive, even while `status` is still `"running"`.
+- Share newly arrived answers with the user right away, then call `get_search` with `search_id` and `seen_records` set to `results.length` until the search settles.
+- **Never re-call `search` to check progress**—that starts a duplicate billable search. Always use `get_search` (and pass `idempotency_key` only when retrying an ambiguous network timeout on `search`).
+- Treat `search_id` strictly as an internal handle—**never display `search_id` or internal search metadata to the user**.
+
+### Grounding and presenting results
+
+- Ground every claim strictly in verified `content`, business details (`name`, `phone`, `address`, `url`), and verbatim `evidence` quotes. Never invent prices, hours, policies, or availability not supported by returned results.
+- Keep responses clean and user-focused: present business details, verified facts from `content`, and verbatim quotes from `evidence`—do **not** output search IDs, record IDs, quality scores, credit costs, or call timing metadata unless the user explicitly asks.
+- Pricing reminder: **20 credits ($0.20)** per returned indexed record, **50 credits ($0.50)** per returned live phone call record, and **0 credits** for unanswered calls, refusals, filtered answers below `min_score`, or canceled surplus calls in `fast` mode. Keep `results` proportional to the user's request (`1`–`3` for focused checks).

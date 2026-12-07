@@ -6,13 +6,13 @@ description: "Receive search results in your app without polling."
 "twitter:image:alt": "Thred documentation: Webhooks"
 ---
 
-Add an endpoint in [Dashboard](https://dashboard.thred.ai) → Settings → Webhooks. Save its ID and signing secret, then include the ID as `webhook_id` when creating a search in the same environment.
+Add an endpoint in [Dashboard](https://app.thred.ai) → **Settings → Webhooks**. Save its ID and signing secret, then include the ID as `webhook_id` when creating a search in the same workspace.
 
 Use a public HTTPS hostname on port 443 that resolves to public IPv4 addresses. Redirects are not followed.
 
 | Event | Data |
 | --- | --- |
-| `search.result` | `{ id, result }`. `id` is the search ID; `result` is one supported answer with `{ id, source, content }`. |
+| `search.result` | `{ id, result }`. `id` is the search ID; `result` is one supported answer with `{ id, score, cost_minor, source, content }`. |
 | `search.completed` | `{ id, status, timestamp, duration, results_url, error? }`. Processing has settled, including searches that failed. |
 
 Events contain `id`, `type`, `created_at` and `data`. Deduplicate deliveries using the outer event `id`. The search ID is `data.id` (`sch_…`); a result's record ID is `data.result.id` (`rcd_…`).

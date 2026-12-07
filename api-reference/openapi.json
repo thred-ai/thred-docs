@@ -3,7 +3,7 @@
   "info": {
     "title": "Thred API",
     "version": "2.0.0",
-    "description": "Retrieve information over the phone for your app or AI assistant. Submit a search query and read answers asynchronously, with source details and supporting evidence. API keys select workspace and environment."
+    "description": "Retrieve information over the phone for your app or AI assistant. Submit a search query and read answers asynchronously, with source details and supporting evidence. API keys are scoped to your workspace."
   },
   "servers": [
     {
@@ -19,7 +19,7 @@
   "tags": [
     {
       "name": "Authentication",
-      "description": "Verify the workspace and environment selected by your API key."
+      "description": "Verify the workspace selected by your API key."
     },
     {
       "name": "Usage",
@@ -70,7 +70,7 @@
           "Authentication"
         ],
         "summary": "Check your API key",
-        "description": "Check your key and see its workspace and environment.",
+        "description": "Check your key and see its workspace.",
         "responses": {
           "200": {
             "description": "Authenticated key identity.",
@@ -81,7 +81,6 @@
                 },
                 "example": {
                   "workspace_id": "p17n2d6c9f4g7h0j3k5m8q1s6v9w2x4z",
-                  "environment": "development",
                   "key_id": "jd7q4p5t9n2s8v6w3x1z0a4b6c8d2e5f"
                 }
               }
@@ -142,7 +141,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Daily operational usage for the selected API environment.",
+            "description": "Daily operational usage for the workspace.",
             "content": {
               "application/json": {
                 "schema": {
@@ -151,7 +150,6 @@
                 "example": {
                   "from": "2026-11-12",
                   "to": "2026-11-12",
-                  "environment": "development",
                   "timezone": "UTC",
                   "attribution": "search_created_date_for_search_metrics_call_created_date_for_call_metrics",
                   "billing_status": "unreconciled",
@@ -281,7 +279,7 @@
                 },
                 "Saved identity": {
                   "summary": "Use a saved identity",
-                  "description": "Replace YOUR_IDENTITY_ID with the ID copied from Settings → Identities in the matching environment.",
+                  "description": "Replace YOUR_IDENTITY_ID with the ID copied from Settings → Custom Identities.",
                   "value": {
                     "query": "Which stores in Austin can reserve a Nintendo Switch 2 for pickup today?",
                     "results": 2,
@@ -785,7 +783,7 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "Thred API key",
-        "description": "Send Authorization: Bearer <THRED_API_KEY>. Development keys begin thr_dev_; Production keys begin thr_prod_. Each key is scoped to a workspace and environment. Keep secrets on your server."
+        "description": "Send Authorization: Bearer <THRED_API_KEY>. Workspace API keys begin thr_ (legacy thr_dev_ and thr_prod_ keys remain accepted). Keep secrets on your server."
       }
     },
     "schemas": {
@@ -831,9 +829,6 @@
             "type": "string",
             "description": "Workspace associated with the API key."
           },
-          "environment": {
-            "$ref": "#/components/schemas/Environment"
-          },
           "key_id": {
             "type": "string",
             "description": "Identifier of the authenticated key; never the key secret."
@@ -841,7 +836,6 @@
         },
         "required": [
           "workspace_id",
-          "environment",
           "key_id"
         ]
       },
@@ -956,9 +950,6 @@
           "to": {
             "type": "string",
             "format": "date"
-          },
-          "environment": {
-            "$ref": "#/components/schemas/Environment"
           },
           "timezone": {
             "type": "string",
@@ -1127,7 +1118,6 @@
         "required": [
           "from",
           "to",
-          "environment",
           "timezone",
           "attribution",
           "billing_status",
@@ -1247,7 +1237,7 @@
             "minLength": 1,
             "maxLength": 200,
             "pattern": "\\S",
-            "description": "Active saved identity ID in the same workspace and API environment. Copy it from Settings → Identities. Mutually exclusive with identity; invalid or archived IDs are rejected."
+            "description": "Active saved identity ID in the same workspace. Copy it from Settings → Custom Identities. Mutually exclusive with identity; invalid or archived IDs are rejected."
           },
           "min_score": {
             "type": "number",
@@ -1259,7 +1249,7 @@
           },
           "webhook_id": {
             "type": "string",
-            "description": "An enabled webhook endpoint in the same workspace/environment.",
+            "description": "An enabled webhook endpoint in the same workspace.",
             "minLength": 1,
             "maxLength": 200,
             "pattern": "\\S"
@@ -1702,13 +1692,13 @@
       "Identity": {
         "type": "object",
         "additionalProperties": false,
-        "description": "Temporary caller configuration; does not inherit the environment default. Omitted phoneNumber and name use auto; omitted voice uses the catalog default. Null or empty supplied values are invalid.",
+        "description": "Temporary caller configuration; does not inherit the workspace default. Omitted phoneNumber and name use auto; omitted voice uses the catalog default. Null or empty supplied values are invalid.",
         "properties": {
           "phoneNumber": {
             "type": "string",
             "default": "auto",
             "pattern": "^(auto|\\+[1-9]\\d{6,14})$",
-            "description": "Outbound caller number. auto chooses an enabled workspace number in this environment, preferring the destination locality. Otherwise use an enabled workspace number in E.164 format."
+            "description": "Outbound caller number. auto chooses an enabled workspace number, preferring the destination locality. Otherwise use an enabled workspace number in E.164 format."
           },
           "name": {
             "type": "string",
@@ -1777,7 +1767,7 @@
         }
       },
       "NotFound": {
-        "description": "No matching search in this key’s workspace and environment, or the endpoint does not exist.",
+        "description": "No matching search in this key’s workspace, or the endpoint does not exist.",
         "content": {
           "application/json": {
             "schema": {
@@ -1946,7 +1936,7 @@
         }
       },
       "SearchHttp404": {
-        "description": "No matching resource in the current workspace/environment, or the endpoint does not exist.",
+        "description": "No matching resource in the current workspace, or the endpoint does not exist.",
         "x-error-codes": [
           "not_found"
         ],

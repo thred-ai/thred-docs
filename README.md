@@ -37,7 +37,7 @@ With the [Mintlify CLI](https://www.mintlify.com/docs/cli/install) installed, ru
 - `docs.json`: navigation, Instrument Sans, and the shared Thred SVG logo and favicon.
 - `style.css`: typography, light/dark colors, controls, and spacing matched to `thred-phone-data`.
 
-Search accepts only `query`, `results`, `identity`, `identityId` and `webhook_id`. The required fields are `query` and integer `results` (1–10). `identity` and `identityId` are mutually exclusive; omitting both uses the API environment's default caller. The old `callAgent` selectors are rejected. Do not introduce timezone or timestamp inputs or idempotency setup into the basic search flow.
+Search accepts `query`, `results` (or `sources`), `mode`, `max_age_hours`, `min_score`, `identity`, `identityId`, and `webhook_id`. `identity` and `identityId` are mutually exclusive; omitting both routes calls through Thred's automatic rotating identity proxy. The old `callAgent` selectors are rejected. Do not introduce timezone or timestamp inputs or idempotency setup into the basic search flow.
 
 Create, read and cancel return `{ id, status, timestamp, duration, records, error? }`. IDs use `sch_` for searches and `rcd_` for records. `GET /v1/search/{id}` returns the full current snapshot, including records; cursor pagination is unsupported. Every record has exactly `id`, `source` and nonempty supported `content`; `source` contains details, evidence and call metadata. Sources without answers are omitted. Records have no individual status or error.
 

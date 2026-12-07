@@ -263,29 +263,6 @@
                     "mode": "fast"
                   }
                 },
-                "Temporary identity": {
-                  "summary": "Use an inline identity",
-                  "value": {
-                    "query": "Which stores in Austin can reserve a Nintendo Switch 2 for pickup today?",
-                    "results": 2,
-                    "identity": {
-                      "name": "Alex",
-                      "behalfOf": {
-                        "name": "Jordan",
-                        "relationship": "my colleague"
-                      }
-                    }
-                  }
-                },
-                "Saved identity": {
-                  "summary": "Use a saved identity",
-                  "description": "Replace YOUR_IDENTITY_ID with the ID copied from Settings → Custom Identities.",
-                  "value": {
-                    "query": "Which stores in Austin can reserve a Nintendo Switch 2 for pickup today?",
-                    "results": 2,
-                    "identityId": "YOUR_IDENTITY_ID"
-                  }
-                },
                 "Supplied sources": {
                   "summary": "Call specific phone numbers directly",
                   "description": "Provide sources to skip automatic discovery and call your own list of phone numbers.",
@@ -1237,7 +1214,7 @@
             "minLength": 1,
             "maxLength": 200,
             "pattern": "\\S",
-            "description": "Active saved identity ID in the same workspace. Copy it from Settings → Custom Identities. Mutually exclusive with identity; invalid or archived IDs are rejected."
+            "description": "Optional saved custom identity ID from Settings → Custom Identities. Omit to use Thred's automatic rotating identity proxy (recommended). Mutually exclusive with identity."
           },
           "min_score": {
             "type": "number",
@@ -1265,7 +1242,7 @@
             "identityId"
           ]
         },
-        "description": "Provide results (1–10) for automatic source discovery, or sources (1–25) to call specific numbers directly. Optionally set mode (instant, fast, auto, deep), max_age_hours (0–8760), min_score (0–1), identity or identityId, and webhook_id. The older callAgent, callAgentId, and force_index fields are not accepted."
+        "description": "Provide results (1–10) for automatic source discovery, or sources (1–25) to call specific numbers directly. Optionally set mode (instant, fast, auto, deep), max_age_hours (0–8760), min_score (0–1), and webhook_id. Omit identity and identityId to use Thred's automatic rotating identity proxy (recommended for most searches). Legacy callAgent, callAgentId, and force_index fields are not accepted."
       },
       "Search": {
         "type": "object",
@@ -1692,7 +1669,7 @@
       "Identity": {
         "type": "object",
         "additionalProperties": false,
-        "description": "Temporary caller configuration; does not inherit the workspace default. Omitted phoneNumber and name use auto; omitted voice uses the catalog default. Null or empty supplied values are invalid.",
+        "description": "Optional inline custom caller override. Omit to use Thred's automatic rotating identity proxy (recommended). Omitted phoneNumber and name use auto, and omitted voice uses the catalog default.",
         "properties": {
           "phoneNumber": {
             "type": "string",

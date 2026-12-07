@@ -35,6 +35,6 @@ Set `max_age_hours` (integer `0`–`8760`) to bound how old indexed observations
 
 Set `min_score` (0–1) to receive only records at or above that [score](/api-reference/get-search). Answers below it are left out of `records`, send no `search.result` webhook and cost nothing. For discovery searches, Thred may call a replacement source in their place (within the mode's replacement limit).
 
-Use `identityId` for a saved caller or `identity` for temporary configuration. Omit both to use your workspace's default. See [Identities](/guides/identities).
+Omit `identity` and `identityId` to use Thred's automatic **rotating identity proxy** (recommended—matches local caller numbers, rotates across our managed caller pool, and generates natural caller personas with zero setup). Only pass a custom `identityId` or inline `identity` when a workflow explicitly requires a fixed persona or beneficiary—see [Identities](/guides/identities).
 
 Searches may wait in a queue and have a deadline from acceptance (`3 minutes` in `fast` mode, `2 hours` otherwise). See [Pricing and limits](/guides/pricing-and-queues) for details and [Search errors](/guides/errors) for request failures.

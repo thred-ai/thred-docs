@@ -14,10 +14,27 @@ Questions adapt to the answers. If a requested option is unavailable, Thred can 
 
 A new search returns HTTP `202` with `status: "running"` and a `sch_` search ID. Use that ID to [read the answers](/api-reference/get-search).
 
-`results` limits how many distinct sources a discovery search can call; it does not guarantee that many answers. Only sources with supported answers appear in the response's `records` array.
+`results` limits how many returned records a discovery search targets; it does not guarantee that many answers. Only sources with supported answers appear in the response's `records` array.
 
-Set `min_score` (0–1) to receive only records at or above that [score](/api-reference/get-search). Answers below it are left out of `records`, send no `search.result` webhook and cost nothing. For discovery searches, Thred may call a replacement source in their place.
+## Execution modes (`mode`)
+
+Use `mode` to choose the latency-versus-coverage tradeoff (`"auto"` is the default and is equivalent to omitting `mode`):
+
+| Mode | Strategy | Discovery & calling | Replacements | Search deadline | Credit hold |
+| --- | --- | --- | --- | --- | --- |
+| `instant` | Verified knowledge index only (~2–5s) | Zero Exa discovery, zero live phone calls, no caller-number requirement unless `identity`/`identityId` is explicitly supplied | `0` | 2 hours | `results × 20` credits |
+| `fast` | Index-first + aggressive live acceleration | Over-dials remaining discovered slots up to `min(15, ceil(remaining × 1.5) + 1)` with a 20s discovery cap and 120s per-call cap; stops and cancels stragglers the moment `results` records are returned | `0` | 3 minutes | `results × 50` credits |
+| `auto` *(default)* | Balanced index-first + live calls | Exact remaining live slots, up to 300s per call | Up to `1` per discovered slot | 2 hours | `results × 50` credits |
+| `deep` | Maximum coverage and persistence | Full discovery and standard 300s per-call cap | Up to `10` per discovered slot (never redials a tried number) | 2 hours | `results × 50` credits |
+
+In `fast` mode, surplus calls canceled after reaching `results` are uncharged—you are never held or billed for more than `results`. In `instant` mode, if zero verified indexed answers match, the search settles as `status: "failed"` with `error.code: "no_results"` and releases the full hold.
+
+## Freshness (`max_age_hours`) and quality (`min_score`)
+
+Set `max_age_hours` (integer `0`–`8760`) to bound how old indexed observations may be at search acceptance. Use `max_age_hours: 0` to require fresh live phone calls (cannot be combined with `mode: "instant"`, which returns HTTP `400` `invalid_request`). Omit `max_age_hours` for no age limit.
+
+Set `min_score` (0–1) to receive only records at or above that [score](/api-reference/get-search). Answers below it are left out of `records`, send no `search.result` webhook and cost nothing. For discovery searches, Thred may call a replacement source in their place (within the mode's replacement limit).
 
 Use `identityId` for a saved caller or `identity` for temporary configuration. Omit both to use your environment's default. See [Identities](/guides/identities).
 
-Searches may wait in a queue and have a two-hour deadline from acceptance. See [Pricing and limits](/guides/pricing-and-queues) for details and [Search errors](/guides/errors) for request failures.
+Searches may wait in a queue and have a deadline from acceptance (`3 minutes` in `fast` mode, `2 hours` otherwise). See [Pricing and limits](/guides/pricing-and-queues) for details and [Search errors](/guides/errors) for request failures.

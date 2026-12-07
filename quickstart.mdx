@@ -26,7 +26,7 @@ curl https://api.thred.dev/v1/search \
   }'
 ```
 
-`results` accepts 1–10 and limits how many distinct sources Thred can call. The API returns HTTP `202` with a search `id` beginning with `sch_`. Copy that ID below.
+`results` accepts 1–10 and sets the target record count. Pass optional `mode` (`"instant"`, `"fast"`, `"auto"`, or `"deep"`) to control speed versus coverage. The API returns HTTP `202` with a search `id` beginning with `sch_`. Copy that ID below.
 
 ## 3. Read the answers
 

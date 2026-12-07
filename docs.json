@@ -14,6 +14,7 @@
         "pages": [
           "introduction",
           "quickstart",
+          "guides/mcp-server",
           "guides/what-you-can-build"
         ]
       },
@@ -70,7 +71,7 @@
     "primary": {
       "type": "button",
       "label": "Dashboard",
-      "href": "https://dashboard.thred.ai"
+      "href": "https://app.thred.ai"
     }
   },
   "contextual": {

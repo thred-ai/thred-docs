@@ -24,9 +24,9 @@ A failed HTTP request returns an `error` object containing `code` and `message`.
 | `invalid_request` | 400 | Correct the indicated request field or JSON body. |
 | `unsupported_parameter` | 400 | Remove `cursor` and `limit`; search results are full snapshots. |
 | `request_too_large` | 413 | Reduce the request to the 64 KiB limit. |
-| `unauthorized` | 401 | Supply a valid API key for the intended environment. |
+| `unauthorized` | 401 | Supply a valid workspace API key. |
 | `forbidden` | 403 | The requested action is not permitted. |
-| `not_found` | 404 | The resource or endpoint is unavailable in this workspace and environment. |
+| `not_found` | 404 | The resource or endpoint is unavailable in this workspace. |
 | `idempotency_conflict` | 409 | This idempotency key was used with different parameters. |
 | `payment_required` | 402 | Add funds before starting another search. |
 | `rate_limited` | 429 | Search capacity is full; honor `Retry-After` when supplied. |

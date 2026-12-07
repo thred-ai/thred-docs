@@ -20,11 +20,11 @@ Read answers as they become available—via polling or webhooks—complete with 
 
 ## Add Thred to your agent
 
-Install the Thred skill directly in your coding agent, or pull the Markdown quickstart:
+Install the Thred skill directly in your coding agent, connect the [hosted MCP server](/guides/mcp-server) (`https://mcp.thred.dev/mcp`), or pull the Markdown quickstart:
 
 <CodeGroup>
-```bash OpenCode
-npx skills add https://www.thred.dev --agent opencode
+```bash Cursor
+npx skills add https://www.thred.dev --agent cursor
 ```
 
 ```bash Claude Code
@@ -35,12 +35,16 @@ npx skills add https://www.thred.dev --agent claude-code
 npx skills add https://www.thred.dev --agent codex
 ```
 
+```bash OpenCode
+npx skills add https://www.thred.dev --agent opencode
+```
+
 ```bash Gemini CLI
 npx skills add https://www.thred.dev --agent gemini-cli
 ```
 
 ```bash cURL
-curl -L https://thred.dev/quickstart.md
+curl -fsSL https://thred.dev/skill.md
 ```
 </CodeGroup>
 
@@ -50,13 +54,13 @@ curl -L https://thred.dev/quickstart.md
   <Card title="Quickstart" icon="bolt" href="/quickstart">
     Create an API key, start your first search, and read structured answers in minutes.
   </Card>
+  <Card title="MCP server" icon="plug" href="/guides/mcp-server">
+    Connect Cursor, Claude, and ChatGPT to `https://mcp.thred.dev/mcp` over Streamable HTTP.
+  </Card>
   <Card title="Create a search" icon="code" href="/api-reference/create-search">
-    Explore request parameters, direct phone sources, caller identities, and scoring.
+    Explore request parameters, execution modes, direct phone sources, caller identities, and scoring.
   </Card>
   <Card title="Pricing and limits" icon="credit-card" href="/guides/pricing-and-queues">
     20¢ per indexed record, 50¢ per phone call record, reservations, and rate limits.
-  </Card>
-  <Card title="Webhooks" icon="webhook" href="/guides/webhooks">
-    Receive signed `search.result`, `search.completed`, and `search.failed` events in real time.
   </Card>
 </CardGroup>

@@ -8,11 +8,13 @@ description: "Send your first search request and read the answers."
 
 ## 1. Get your API key
 
-Create a key in [Dashboard](https://dashboard.thred.ai) → Settings → API keys, then set it in your terminal:
+Create a workspace API key (`thr_...`) in [Dashboard](https://app.thred.ai) → **Settings → Developer**, then set it in your terminal:
 
 ```bash
 export THRED_API_KEY="YOUR_API_KEY"
 ```
+
+Using Cursor, Claude, or ChatGPT? You can also connect directly via the [hosted MCP server](/guides/mcp-server) at `https://mcp.thred.dev/mcp` using the same API key.
 
 ## 2. Create a search
 
@@ -26,7 +28,7 @@ curl https://api.thred.dev/v1/search \
   }'
 ```
 
-`results` accepts 1–10 and sets the target record count. Pass optional `mode` (`"instant"`, `"fast"`, `"auto"`, or `"deep"`) to control speed versus coverage. The API returns HTTP `202` with a search `id` beginning with `sch_`. Copy that ID below.
+`results` accepts `1`–`10` and sets the target record count (or pass `sources` with 1–25 phone numbers to call specific businesses directly). Optional `mode` defaults to `"auto"` (`"instant"`, `"fast"`, `"auto"`, or `"deep"`), and `max_age_hours` (`0`–`8760`) controls freshness. Returned records cost **20 credits ($0.20)** from the verified knowledge index or **50 credits ($0.50)** for a live phone call; unanswered or filtered slots cost **$0.00**. The API returns HTTP `202` with a search `id` beginning with `sch_`. Copy that ID below.
 
 ## 3. Read the answers
 

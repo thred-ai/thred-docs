@@ -6,13 +6,13 @@ description: "Choose who makes your calls, who they represent, and how they soun
 "twitter:image:alt": "Thred documentation: Identities"
 ---
 
-An identity defines your caller's name, phone number, voice and who they represent. Use a saved `identityId` or a temporary `identity`. Omit both to use the default for your API key's environment.
+An identity defines your caller's name, phone number, voice and who they represent. Use a saved `identityId` or a temporary `identity`. Omit both to use your workspace's default identity.
 
 Supply only one selector; using both returns `400 invalid_request`.
 
 ## Use a saved identity
 
-Create an identity in [Dashboard → Settings → Identities](https://dashboard.thred.ai/w/development/settings/identities) and copy its ID. Use an identity from the same workspace and environment as your API key.
+Create an identity in [Dashboard](https://app.thred.ai) → **Settings → Custom Identities** and copy its ID. Use an identity from the same workspace as your API key.
 
 ```json
 {
@@ -24,7 +24,7 @@ Create an identity in [Dashboard → Settings → Identities](https://dashboard.
 
 ## Use a temporary identity
 
-An inline identity applies only to this search. It does not create a saved identity or inherit values from the environment default.
+An inline identity applies only to this search. It does not create a saved identity or inherit values from the workspace default.
 
 ```json
 {
@@ -44,7 +44,7 @@ Alex is the caller; Jordan is the person Alex represents. The caller number is s
 
 | Field | Accepted value | When omitted |
 | --- | --- | --- |
-| `phoneNumber` | `"auto"` or an enabled E.164 caller number in your workspace and environment | `"auto"` |
+| `phoneNumber` | `"auto"` or an enabled E.164 caller number in your workspace | `"auto"` |
 | `name` | `"auto"` or a non-empty name, up to 100 characters | `"auto"` |
 | `behalfOf` | An object with required `name` and optional `relationship` | No beneficiary |
 | `voice` | An active voice key from the dashboard catalog | Current default preset |

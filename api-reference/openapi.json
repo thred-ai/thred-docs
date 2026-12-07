@@ -247,6 +247,24 @@
                     "results": 2
                   }
                 },
+                "Instant mode": {
+                  "summary": "Index-only search (zero live calls)",
+                  "description": "Returns verified knowledge-index hits only (20 credits per record) with zero live discovery or phone calls.",
+                  "value": {
+                    "query": "Which bike shops in Austin offer same-day tune-ups?",
+                    "results": 3,
+                    "mode": "instant"
+                  }
+                },
+                "Fast mode": {
+                  "summary": "Fast over-dial race-to-N search",
+                  "description": "Over-dials remaining discovered slots concurrently and stops the moment the requested number of records is reached.",
+                  "value": {
+                    "query": "Where can I buy a Nintendo Switch 2 in Austin today?",
+                    "results": 2,
+                    "mode": "fast"
+                  }
+                },
                 "Temporary identity": {
                   "summary": "Use an inline identity",
                   "value": {
@@ -1190,8 +1208,27 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 25,
-            "description": "Required (1 to 10) when sources is omitted: hard cap of call attempts to discovered sources. Optional when sources is provided; if supplied alongside sources, it must equal the number of deduplicated sources (1 to 25). Unanswered calls and negative answers count; successful matches are not guaranteed.",
+            "description": "Required (1 to 10) when sources is omitted: target maximum returned records. Optional when sources is provided; if supplied alongside sources, it must equal the number of deduplicated sources (1 to 25). Unanswered calls and negative answers may reduce returned records; successful matches are not guaranteed. In fast mode, Thred may over-dial extra discovered candidates concurrently and cancel stragglers as soon as this target is reached; you are never held or billed for more than results.",
             "example": 2
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "instant",
+              "fast",
+              "auto",
+              "deep"
+            ],
+            "default": "auto",
+            "description": "Execution speed and persistence tier. instant reads the verified knowledge index only (zero live calls, 20 credits hold per slot, rejects max_age_hours: 0). fast checks the index first, over-dials remaining discovered slots up to min(15, ceil(remaining * 1.5) + 1) with a 20s discovery cap, 120s per-call cap, 3m search deadline, 0 replacements, and immediate target_reached cutoff. auto (default) balances index-first lookup with exact remaining live calls (300s call cap, 2h deadline, 1 replacement per slot). deep runs full discovery and expands replacements to up to 10 per failed or filtered discovered slot.",
+            "example": "auto"
+          },
+          "max_age_hours": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8760,
+            "description": "Optional maximum age in whole hours (0 to 8760) for indexed observations. Set 0 to require fresh live phone calls (cannot be combined with mode: \"instant\"). Omit for no age limit.",
+            "example": 24
           },
           "sources": {
             "type": "array",
@@ -1238,7 +1275,7 @@
             "identityId"
           ]
         },
-        "description": "Provide results (1–10) for automatic source discovery, or sources (1–25) to call specific numbers directly. Supply identity or identityId, or omit both to use the environment default. The older callAgent and callAgentId fields are not accepted."
+        "description": "Provide results (1–10) for automatic source discovery, or sources (1–25) to call specific numbers directly. Optionally set mode (instant, fast, auto, deep), max_age_hours (0–8760), min_score (0–1), identity or identityId, and webhook_id. The older callAgent, callAgentId, and force_index fields are not accepted."
       },
       "Search": {
         "type": "object",

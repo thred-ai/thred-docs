@@ -27,7 +27,12 @@ One record can contain several facts. A source that confirms availability, price
 | An answer scoring below your `min_score` | 0 | \$0.00 (0 credits) | \$0.00 (0 credits) |
 | No supported answer, including only a refusal or “I don't know” | 0 | \$0.00 (0 credits) | \$0.00 (0 credits) |
 
-When a search starts, Thred reserves the maximum phone call cost (`results` × 50 credits / \$0.50) and releases unused credits when the search settles. For example, a search requesting 5 sources that returns 1 indexed record and 2 phone call records costs **\$1.20** (**120 credits**: 20 + 50 + 50) and releases the remaining **130 credits** (\$1.30). If no records are returned, the cost is **\$0.00** (**0 credits**). Reading the same search again does not create new charges. Searches accepted before a price change keep their original price.
+When a search starts, Thred reserves the maximum possible cost for the chosen [mode](/api-reference/create-search#execution-modes-mode) and releases unused credits when the search settles:
+
+- **`auto`, `fast`, and `deep` modes:** reserves the phone call maximum (`results` × 50 credits / \$0.50). In `fast` mode, even when Thred over-dials extra candidates concurrently to reach `results` faster, surplus calls canceled on completion cost **\$0.00**—you are never held or billed for more than `results`.
+- **`instant` mode (index-only):** reserves the indexed-record maximum (`results` × 20 credits / \$0.20) and never places live phone calls.
+
+For example, an `auto` search requesting 5 sources that returns 1 indexed record and 2 phone call records costs **\$1.20** (**120 credits**: 20 + 50 + 50) and releases the remaining **130 credits** (\$1.30). If no records are returned, the cost is **\$0.00** (**0 credits**). Reading the same search again does not create new charges. Searches accepted before a price change keep their original price.
 
 ## Only pay for strong answers
 
@@ -48,6 +53,6 @@ These allowances are shared across your workspace's API keys and environments. P
 
 Accepted searches return `202` and remain `running` while waiting to start or make calls. Work proceeds as capacity becomes available.
 
-Each search has **two hours from acceptance**, including time spent waiting. At the deadline, unfinished work stops and supported answers already collected are retained.
+Each search has **two hours from acceptance** in `auto`, `deep`, and `instant` modes—or **three minutes from acceptance** in `fast` mode (`120s` per-call cap)—including time spent waiting. At the deadline, unfinished work stops and supported answers already collected are retained.
 
 Use [Get a search](/api-reference/get-search) to read the current status and records. See [Search errors](/guides/errors) for error handling.

@@ -20,7 +20,7 @@ Read answers as they become available—via polling or webhooks—complete with 
 
 ## Add Thred to your agent
 
-Install the Thred skill directly in your coding agent, connect the [hosted MCP server](/guides/mcp-server) (`https://mcp.thred.dev/mcp`), or pull the Markdown quickstart:
+Install the Thred skill in your coding agent, connect the [hosted MCP server](/guides/mcp-server) (`https://mcp.thred.dev/mcp`), or read the skill file with cURL.
 
 <CodeGroup>
 ```bash Cursor
@@ -44,15 +44,15 @@ npx skills add https://www.thred.dev --agent gemini-cli
 ```
 
 ```bash cURL
-curl -fsSL https://thred.dev/skill.md
+curl -fsSL https://www.thred.dev/.well-known/skills/thred/SKILL.md
 ```
 </CodeGroup>
 
 ## Explore the docs
 
 <CardGroup cols={2}>
-  <Card title="Quickstart" icon="bolt" href="/quickstart">
-    Create an API key, start your first search, and read structured answers in minutes.
+  <Card title="Thred agent skill" icon="bolt" href="https://www.thred.dev/.well-known/skills/thred/SKILL.md">
+    Give your coding agent the instructions to run a Thred search and read the results.
   </Card>
   <Card title="MCP server" icon="plug" href="/guides/mcp-server">
     Connect Cursor, Claude, and ChatGPT to `https://mcp.thred.dev/mcp` over Streamable HTTP.

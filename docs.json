@@ -29,10 +29,10 @@
       {
         "group": "Guides",
         "pages": [
-          "guides/identities",
-          "guides/webhooks",
           "guides/pricing-and-queues",
-          "guides/errors"
+          "guides/webhooks",
+          "guides/errors",
+          "guides/identities"
         ]
       },
       {

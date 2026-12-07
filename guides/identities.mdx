@@ -1,18 +1,27 @@
 ---
 title: "Identities"
-description: "Choose who makes your calls, who they represent, and how they sound."
+sidebarTitle: "Identities"
+description: "Thred's automatic rotating identity proxy for higher pickup rates and zero setup, plus optional custom caller overrides."
 "og:image": "https://www.thred.dev/images/og/guides/identities.png"
 "og:image:alt": "Thred documentation: Identities"
 "twitter:image:alt": "Thred documentation: Identities"
 ---
 
-An identity defines your caller's name, phone number, voice and who they represent. Use a saved `identityId` or a temporary `identity`. Omit both to use your workspace's default identity.
+## Rotating identity proxy (default)
 
-Supply only one selector; using both returns `400 invalid_request`.
+**Omit `identity` and `identityId` on your requests** to use Thred's managed **rotating identity proxy** automatically—no caller setup required.
 
-## Use a saved identity
+On every search, Thred's rotating identity proxy handles caller identity for you:
 
-Create an identity in [Dashboard](https://app.thred.ai) → **Settings → Custom Identities** and copy its ID. Use an identity from the same workspace as your API key.
+- **Local caller ID matching:** Automatically selects an enabled caller number matched to the destination's geographic area or country for higher pickup rates.
+- **Managed number rotation:** Rotates across Thred's shared caller pool to protect caller reputation without provisioning or warming phone numbers yourself.
+- **Natural caller personas:** Automatically generates a natural caller name and uses a realistic default voice preset so calls sound like ordinary customer inquiries.
+
+Most searches should stay on the rotating identity proxy. Only override it with a custom `identityId` or inline `identity` if a specific workflow requires identifying a fixed caller, company, or beneficiary (`behalfOf`). Supplying both `identityId` and `identity` returns `400 invalid_request`.
+
+## Optional: saved custom identity
+
+If you need a reusable custom persona, create one in [Dashboard](https://app.thred.ai) → **Settings → Custom Identities** and pass its ID as `identityId`:
 
 ```json
 {
@@ -22,9 +31,9 @@ Create an identity in [Dashboard](https://app.thred.ai) → **Settings → Custo
 }
 ```
 
-## Use a temporary identity
+## Optional: inline custom identity
 
-An inline identity applies only to this search. It does not create a saved identity or inherit values from the workspace default.
+For a one-off custom caller override, pass an inline `identity` object. It applies only to that search and does not create a saved identity.
 
 ```json
 {
@@ -40,12 +49,10 @@ An inline identity applies only to this search. It does not create a saved ident
 }
 ```
 
-Alex is the caller; Jordan is the person Alex represents. The caller number is selected automatically and the catalog's default voice is used.
-
 | Field | Accepted value | When omitted |
 | --- | --- | --- |
-| `phoneNumber` | `"auto"` or an enabled E.164 caller number in your workspace | `"auto"` |
-| `name` | `"auto"` or a non-empty name, up to 100 characters | `"auto"` |
+| `phoneNumber` | `"auto"` or an enabled E.164 caller number in your workspace | `"auto"` (rotating proxy) |
+| `name` | `"auto"` or a non-empty name, up to 100 characters | `"auto"` (generated) |
 | `behalfOf` | An object with required `name` and optional `relationship` | No beneficiary |
 | `voice` | An active voice key from the dashboard catalog | Current default preset |
 | `description` | Non-empty caller context, up to 1,000 characters | No description |
@@ -54,4 +61,4 @@ Alex is the caller; Jordan is the person Alex represents. The caller number is s
 
 For `voice`, use **Copy voice key** in the dashboard's Voice selector. Display names and raw provider voice IDs are not accepted. Accepted searches retain their identity configuration and voice; edits apply to future searches.
 
-Older `callAgent` and `callAgentId` fields are rejected. Replace them with `identity` or a new `identityId` copied from Settings.
+Older `callAgent` and `callAgentId` fields are rejected.

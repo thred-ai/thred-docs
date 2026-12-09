@@ -36,6 +36,10 @@
     {
       "name": "Swarm",
       "description": "Dispatch a steerable, first-party live voice fleet across 1–25 US/Canadian phone numbers with per-minute billing, telemetry, and 1:1 outcomes."
+    },
+    {
+      "name": "Calls",
+      "description": "Inspect active or settled calls and cancel an active call while triggering post-processing."
     }
   ],
   "paths": {
@@ -779,16 +783,27 @@
               },
               "examples": {
                 "IVR line audit": {
-                  "summary": "Capture IVR greeting & menu then hang up automatically",
+                  "summary": "Audit 5 NYC clinics in parallel, capture menus, and hang up cleanly",
                   "value": {
-                    "instructions": "Check whether this clinic answers with a DTMF IVR menu, an AI voice agent, or a live receptionist, and list the automated greeting and menu options.",
+                    "instructions": "Check whether each clinic answers with a DTMF IVR menu, an AI voice agent, or a live receptionist, and list the automated greeting and menu options.",
                     "sources": [
-                      "+12125550188",
                       {
-                        "phone": "+12125550199",
+                        "phone": "+12125550191",
                         "name": "Midtown Urgent Care",
                         "address": "New York, NY"
-                      }
+                      },
+                      {
+                        "phone": "+12125550192",
+                        "name": "SoHo Primary Care",
+                        "address": "New York, NY"
+                      },
+                      {
+                        "phone": "+12125550193",
+                        "name": "Upper East Dental",
+                        "address": "New York, NY"
+                      },
+                      "+12125550194",
+                      "+12125550195"
                     ],
                     "call_policy": {
                       "on_ivr": "capture_and_hangup",
@@ -799,7 +814,7 @@
                   }
                 },
                 "Goal-driven swarm": {
-                  "summary": "Call known suppliers and stop once 2 match criteria",
+                  "summary": "Call 5 suppliers in parallel and stop once 2 match criteria",
                   "value": {
                     "instructions": "Ask whether the DeWalt 20V MAX drill kit is in stock for pickup today and confirm the price.",
                     "sources": [
@@ -808,8 +823,13 @@
                         "name": "Central Tool Supply",
                         "context": "Commercial trade desk"
                       },
-                      "+15125550124",
-                      "+15125550125"
+                      {
+                        "phone": "+15125550124",
+                        "name": "Hill Country Hardware"
+                      },
+                      "+15125550125",
+                      "+15125550126",
+                      "+15125550127"
                     ],
                     "goal": {
                       "stop_after_matches": 2,
@@ -913,7 +933,7 @@
                 },
                 "examples": {
                   "Completed swarm": {
-                    "summary": "Completed swarm with IVR capture and voicemail sources",
+                    "summary": "Completed multi-clinic swarm covering IVR, AI voice agent, live human, and voicemail",
                     "value": {
                       "id": "swm_7d580b41-df17-4ecb-9ed0-3e3904ccd75a",
                       "status": "completed",
@@ -948,7 +968,7 @@
                             "details": {
                               "name": "Midtown Urgent Care",
                               "url": "https://example.com/midtown-care",
-                              "phone": "+12125550199",
+                              "phone": "+12125550191",
                               "address": "New York, NY"
                             },
                             "evidence": [
@@ -967,6 +987,60 @@
                           "content": "Midtown Urgent Care answers with a DTMF IVR menu offering option 1 for hours and option 2 for billing."
                         },
                         {
+                          "id": "rcd_k17a9m2p5q8r1s4t7v0w3x6y9z2b5c8d",
+                          "status": "completed",
+                          "answered_by": "ai_agent",
+                          "billed_seconds": 16,
+                          "cost_minor": 4,
+                          "source": {
+                            "details": {
+                              "name": "SoHo Primary Care",
+                              "phone": "+12125550192",
+                              "address": "New York, NY"
+                            },
+                            "evidence": [
+                              {
+                                "quote": "Thanks for calling SoHo Primary Care. We are speaking on a recorded line—I am our automated assistant, how can I help?",
+                                "start": 2900,
+                                "end": 10200
+                              }
+                            ],
+                            "call_metadata": {
+                              "duration": 16000,
+                              "placed_at": "2026-11-12T15:00:05.000Z",
+                              "picked_up_at": "2026-11-12T15:00:09.000Z"
+                            }
+                          },
+                          "content": "SoHo Primary Care answers with a conversational AI voice agent greeting callers on a recorded line."
+                        },
+                        {
+                          "id": "rcd_k17e4f7g0h3j6k9m2n5p8q1r4s7t0v3w",
+                          "status": "completed",
+                          "answered_by": "human",
+                          "billed_seconds": 9,
+                          "cost_minor": 3,
+                          "source": {
+                            "details": {
+                              "name": "Upper East Dental",
+                              "phone": "+12125550193",
+                              "address": "New York, NY"
+                            },
+                            "evidence": [
+                              {
+                                "quote": "Upper East Dental, this is Maya speaking, how can I help you?",
+                                "start": 2400,
+                                "end": 5100
+                              }
+                            ],
+                            "call_metadata": {
+                              "duration": 9000,
+                              "placed_at": "2026-11-12T15:00:06.000Z",
+                              "picked_up_at": "2026-11-12T15:00:11.000Z"
+                            }
+                          },
+                          "content": "Upper East Dental rings directly to a live receptionist without an automated IVR menu."
+                        },
+                        {
                           "id": "rcd_k17b3a1s4c6d8e0f2g5h7j9k1m3n5p7q",
                           "status": "failed",
                           "reason": "voicemail",
@@ -975,9 +1049,7 @@
                           "cost_minor": 3,
                           "source": {
                             "details": {
-                              "name": "Example Dental NYC",
-                              "phone": "+12125550188",
-                              "address": "New York, NY"
+                              "phone": "+12125550194"
                             },
                             "evidence": [],
                             "call_metadata": {
@@ -986,13 +1058,13 @@
                               "picked_up_at": "2026-11-12T15:00:14.000Z"
                             }
                           },
-                          "content": "Reached voicemail at Example Dental NYC; no live representative answered."
+                          "content": "Reached voicemail at +12125550194; no live representative answered."
                         }
                       ]
                     }
                   },
                   "Unanswered swarm": {
-                    "summary": "Swarm failed with unanswered source",
+                    "summary": "Swarm failed when no sources answered",
                     "value": {
                       "id": "swm_7d580b41-df17-4ecb-9ed0-3e3904ccd75a",
                       "status": "failed",
@@ -1018,6 +1090,26 @@
                             }
                           },
                           "content": "No answer at Downtown Smiles; the call rang without pickup."
+                        },
+                        {
+                          "id": "rcd_k17d2y5z8a1b4c7d0e3f6g9h2j5k8m1n",
+                          "status": "failed",
+                          "reason": "busy",
+                          "answered_by": "busy",
+                          "billed_seconds": 0,
+                          "cost_minor": 0,
+                          "source": {
+                            "details": {
+                              "name": "Westside Dental",
+                              "phone": "+15125550198"
+                            },
+                            "evidence": [],
+                            "call_metadata": {
+                              "duration": 0,
+                              "placed_at": "2026-11-12T15:00:06.000Z"
+                            }
+                          },
+                          "content": "The line was busy."
                         }
                       ],
                       "error": {
@@ -1104,7 +1196,25 @@
                       "cost_minor": 0,
                       "source": {
                         "details": {
-                          "name": "Example Dental Austin"
+                          "name": "Midtown Urgent Care",
+                          "phone": "+12125550191"
+                        },
+                        "evidence": [],
+                        "call_metadata": null
+                      },
+                      "content": "The call was canceled before completing."
+                    },
+                    {
+                      "id": "rcd_k17p4q7r0s3t6u9v2w5x8y1z4a7b0c3d",
+                      "status": "failed",
+                      "reason": "canceled",
+                      "answered_by": "failed",
+                      "billed_seconds": 0,
+                      "cost_minor": 0,
+                      "source": {
+                        "details": {
+                          "name": "SoHo Primary Care",
+                          "phone": "+12125550192"
                         },
                         "evidence": [],
                         "call_metadata": null
@@ -1143,6 +1253,188 @@
           },
           "413": {
             "$ref": "#/components/responses/SearchHttp413"
+          },
+          "500": {
+            "$ref": "#/components/responses/SearchHttp500"
+          },
+          "503": {
+            "$ref": "#/components/responses/SearchHttp503"
+          }
+        }
+      }
+    },
+    "/v1/calls": {
+      "get": {
+        "tags": [
+          "Calls"
+        ],
+        "operationId": "listCalls",
+        "summary": "List calls",
+        "description": "List active or recent calls in the workspace, optionally filtered by status or parent job_id.",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "all"
+              ]
+            },
+            "description": "Filter to active calls (queued, dialing, in_progress, processing) or all recent calls."
+          },
+          {
+            "name": "job_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(sch|search|swm|ext)_[a-z0-9-]+$"
+            },
+            "description": "Filter calls belonging to a specific search (sch_…) or swarm (swm_…)."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "description": "Maximum number of calls to return (1–50, default 20)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching calls in the workspace.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/SearchHttp400"
+          },
+          "401": {
+            "$ref": "#/components/responses/SearchHttp401"
+          },
+          "403": {
+            "$ref": "#/components/responses/SearchHttp403"
+          },
+          "404": {
+            "$ref": "#/components/responses/SearchHttp404"
+          },
+          "500": {
+            "$ref": "#/components/responses/SearchHttp500"
+          },
+          "503": {
+            "$ref": "#/components/responses/SearchHttp503"
+          }
+        }
+      }
+    },
+    "/v1/calls/{id}": {
+      "get": {
+        "tags": [
+          "Calls"
+        ],
+        "operationId": "getCall",
+        "summary": "Get a call",
+        "description": "Fetch an active or settled call by its call_ identifier, including live transcript, telephony telemetry, and extracted content.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^call_[a-z0-9-]+$"
+            },
+            "description": "Call identifier prefixed call_.",
+            "example": "call_9f8e7d6c-5b4a-4321-8765-abcdef012345"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current call snapshot including live finalized transcript and telemetry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Call"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/SearchHttp400"
+          },
+          "401": {
+            "$ref": "#/components/responses/SearchHttp401"
+          },
+          "403": {
+            "$ref": "#/components/responses/SearchHttp403"
+          },
+          "404": {
+            "$ref": "#/components/responses/SearchHttp404"
+          },
+          "500": {
+            "$ref": "#/components/responses/SearchHttp500"
+          },
+          "503": {
+            "$ref": "#/components/responses/SearchHttp503"
+          }
+        }
+      }
+    },
+    "/v1/calls/{id}/cancel": {
+      "post": {
+        "tags": [
+          "Calls"
+        ],
+        "operationId": "cancelCall",
+        "summary": "Cancel a call",
+        "description": "Hang up an active call and trigger the full post-processing pipeline (transcript drain, extraction, outcome assessment, and Knowledge Index sync) on everything captured so far.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^call_[a-z0-9-]+$"
+            },
+            "description": "Call identifier prefixed call_.",
+            "example": "call_9f8e7d6c-5b4a-4321-8765-abcdef012345"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Call cancellation requested and post-processing scheduled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Call"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/SearchHttp400"
+          },
+          "401": {
+            "$ref": "#/components/responses/SearchHttp401"
+          },
+          "403": {
+            "$ref": "#/components/responses/SearchHttp403"
+          },
+          "404": {
+            "$ref": "#/components/responses/SearchHttp404"
           },
           "500": {
             "$ref": "#/components/responses/SearchHttp500"
@@ -1756,7 +2048,7 @@
               "converse",
               "polite_exit"
             ],
-            "description": "Live human handling: converse (default) or polite_exit (single graceful closing line). Silent dead-air drops on live humans are not permitted."
+            "description": "Live human handling: converse (default) or polite_exit (delivers a single natural closing sentence before hanging up)."
           },
           "exit_message": {
             "type": "string",
@@ -2068,6 +2360,173 @@
           },
           "error": {
             "$ref": "#/components/schemas/SearchOutcomeError"
+          }
+        }
+      },
+      "CallTranscriptSegment": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "speaker",
+          "text",
+          "start",
+          "end"
+        ],
+        "properties": {
+          "speaker": {
+            "type": "string",
+            "enum": [
+              "contact",
+              "agent",
+              "ivr",
+              "screener",
+              "unclassified"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "end": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 0
+          }
+        }
+      },
+      "Call": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "job_id",
+          "status",
+          "to",
+          "created_at",
+          "started_at",
+          "answered_at",
+          "ended_at",
+          "duration",
+          "cancellation_requested",
+          "answered_by",
+          "detected_menus",
+          "content",
+          "evidence",
+          "error"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^call_[a-z0-9-]+$"
+          },
+          "job_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "dialing",
+              "in_progress",
+              "processing",
+              "completed",
+              "failed"
+            ]
+          },
+          "to": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "answered_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "ended_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "duration": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0
+          },
+          "cancellation_requested": {
+            "type": "boolean"
+          },
+          "answered_by": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SwarmAnsweredBy"
+              }
+            ]
+          },
+          "detected_menus": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SwarmDetectedMenu"
+            }
+          },
+          "transcript": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CallTranscriptSegment"
+            }
+          },
+          "content": {
+            "type": "string",
+            "nullable": true
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SearchSourceEvidence"
+            }
+          },
+          "error": {
+            "type": "object",
+            "nullable": true,
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "CallList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "calls"
+        ],
+        "properties": {
+          "calls": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Call"
+            }
           }
         }
       },

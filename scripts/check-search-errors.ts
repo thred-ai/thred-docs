@@ -24,6 +24,9 @@ const expectedOperations = {
   "api-reference/create-swarm.mdx": "POST /v1/swarm",
   "api-reference/get-swarm.mdx": "GET /v1/swarm/{id}",
   "api-reference/cancel-swarm.mdx": "POST /v1/swarm/{id}/cancel",
+  "api-reference/list-calls.mdx": "GET /v1/calls",
+  "api-reference/get-call.mdx": "GET /v1/calls/{id}",
+  "api-reference/cancel-call.mdx": "POST /v1/calls/{id}/cancel",
   "api-reference/authentication.mdx": "GET /v1/auth/me",
   "api-reference/get-usage.mdx": "GET /v1/usage",
   "api-reference/health.mdx": "GET /v1/health",
@@ -51,7 +54,8 @@ for (const [path, operation] of Object.entries(expectedOperations)) {
 }
 const isSearchPath = (path: string) => path === "/v1/search" || path.startsWith("/v1/search/");
 const isSwarmPath = (path: string) => path === "/v1/swarm" || path.startsWith("/v1/swarm/");
-const isJobPath = (path: string) => isSearchPath(path) || isSwarmPath(path);
+const isCallPath = (path: string) => path === "/v1/calls" || path.startsWith("/v1/calls/");
+const isJobPath = (path: string) => isSearchPath(path) || isSwarmPath(path) || isCallPath(path);
 
 for (const [scope, name] of [["request", "SearchRequestError"], ["search", "SearchOutcomeError"], ["source", "SourceError"]] as const) {
   const schema = schemas[name];
@@ -252,6 +256,9 @@ const documents = [
   "api-reference/create-swarm.mdx",
   "api-reference/get-swarm.mdx",
   "api-reference/cancel-swarm.mdx",
+  "api-reference/list-calls.mdx",
+  "api-reference/get-call.mdx",
+  "api-reference/cancel-call.mdx",
 ];
 let links = 0;
 for (const name of documents) {
@@ -264,7 +271,15 @@ for (const name of documents) {
   }
 }
 const navigation = JSON.parse(read("docs.json")).navigation.groups.flatMap((group: any) => group.pages);
-for (const page of ["guides/errors", "api-reference/create-swarm", "api-reference/get-swarm", "api-reference/cancel-swarm"]) {
+for (const page of [
+  "guides/errors",
+  "api-reference/create-swarm",
+  "api-reference/get-swarm",
+  "api-reference/cancel-swarm",
+  "api-reference/list-calls",
+  "api-reference/get-call",
+  "api-reference/cancel-call",
+]) {
   ensure(navigation.includes(page), `Navigation missing ${page}`);
 }
 console.log(`PASS: ${operations.length} public operations/MDX bindings; ${Object.keys(catalog).length} canonical codes; Search + Swarm schemas; ${statuses.length} HTTP mappings; ${refs} OpenAPI references; ${snapshots} snapshot and ${sourceResults} record examples; ${documents.length} MDX documents/${links} local links.`);

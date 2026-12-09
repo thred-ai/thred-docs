@@ -1,0 +1,13 @@
+---
+title: "Get a call"
+openapi: "api-reference/openapi.json GET /v1/calls/{id}"
+"og:image": "https://www.thred.dev/images/og/api-reference/get-search.png"
+"og:image:alt": "Thred documentation: Get a call"
+"twitter:image:alt": "Thred documentation: Get a call"
+---
+
+Fetch an active or settled call by its `call_` identifier (`GET /v1/calls/{id}`).
+
+The response includes live status (`queued`, `dialing`, `in_progress`, `processing`, `completed`, or `failed`), parent `job_id`, destination number, connected `duration` in milliseconds, `answered_by`, `detected_menus`, the live finalized `transcript`, and the extracted `content` and `evidence` once post-processing completes.
+
+To stop an active call early and still extract answers from everything heard so far, call [Cancel a call](/api-reference/cancel-call).

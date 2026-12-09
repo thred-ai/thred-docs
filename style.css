@@ -332,19 +332,6 @@ img.nav-logo {
   position: relative;
 }
 
-#navigation-items a[aria-current="page"]::before,
-#navigation-items a.text-primary::before,
-#navigation-items a[class*="bg-primary"]::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 6px;
-  bottom: 6px;
-  width: 2.5px;
-  border-radius: 999px;
-  background: var(--thred-teal);
-}
-
 /* ==========================================================================
    HTTP Method & OpenAPI Field Badges (IBM Plex Mono)
    ========================================================================== */

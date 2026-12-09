@@ -1,20 +1,24 @@
 ---
 title: "Pricing and limits"
-description: "20 credits (20¢) per indexed record, 50 credits (50¢) per phone call record, and 5 credits (5¢) for connected non-answers on Extract."
+description: "20 credits (20¢) indexed / 50 credits (50¢) live on Search, and $0.15/min connected (pro-rated per second) on Swarm."
 "og:image": "https://www.thred.dev/images/og/guides/pricing-and-queues.png"
 "og:image:alt": "Thred documentation: Pricing and limits"
 "twitter:image:alt": "Thred documentation: Pricing and limits"
 ---
 
-Thred bills per returned record in credits (1 credit = \$0.01 USD):
+Thred bills in credits (1 credit = \$0.01 USD), matching the pricing model to the API primitive:
 
-- **Indexed records:** **\$0.20 USD** (**20 credits**) per returned record answered from previously verified call data.
-- **Phone call records:** **\$0.50 USD** (**50 credits**) per returned record gathered from a new live phone call.
-- **Connected non-answers on [`/v1/extract`](/api-reference/create-extract):** **\$0.05 USD** (**5 credits**) when an Extract call connects (`voicemail`, `ivr_no_answer`, `human_no_answer`, or `call_dropped`) without obtaining a verified answer. Unconnected calls (`no_answer`, `busy`, `call_failed`) and `canceled` sources cost **\$0.00**.
+- **Search ([`/v1/search`](/api-reference/create-search)) — per returned record:**
+  - **Indexed records:** **\$0.20 USD** (**20 credits**) per returned record answered from previously verified call data.
+  - **Phone call records:** **\$0.50 USD** (**50 credits**) per returned record gathered from a new live phone call.
+  - Unanswered calls, refusals, and answers below `min_score` cost **\$0.00**.
+- **Swarm ([`/v1/swarm`](/api-reference/create-swarm)) — per connected minute:**
+  - **Connected live calls:** **\$0.15 USD / minute** (**15 credits/min**, all-inclusive, pro-rated per second with a `1¢` minimum on connected calls > 0s).
+  - **Unconnected calls** (`no_answer`, `busy`, `call_failed`, or pre-pickup `canceled`) cost **\$0.00** (**0 credits**).
 
 ## What is a record?
 
-A record is one source's answer to your query, either served from verified indexed call data or gathered over a new phone call. On `/v1/search`, it appears in `records` with source details, evidence supporting the answer, a quality `score`, and what it cost in `cost_minor` (USD cents / credits). On `/v1/extract`, every requested source produces a 1:1 record with `status: "completed"` or `status: "failed"` (plus `reason`, `source`, `content`, and `cost_minor`, without a `score`).
+A record is one source's result for your request. On `/v1/search`, only verified answers appear in `records` with source details, verbatim evidence, a quality `score`, and `cost_minor` (USD cents / credits). On `/v1/swarm`, every requested source produces a 1:1 record with `status: "completed"` or `status: "failed"`, `answered_by`, optional `detected_menus`, `billed_seconds`, `cost_minor`, `source`, and `content`.
 
 One record can contain several facts. A source that confirms availability, price, and pickup hours produces one record.
 
@@ -30,12 +34,13 @@ One record can contain several facts. A source that confirms availability, price
 
 ## Credit reservations
 
-When a search or extract starts, Thred reserves the maximum possible cost and releases unused credits when the job settles:
+When a search or swarm starts, Thred reserves the maximum possible cost and releases unused credits when the job settles:
 
-- **`auto` and `deep` searches, and `/v1/extract`:** reserves the phone call maximum (`results × 50` credits, or `sources.length × 50` credits for Extract).
-- **`instant` searches (index-only):** reserves the indexed-record maximum (`results × 20` credits / \$0.20) and never places live phone calls.
+- **`auto` and `deep` searches (`/v1/search`):** reserves `results × 50` credits.
+- **`instant` searches (index-only):** reserves `results × 20` credits and never places live phone calls.
+- **Swarms (`/v1/swarm`):** reserves `sources.length × ceil(max_duration_seconds / 60) × 15` credits (for example, 10 sources with `max_duration_seconds: 60` reserves `150` credits / \$1.50).
 
-For example, an `auto` search requesting 5 sources that returns 1 indexed record and 2 phone call records costs **\$1.20** (**120 credits**: 20 + 50 + 50) and releases the remaining **130 credits** (\$1.30). If no records are returned on `/v1/search`, the cost is **\$0.00** (**0 credits**). Reading the same search or extract again does not create new charges. Jobs accepted before a price change keep their original price.
+For example, an `auto` search requesting 5 sources that returns 1 indexed record and 2 phone call records costs **\$1.20** (**120 credits**: 20 + 50 + 50) and releases the remaining **130 credits** (\$1.30). A 10-source Swarm where each call captures an IVR menu in 20 seconds costs **\$0.50** (**50 credits**: `10 × 5¢`). Reading the same search or swarm again does not create new charges. Jobs accepted before a price change keep their original price.
 
 ## Only pay for strong answers
 
@@ -43,7 +48,7 @@ Set `min_score` on [Create a search](/api-reference/create-search) to receive on
 
 ## Limits
 
-Set `results` from **1–10** for automatic discovery searches, or pass up to **25** entries via `include` on `/v1/search` or `sources` on `/v1/extract`. The number of returned records on `/v1/search` depends on how many sources provide supported answers.
+Set `results` from **1–10** for automatic discovery searches, or pass up to **25** entries via `include` on `/v1/search` or `sources` on `/v1/swarm`. On `/v1/swarm`, `max_duration_seconds` accepts **15–600** seconds (default `180`).
 
 | Plan | Default starts per minute |
 | --- | --- |
@@ -54,8 +59,8 @@ These allowances are shared across your workspace's API keys. Pay as you go requ
 
 ## Queued jobs
 
-Accepted searches and extracts return `202` and remain `running` while waiting to start or make calls. Work proceeds as capacity becomes available.
+Accepted searches and swarms return `202` and remain `running` while waiting to start or make calls. Work proceeds as capacity becomes available.
 
-Each search or extract has **two hours from acceptance**, including time spent waiting. At the deadline, unfinished work stops and supported answers already collected are retained.
+Each search or swarm has **two hours from acceptance**, including time spent waiting. At the deadline, unfinished work stops and supported answers already collected are retained.
 
-Use [Get a search](/api-reference/get-search) or [Get an extract](/api-reference/get-extract) to read the current status and records. See [Search errors](/guides/errors) for error handling.
+Use [Get a search](/api-reference/get-search) or [Get a swarm](/api-reference/get-swarm) to read the current status and records. See [Search errors](/guides/errors) for error handling.

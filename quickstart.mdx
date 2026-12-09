@@ -30,7 +30,7 @@ curl https://api.thred.dev/v1/search \
 
 `results` accepts `1`–`10` and sets the target record count (or pass `include` with 1–25 specific targets and optional `exclude` entries to steer discovery). Optional `mode` defaults to `"auto"` (`"instant"`, `"auto"`, or `"deep"`), and `max_age_hours` (`0`–`8760`) controls freshness. Returned records cost **20 credits ($0.20)** from the verified knowledge index or **50 credits ($0.50)** for a live phone call; unanswered or filtered slots on Search cost **$0.00**. The API returns HTTP `202` with a search `id` beginning with `sch_`. Copy that ID below.
 
-Already have an exact list of US/Canadian phone numbers and want a 1:1 outcome for every source? Use [`POST /v1/extract`](/api-reference/create-extract) with `sources` (`ext_` ID).
+Already have an exact list of US/Canadian phone numbers and want a steerable live calling fleet with 1:1 outcomes? Use [`POST /v1/swarm`](/api-reference/create-swarm) with `instructions` and `sources` (`swm_` ID).
 
 ## 3. Read the answers
 
@@ -47,4 +47,4 @@ Read answers from `records[].content`, alongside their sources and supporting ev
 
 Repeat the GET while `status` is `running`. Stop when it becomes `completed` or `failed`. Each response contains the full current set of records, so replace the previous snapshot instead of appending it.
 
-See [Create a search](/api-reference/create-search), [Get a search](/api-reference/get-search), and [Create an extract](/api-reference/create-extract) for all options and response fields. All examples use fictional sources.
+See [Create a search](/api-reference/create-search), [Get a search](/api-reference/get-search), and [Create a swarm](/api-reference/create-swarm) for all options and response fields. All examples use fictional sources.

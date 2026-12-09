@@ -1,0 +1,16 @@
+---
+title: "Cancel a swarm"
+openapi: "api-reference/openapi.json POST /v1/swarm/{id}/cancel"
+"og:image": "https://www.thred.dev/images/og/api-reference/cancel-search.png"
+"og:image:alt": "Thred documentation: Cancel a swarm"
+"twitter:image:alt": "Thred documentation: Cancel a swarm"
+---
+
+Stop remaining work for a swarm. No request body is required. Any sources that already finalized keep their answers or outcome records; unfinished sources that never connected settle as `status: "failed"` with `reason: "canceled"`, `billed_seconds: 0`, and `cost_minor: 0`. Connected calls that are stopped mid-call settle only for their actual connected seconds.
+
+The API returns HTTP `202` with the final snapshot:
+
+- `completed` with no error when at least one source returned a verified answer.
+- `failed` when no source returned a verified answer, with an applicable error or `no_results`.
+
+Repeating cancellation is safe. Canceling an already settled swarm returns its existing outcome. Request failures use the [request error contract](/guides/errors#request-errors).

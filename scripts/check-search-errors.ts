@@ -21,9 +21,9 @@ const expectedOperations = {
   "api-reference/create-search.mdx": "POST /v1/search",
   "api-reference/get-search.mdx": "GET /v1/search/{id}",
   "api-reference/cancel-search.mdx": "POST /v1/search/{id}/cancel",
-  "api-reference/create-extract.mdx": "POST /v1/extract",
-  "api-reference/get-extract.mdx": "GET /v1/extract/{id}",
-  "api-reference/cancel-extract.mdx": "POST /v1/extract/{id}/cancel",
+  "api-reference/create-swarm.mdx": "POST /v1/swarm",
+  "api-reference/get-swarm.mdx": "GET /v1/swarm/{id}",
+  "api-reference/cancel-swarm.mdx": "POST /v1/swarm/{id}/cancel",
   "api-reference/authentication.mdx": "GET /v1/auth/me",
   "api-reference/get-usage.mdx": "GET /v1/usage",
   "api-reference/health.mdx": "GET /v1/health",
@@ -50,8 +50,8 @@ for (const [path, operation] of Object.entries(expectedOperations)) {
   ensure(bindings[path] === `api-reference/openapi.json ${operation}`, `${path}: canonical MDX operation binding`);
 }
 const isSearchPath = (path: string) => path === "/v1/search" || path.startsWith("/v1/search/");
-const isExtractPath = (path: string) => path === "/v1/extract" || path.startsWith("/v1/extract/");
-const isJobPath = (path: string) => isSearchPath(path) || isExtractPath(path);
+const isSwarmPath = (path: string) => path === "/v1/swarm" || path.startsWith("/v1/swarm/");
+const isJobPath = (path: string) => isSearchPath(path) || isSwarmPath(path);
 
 for (const [scope, name] of [["request", "SearchRequestError"], ["search", "SearchOutcomeError"], ["source", "SourceError"]] as const) {
   const schema = schemas[name];
@@ -61,7 +61,7 @@ for (const [scope, name] of [["request", "SearchRequestError"], ["search", "Sear
   ensure(schema.properties.message.maxLength === 240, `${name}: message bound`);
 }
 ensure(schemas.Search.properties.error.$ref === "#/components/schemas/SearchOutcomeError", "Search outcome error reference");
-ensure(schemas.Extract.properties.error.$ref === "#/components/schemas/SearchOutcomeError", "Extract outcome error reference");
+ensure(schemas.Swarm.properties.error.$ref === "#/components/schemas/SearchOutcomeError", "Swarm outcome error reference");
 ensure(!("error" in schemas.SearchRecord.properties) && schemas.SourceError.deprecated === true, "Source errors are legacy delivery metadata only");
 
 const searchRequestFields = ["query", "results", "mode", "max_age_hours", "include", "exclude", "min_score", "identity", "identityId", "webhook_id"];
@@ -72,11 +72,11 @@ ensure(same(schemas.SearchRequest.properties.mode.enum, ["instant", "auto", "dee
 ensure(schemas.SearchRequest.properties.results.maximum === 25 && !("records" in schemas.SearchRequest.properties), "Numeric request results max 25 with include");
 ensure(schemas.SearchRequest.properties.include.maxItems === 25 && schemas.SearchRequest.properties.exclude.maxItems === 50, "Include/exclude bounds");
 
-const extractRequestFields = ["query", "sources", "max_age_hours", "identity", "identityId", "webhook_id"];
-ensure(same(Object.keys(schemas.ExtractRequest.properties), extractRequestFields) && schemas.ExtractRequest.additionalProperties === false, "Exact ExtractRequest properties");
-ensure(same(schemas.ExtractRequest.required, ["query", "sources"]), "Required ExtractRequest fields");
-ensure(schemas.ExtractRequest.properties.sources.minItems === 1 && schemas.ExtractRequest.properties.sources.maxItems === 25, "Extract sources bounds");
-ensure(schemas.ExtractRequest.properties.sources.items.$ref === "#/components/schemas/ExtractSourceEntry", "Extract sources item schema");
+const swarmRequestFields = ["instructions", "sources", "call_policy", "goal", "max_duration_seconds", "identity", "identityId", "webhook_id"];
+ensure(same(Object.keys(schemas.SwarmRequest.properties), swarmRequestFields) && schemas.SwarmRequest.additionalProperties === false, "Exact SwarmRequest properties");
+ensure(same(schemas.SwarmRequest.required, ["instructions", "sources"]), "Required SwarmRequest fields");
+ensure(schemas.SwarmRequest.properties.sources.minItems === 1 && schemas.SwarmRequest.properties.sources.maxItems === 25, "Swarm sources bounds");
+ensure(schemas.SwarmRequest.properties.sources.items.$ref === "#/components/schemas/SwarmSourceEntry", "Swarm sources item schema");
 
 ensure(schemas.Search.properties.records.type === "array" && !("results" in schemas.Search.properties), "Response records has no results alias");
 ensure(same(Object.keys(schemas.Search.properties), ["id", "status", "timestamp", "duration", "records", "error"]), "Exact search snapshot fields");
@@ -84,19 +84,21 @@ ensure(same(schemas.Search.required, ["id", "status", "timestamp", "duration", "
 ensure(same(schemas.Search.properties.status.enum, ["running", "completed", "failed"]), "Execution-only search statuses");
 ensure(!codes("search").includes("no_usable_answer") && codes("source").includes("no_usable_answer"), "No usable answer is source-only");
 ensure(schemas.Search.properties.id.pattern === "^sch_[a-z0-9-]+$", "Canonical search ID prefix");
-ensure(schemas.Extract.properties.id.pattern === "^ext_[a-z0-9-]+$", "Canonical extract ID prefix");
+ensure(schemas.Swarm.properties.id.pattern === "^swm_[a-z0-9-]+$", "Canonical swarm ID prefix");
 ensure(schemas.SearchRecord.properties.id.pattern === "^rcd_[a-z0-9_-]+$", "Canonical record ID prefix");
-ensure(schemas.ExtractRecord.properties.id.pattern === "^rcd_[a-z0-9_-]+$", "Canonical extract record ID prefix");
+ensure(schemas.SwarmRecord.properties.id.pattern === "^rcd_[a-z0-9_-]+$", "Canonical swarm record ID prefix");
 ensure(schemas.Search.properties.timestamp.format === "date-time", "Acceptance timestamp format");
 ensure(schemas.Search.properties.duration.nullable && schemas.Search.properties.duration.minimum === 0, "Nullable elapsed search duration");
 ensure(same(Object.keys(schemas.SearchRecord.properties), ["id", "score", "cost_minor", "source", "content"]), "Exact five SearchRecord properties");
 ensure(schemas.SearchRecord.properties.content.type === "string" && schemas.SearchRecord.properties.content.minLength === 1 && !schemas.SearchRecord.properties.content.nullable, "Returned content is nonempty");
 ensure(same(schemas.SearchRecord.required, ["id", "score", "cost_minor", "source", "content"]), "Required SearchRecord fields");
 ensure(schemas.SearchRecord.properties.source.$ref === "#/components/schemas/SearchSource", "Nested source reference");
-ensure(same(Object.keys(schemas.ExtractRecord.properties), ["id", "status", "reason", "cost_minor", "source", "content"]), "Exact ExtractRecord properties");
-ensure(same(schemas.ExtractRecord.required, ["id", "status", "cost_minor", "source", "content"]), "Required ExtractRecord fields");
-ensure(same(schemas.ExtractFailureReason.enum, ["voicemail", "ivr_no_answer", "human_no_answer", "call_dropped", "no_answer", "busy", "not_found", "call_failed", "canceled"]), "Exact ExtractFailureReason enum");
-ensure(schemas.ExtractSource.properties.call_metadata.nullable === true, "ExtractSource call_metadata is nullable");
+const swarmRecordFields = ["id", "status", "reason", "answered_by", "detected_menus", "billed_seconds", "cost_minor", "source", "content"];
+ensure(same(Object.keys(schemas.SwarmRecord.properties), swarmRecordFields), "Exact SwarmRecord properties");
+ensure(same(schemas.SwarmRecord.required, ["id", "status", "cost_minor", "source", "content"]), "Required SwarmRecord fields");
+ensure(same(schemas.SwarmFailureReason.enum, ["voicemail", "ivr_no_answer", "human_no_answer", "call_dropped", "no_answer", "busy", "not_found", "call_failed", "canceled"]), "Exact SwarmFailureReason enum");
+ensure(same(schemas.SwarmAnsweredBy.enum, ["human", "ivr", "ai_agent", "voicemail", "no_answer", "busy", "failed"]), "Exact SwarmAnsweredBy enum");
+ensure(schemas.SwarmSource.properties.call_metadata.nullable === true, "SwarmSource call_metadata is nullable");
 ensure(same(Object.keys(schemas.SearchSource.properties), ["details", "evidence", "call_metadata"]) && same(schemas.SearchSource.required, ["details", "evidence", "call_metadata"]), "Exact source shape");
 ensure(schemas.SearchSource.properties.details.$ref === "#/components/schemas/SearchSourceDetails", "Source details reference");
 ensure(schemas.SearchSource.properties.evidence.items.$ref === "#/components/schemas/SearchSourceEvidence", "Source evidence reference");
@@ -107,7 +109,7 @@ ensure(same(Object.keys(schemas.SearchCallMetadata.properties), ["duration", "pl
 ensure(schemas.SearchCallMetadata.properties.duration.nullable && schemas.SearchCallMetadata.properties.duration.minimum === 0, "Nullable connected duration");
 ensure(schemas.SearchCallMetadata.properties.placed_at.nullable && schemas.SearchCallMetadata.properties.placed_at.format === "date-time", "Nullable placement");
 ensure(!schemas.SearchCallMetadata.properties.picked_up_at.nullable && schemas.SearchCallMetadata.properties.picked_up_at.format === "date-time", "Optional nonnull pickup");
-for (const name of ["Search", "SearchRecord", "SearchSource", "SearchSourceDetails", "SearchSourceEvidence", "SearchCallMetadata", "Extract", "ExtractRecord", "ExtractSource"]) {
+for (const name of ["Search", "SearchRecord", "SearchSource", "SearchSourceDetails", "SearchSourceEvidence", "SearchCallMetadata", "Swarm", "SwarmRecord", "SwarmSource", "SwarmCallPolicy", "SwarmGoal"]) {
   ensure(schemas[name].additionalProperties === false, `${name}: exact schema`);
 }
 
@@ -137,8 +139,8 @@ function walk(value: unknown) {
   if (typeof object.query === "string" && typeof object.results === "number") {
     ensure(Object.keys(object).every(key => searchRequestFields.includes(key)), "Example exact Search request fields");
   }
-  if (typeof object.query === "string" && Array.isArray(object.sources)) {
-    ensure(Object.keys(object).every(key => extractRequestFields.includes(key)), "Example exact Extract request fields");
+  if (typeof object.instructions === "string" && Array.isArray(object.sources)) {
+    ensure(Object.keys(object).every(key => swarmRequestFields.includes(key)), "Example exact Swarm request fields");
   }
   if (typeof object.$ref === "string" && object.$ref.startsWith("#/")) {
     let target: any = document;
@@ -151,25 +153,25 @@ function walk(value: unknown) {
   const iso = (value: unknown) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}T/.test(value) && Number.isFinite(Date.parse(value));
   const milliseconds = (value: unknown) => value === null || (typeof value === "number" && Number.isFinite(value) && value >= 0);
   if (snapshot) {
-    const isExtract = object.id.startsWith("ext_");
+    const isSwarm = object.id.startsWith("swm_");
     ensure(["id", "status", "timestamp", "duration", "records"].every(key => key in object) && Object.keys(object).every(key => ["id", "status", "timestamp", "duration", "records", "error"].includes(key)), "Example exact snapshot fields");
-    ensure(new RegExp(isExtract ? schemas.Extract.properties.id.pattern : schemas.Search.properties.id.pattern).test(object.id), "Example valid job ID");
+    ensure(new RegExp(isSwarm ? schemas.Swarm.properties.id.pattern : schemas.Search.properties.id.pattern).test(object.id), "Example valid job ID");
     ensure(schemas.Search.properties.status.enum.includes(object.status), "Example job status");
     ensure(iso(object.timestamp) && milliseconds(object.duration), "Example job timing");
     ensure(object.status !== "running" || object.duration !== null, "Running duration must be known");
     if (object.status === "failed") {
       ensure(object.error, "Failed job requires an error");
-      if (!isExtract) ensure(object.records.length === 0, "Failed search has no records");
+      if (!isSwarm) ensure(object.records.length === 0, "Failed search has no records");
     } else {
       ensure(!object.error, "Running/completed job must not include a job-level error");
     }
     if (object.status === "completed") ensure(object.records.length > 0, "Completed job requires records");
   }
   if (source) {
-    const isExtractRecord = "status" in object;
+    const isSwarmRecord = "status" in object;
     ensure(new RegExp(schemas.SearchRecord.properties.id.pattern).test(object.id), "Example valid canonical record ID");
-    if (isExtractRecord) {
-      ensure(["id", "status", "cost_minor", "source", "content"].every(k => k in object) && Object.keys(object).every(k => ["id", "status", "reason", "cost_minor", "source", "content"].includes(k)), "Example exact ExtractRecord fields");
+    if (isSwarmRecord) {
+      ensure(["id", "status", "cost_minor", "source", "content"].every(k => k in object) && Object.keys(object).every(k => swarmRecordFields.includes(k)), "Example exact SwarmRecord fields");
     } else {
       ensure(same(Object.keys(object), ["id", "score", "cost_minor", "source", "content"]), "Example exact SearchRecord fields");
     }
@@ -182,7 +184,7 @@ function walk(value: unknown) {
     }
     const metadata = object.source.call_metadata;
     if (metadata === null) {
-      ensure(isExtractRecord, "Null call_metadata is only valid on ExtractRecord");
+      ensure(isSwarmRecord, "Null call_metadata is only valid on SwarmRecord");
     } else {
       ensure(["duration", "placed_at"].every(key => key in metadata) && Object.keys(metadata).every(key => ["duration", "placed_at", "picked_up_at"].includes(key)), "Example exact call_metadata");
       ensure(milliseconds(metadata.duration) && (metadata.placed_at === null || iso(metadata.placed_at)), "Example business timing");
@@ -194,7 +196,7 @@ function walk(value: unknown) {
       if (typeof metadata.duration === "number" && metadata.duration > 0) ensure("picked_up_at" in metadata, "Connected duration needs pickup");
     }
     ensure(typeof object.content === "string" && object.content.trim(), "Returned example lacks content");
-    if (!isExtractRecord || object.status === "completed") {
+    if (!isSwarmRecord || object.status === "completed") {
       ensure(object.source.evidence.length > 0, "Answered example lacks evidence");
     }
   }
@@ -213,10 +215,10 @@ for (const [path, methods] of Object.entries(document.paths) as [string, Record<
       ensure(parameter.schema.pattern === "^(sch_|search_)[a-z0-9-]+$", `${path}: canonical ID and legacy alias input`);
       ensure(typeof parameter.example === "string" && new RegExp(schemas.Search.properties.id.pattern).test(parameter.example), `${path}: canonical path example`);
     }
-    if (isExtractPath(path)) for (const parameter of operation.parameters ?? []) {
+    if (isSwarmPath(path)) for (const parameter of operation.parameters ?? []) {
       if (parameter.in !== "path" || parameter.name !== "id") continue;
-      ensure(parameter.schema.pattern === "^ext_[a-z0-9-]+$", `${path}: canonical ext_ ID input`);
-      ensure(typeof parameter.example === "string" && new RegExp(schemas.Extract.properties.id.pattern).test(parameter.example), `${path}: canonical ext_ path example`);
+      ensure(parameter.schema.pattern === "^swm_[a-z0-9-]+$", `${path}: canonical swm_ ID input`);
+      ensure(typeof parameter.example === "string" && new RegExp(schemas.Swarm.properties.id.pattern).test(parameter.example), `${path}: canonical swm_ path example`);
     }
     for (const [status, response] of Object.entries(operation.responses ?? {}) as [string, any][]) {
       if (Number(status) < 400) continue;
@@ -247,9 +249,9 @@ const documents = [
   "api-reference/create-search.mdx",
   "api-reference/get-search.mdx",
   "api-reference/cancel-search.mdx",
-  "api-reference/create-extract.mdx",
-  "api-reference/get-extract.mdx",
-  "api-reference/cancel-extract.mdx",
+  "api-reference/create-swarm.mdx",
+  "api-reference/get-swarm.mdx",
+  "api-reference/cancel-swarm.mdx",
 ];
 let links = 0;
 for (const name of documents) {
@@ -262,7 +264,7 @@ for (const name of documents) {
   }
 }
 const navigation = JSON.parse(read("docs.json")).navigation.groups.flatMap((group: any) => group.pages);
-for (const page of ["guides/errors", "api-reference/create-extract", "api-reference/get-extract", "api-reference/cancel-extract"]) {
+for (const page of ["guides/errors", "api-reference/create-swarm", "api-reference/get-swarm", "api-reference/cancel-swarm"]) {
   ensure(navigation.includes(page), `Navigation missing ${page}`);
 }
-console.log(`PASS: ${operations.length} public operations/MDX bindings; ${Object.keys(catalog).length} canonical codes; Search + Extract schemas; ${statuses.length} HTTP mappings; ${refs} OpenAPI references; ${snapshots} snapshot and ${sourceResults} record examples; ${documents.length} MDX documents/${links} local links.`);
+console.log(`PASS: ${operations.length} public operations/MDX bindings; ${Object.keys(catalog).length} canonical codes; Search + Swarm schemas; ${statuses.length} HTTP mappings; ${refs} OpenAPI references; ${snapshots} snapshot and ${sourceResults} record examples; ${documents.length} MDX documents/${links} local links.`);

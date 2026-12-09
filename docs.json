@@ -27,11 +27,11 @@
         ]
       },
       {
-        "group": "Extract API",
+        "group": "Swarm API",
         "pages": [
-          "api-reference/create-extract",
-          "api-reference/get-extract",
-          "api-reference/cancel-extract"
+          "api-reference/create-swarm",
+          "api-reference/get-swarm",
+          "api-reference/cancel-swarm"
         ]
       },
       {
@@ -126,6 +126,18 @@
     {
       "source": "/guides/call-agents",
       "destination": "/guides/identities"
+    },
+    {
+      "source": "/api-reference/create-extract",
+      "destination": "/api-reference/create-swarm"
+    },
+    {
+      "source": "/api-reference/get-extract",
+      "destination": "/api-reference/get-swarm"
+    },
+    {
+      "source": "/api-reference/cancel-extract",
+      "destination": "/api-reference/cancel-swarm"
     }
   ]
 }

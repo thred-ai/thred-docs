@@ -1,0 +1,17 @@
+---
+title: "Cancel a call"
+openapi: "api-reference/openapi.json POST /v1/calls/{id}/cancel"
+"og:image": "https://www.thred.dev/images/og/api-reference/cancel-search.png"
+"og:image:alt": "Thred documentation: Cancel a call"
+"twitter:image:alt": "Thred documentation: Cancel a call"
+---
+
+Hang up an active call (`POST /v1/calls/{id}/cancel`) and **trigger the full post-processing pipeline** on all audio and transcript captured before disconnection. No request body is required.
+
+When called on a live or dialing call:
+
+1. Thred immediately requests hang-up on the active telephony leg and drains final transcript segments.
+2. Post-call extraction runs over the captured transcript and telephony telemetry (`answered_by`, `detected_menus`), preserving any verified facts already stated by the business.
+3. Call outcome assessment, parent search/swarm record publication, and Knowledge Index sync complete automatically.
+
+Calls that have not yet dialed (`queued`) finalize immediately without dialing. Repeating cancellation on an already closed or finalized call is safe and idempotent. Returns HTTP `202` with the latest call snapshot (`cancellation_requested: true`).

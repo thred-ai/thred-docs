@@ -35,6 +35,14 @@
         ]
       },
       {
+        "group": "Calls API",
+        "pages": [
+          "api-reference/list-calls",
+          "api-reference/get-call",
+          "api-reference/cancel-call"
+        ]
+      },
+      {
         "group": "Guides",
         "pages": [
           "guides/pricing-and-queues",

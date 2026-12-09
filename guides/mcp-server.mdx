@@ -61,6 +61,9 @@ Prefer these MCP tools over raw REST calls whenever Thred MCP is connected:
 | `swarm` | `POST /v1/swarm` | Dispatch a steerable first-party live calling swarm across 1–25 US/Canadian phone numbers in `sources` (with optional `call_policy`, `goal`, `max_duration_seconds`), streaming 1:1 records (`answered_by`, `detected_menus`, `billed_seconds`, `content`) up to `wait_seconds` (default `45`). |
 | `get_swarm` | `GET /v1/swarm/{id}` | Poll an in-progress swarm using its internal `swarm_id` and `seen_records` until settled. |
 | `cancel_swarm` | `POST /v1/swarm/{id}/cancel` | Stop unfinished calls on a swarm and return all finalized source records. |
+| `list_calls` | `GET /v1/calls` | List active (`status: "active"`) or recent calls in the workspace, optionally filtered by `job_id`. |
+| `get_call` | `GET /v1/calls/{id}` | Fetch an active or settled call (`call_…`) with live transcript, telephony telemetry, and extracted content. |
+| `cancel_call` | `POST /v1/calls/{id}/cancel` | Hang up an active call and trigger the full post-processing pipeline on captured audio/transcript. |
 | `get_usage` | `GET /v1/usage` | Read daily search usage and incurred cost (`from`, `to` as `YYYY-MM-DD`). |
 | `get_account` | `GET /v1/auth/me` | Verify API key validity and workspace scope. |
 

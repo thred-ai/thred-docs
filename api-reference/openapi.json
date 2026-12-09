@@ -32,6 +32,10 @@
     {
       "name": "Search",
       "description": "Search for answers over the phone, with source details and supporting evidence."
+    },
+    {
+      "name": "Extract",
+      "description": "Query 1–25 known businesses by name, domain, or phone number for 1:1 per-target answers and call outcomes."
     }
   ],
   "paths": {
@@ -254,27 +258,32 @@
                     "mode": "instant"
                   }
                 },
-                "Fast mode": {
-                  "summary": "Fast over-dial race-to-N search",
-                  "description": "Over-dials remaining discovered slots concurrently and stops the moment the requested number of records is reached.",
+                "Deep mode": {
+                  "summary": "Deep follow-up search",
+                  "description": "Generates a deep question plan with enrichment follow-up turns and up to 3 replacements per failed or filtered discovered slot.",
                   "value": {
-                    "query": "Where can I buy a Nintendo Switch 2 in Austin today?",
-                    "results": 2,
-                    "mode": "fast"
+                    "query": "Compare full-detail car wash packages and same-day availability in Austin",
+                    "results": 3,
+                    "mode": "deep"
                   }
                 },
-                "Supplied sources": {
-                  "summary": "Call specific phone numbers directly",
-                  "description": "Provide sources to skip automatic discovery and call your own list of phone numbers.",
+                "Include & exclude": {
+                  "summary": "Steer discovery with include and exclude",
+                  "description": "Guarantee specific businesses (by name, domain, phone, or direct source object) while excluding others. When results exceeds include.length, Thred discovers additional matching businesses to fill the remaining slots.",
                   "value": {
                     "query": "Do you have the Nintendo Switch 2 in stock for pickup today?",
-                    "sources": [
+                    "results": 3,
+                    "include": [
                       {
                         "phone": "+15125550123",
                         "name": "Example Electronics",
                         "address": "Austin, TX",
                         "url": "https://example.com/electronics"
-                      }
+                      },
+                      "Example Games Austin"
+                    ],
+                    "exclude": [
+                      "BigBox Retail"
                     ]
                   }
                 }
@@ -752,6 +761,360 @@
           }
         }
       }
+    },
+    "/v1/extract": {
+      "post": {
+        "tags": [
+          "Extract"
+        ],
+        "operationId": "createExtract",
+        "summary": "Create an extract",
+        "description": "Query 1–25 known businesses by name, domain, phone number, or direct source object for 1:1 per-target answers and call outcomes.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExtractRequest"
+              },
+              "examples": {
+                "Mixed targets": {
+                  "summary": "Query named businesses and direct numbers",
+                  "value": {
+                    "query": "Do you accept Delta Dental PPO and what is the cost of a routine cleaning?",
+                    "targets": [
+                      "Example Dental Austin",
+                      {
+                        "phone": "+15125550199",
+                        "name": "Downtown Smiles",
+                        "address": "Austin, TX"
+                      }
+                    ]
+                  }
+                },
+                "Live calls only": {
+                  "summary": "Require fresh live calls with max_age_hours: 0",
+                  "value": {
+                    "query": "Do you have the Nintendo Switch 2 in stock for pickup today?",
+                    "targets": [
+                      "exampleelectronics.com",
+                      "+15125550124"
+                    ],
+                    "max_age_hours": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Extract accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Extract"
+                },
+                "example": {
+                  "id": "ext_7d580b41-df17-4ecb-9ed0-3e3904ccd75a",
+                  "status": "running",
+                  "timestamp": "2026-11-12T15:00:00.000Z",
+                  "duration": 100,
+                  "records": []
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "Server-generated request identifier for correlating this response.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/SearchHttp400"
+          },
+          "401": {
+            "$ref": "#/components/responses/SearchHttp401"
+          },
+          "402": {
+            "$ref": "#/components/responses/SearchHttp402"
+          },
+          "403": {
+            "$ref": "#/components/responses/SearchHttp403"
+          },
+          "404": {
+            "$ref": "#/components/responses/SearchHttp404"
+          },
+          "409": {
+            "$ref": "#/components/responses/SearchHttp409"
+          },
+          "413": {
+            "$ref": "#/components/responses/SearchHttp413"
+          },
+          "429": {
+            "$ref": "#/components/responses/SearchHttp429"
+          },
+          "500": {
+            "$ref": "#/components/responses/SearchHttp500"
+          },
+          "503": {
+            "$ref": "#/components/responses/SearchHttp503"
+          }
+        }
+      }
+    },
+    "/v1/extract/{id}": {
+      "get": {
+        "tags": [
+          "Extract"
+        ],
+        "operationId": "getExtract",
+        "summary": "Get an extract",
+        "description": "Read the latest status and 1:1 per-target records for an extract.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^ext_[a-z0-9-]+$"
+            },
+            "description": "Extract identifier returned by POST /v1/extract, prefixed ext_.",
+            "example": "ext_7d580b41-df17-4ecb-9ed0-3e3904ccd75a"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current extract snapshot with 1:1 per-target outcome records in request order.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Extract"
+                },
+                "examples": {
+                  "Completed extract": {
+                    "summary": "Completed extract with answered and voicemail targets",
+                    "value": {
+                      "id": "ext_7d580b41-df17-4ecb-9ed0-3e3904ccd75a",
+                      "status": "completed",
+                      "timestamp": "2026-11-12T15:00:00.000Z",
+                      "duration": 145000,
+                      "records": [
+                        {
+                          "id": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q",
+                          "target": "Example Dental Austin",
+                          "status": "completed",
+                          "score": 0.95,
+                          "cost_minor": 50,
+                          "source": {
+                            "details": {
+                              "name": "Example Dental Austin",
+                              "url": "https://example.com/dental",
+                              "phone": "+15125550188",
+                              "address": "Austin, TX"
+                            },
+                            "evidence": [
+                              {
+                                "quote": "Yes, we accept Delta Dental PPO and a routine cleaning is $145 without insurance.",
+                                "start": 14100,
+                                "end": 19800
+                              }
+                            ],
+                            "call_metadata": {
+                              "duration": 28000,
+                              "placed_at": "2026-11-12T15:00:40.000Z",
+                              "picked_up_at": "2026-11-12T15:00:48.000Z"
+                            }
+                          },
+                          "content": "Example Dental Austin accepts Delta Dental PPO; a routine cleaning is $145 without insurance."
+                        },
+                        {
+                          "id": "rcd_k17b3a1s4c6d8e0f2g5h7j9k1m3n5p7q",
+                          "target": "Downtown Smiles",
+                          "status": "failed",
+                          "reason": "voicemail",
+                          "score": null,
+                          "cost_minor": 5,
+                          "source": {
+                            "details": {
+                              "name": "Downtown Smiles",
+                              "phone": "+15125550199",
+                              "address": "Austin, TX"
+                            },
+                            "evidence": [],
+                            "call_metadata": {
+                              "duration": 12000,
+                              "placed_at": "2026-11-12T15:00:42.000Z",
+                              "picked_up_at": "2026-11-12T15:00:54.000Z"
+                            }
+                          },
+                          "content": "Reached voicemail at Downtown Smiles; no live representative answered."
+                        }
+                      ]
+                    }
+                  },
+                  "Target not found": {
+                    "summary": "Extract failed with unresolved target",
+                    "value": {
+                      "id": "ext_7d580b41-df17-4ecb-9ed0-3e3904ccd75a",
+                      "status": "failed",
+                      "timestamp": "2026-11-12T15:00:00.000Z",
+                      "duration": 4200,
+                      "records": [
+                        {
+                          "id": "rcd_k17c9x8w7v6u5t4s3r2q1p0n9m8k7j6h",
+                          "target": "Nonexistent Example Shop",
+                          "status": "failed",
+                          "reason": "not_found",
+                          "score": null,
+                          "cost_minor": 0,
+                          "source": {
+                            "details": {
+                              "name": "Nonexistent Example Shop"
+                            },
+                            "evidence": [],
+                            "call_metadata": null
+                          },
+                          "content": "Could not resolve a verified phone number for Nonexistent Example Shop."
+                        }
+                      ],
+                      "error": {
+                        "code": "no_results",
+                        "message": "No sources provided a supported answer."
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "Server-generated request identifier for correlating this response.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/SearchHttp400"
+          },
+          "401": {
+            "$ref": "#/components/responses/SearchHttp401"
+          },
+          "403": {
+            "$ref": "#/components/responses/SearchHttp403"
+          },
+          "404": {
+            "$ref": "#/components/responses/SearchHttp404"
+          },
+          "500": {
+            "$ref": "#/components/responses/SearchHttp500"
+          },
+          "503": {
+            "$ref": "#/components/responses/SearchHttp503"
+          }
+        }
+      }
+    },
+    "/v1/extract/{id}/cancel": {
+      "post": {
+        "tags": [
+          "Extract"
+        ],
+        "operationId": "cancelExtract",
+        "summary": "Cancel an extract",
+        "description": "Stop remaining work for an extract and return all finalized target records.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^ext_[a-z0-9-]+$"
+            },
+            "description": "Extract identifier returned by POST /v1/extract, prefixed ext_.",
+            "example": "ext_7d580b41-df17-4ecb-9ed0-3e3904ccd75a"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Terminal snapshot after the requested stop, or the existing snapshot for an already settled extract.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Extract"
+                },
+                "example": {
+                  "id": "ext_7d580b41-df17-4ecb-9ed0-3e3904ccd75a",
+                  "status": "failed",
+                  "timestamp": "2026-11-12T15:00:00.000Z",
+                  "duration": 15000,
+                  "records": [
+                    {
+                      "id": "rcd_k17c9x8w7v6u5t4s3r2q1p0n9m8k7j6h",
+                      "target": "Example Dental Austin",
+                      "status": "failed",
+                      "reason": "canceled",
+                      "score": null,
+                      "cost_minor": 0,
+                      "source": {
+                        "details": {
+                          "name": "Example Dental Austin"
+                        },
+                        "evidence": [],
+                        "call_metadata": null
+                      },
+                      "content": "Extract was canceled before calling Example Dental Austin."
+                    }
+                  ],
+                  "error": {
+                    "code": "no_results",
+                    "message": "No sources provided a supported answer."
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "Server-generated request identifier for correlating this response.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/SearchHttp400"
+          },
+          "401": {
+            "$ref": "#/components/responses/SearchHttp401"
+          },
+          "403": {
+            "$ref": "#/components/responses/SearchHttp403"
+          },
+          "404": {
+            "$ref": "#/components/responses/SearchHttp404"
+          },
+          "413": {
+            "$ref": "#/components/responses/SearchHttp413"
+          },
+          "500": {
+            "$ref": "#/components/responses/SearchHttp500"
+          },
+          "503": {
+            "$ref": "#/components/responses/SearchHttp503"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1144,6 +1507,22 @@
           }
         }
       },
+      "TargetEntry": {
+        "description": "Either a text target (business name, domain, or US/Canada phone number) or a structured direct phone source object.",
+        "oneOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "pattern": "\\S",
+            "description": "Business name, domain, or US/Canada phone number.",
+            "example": "Example Electronics Austin"
+          },
+          {
+            "$ref": "#/components/schemas/SuppliedSource"
+          }
+        ]
+      },
       "SearchRequest": {
         "type": "object",
         "required": [
@@ -1157,7 +1536,7 @@
           },
           {
             "required": [
-              "sources"
+              "include"
             ]
           }
         ],
@@ -1175,19 +1554,18 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 25,
-            "description": "Required (1 to 10) when sources is omitted: target maximum returned records. Optional when sources is provided; if supplied alongside sources, it must equal the number of deduplicated sources (1 to 25). Unanswered calls and negative answers may reduce returned records; successful matches are not guaranteed. In fast mode, Thred may over-dial extra discovered candidates concurrently and cancel stragglers as soon as this target is reached; you are never held or billed for more than results.",
+            "description": "Required (1 to 10) when include is omitted: target maximum returned records. Optional when include is provided (defaults to the deduplicated include count, 1 to 25); if supplied alongside include, results must be at least the deduplicated include count and at most max(10, include.length). Unanswered calls and negative answers may reduce returned records.",
             "example": 2
           },
           "mode": {
             "type": "string",
             "enum": [
               "instant",
-              "fast",
               "auto",
               "deep"
             ],
             "default": "auto",
-            "description": "Execution speed and persistence tier. instant reads the verified knowledge index only (zero live calls, 20 credits hold per slot, rejects max_age_hours: 0). fast checks the index first, over-dials remaining discovered slots up to min(15, ceil(remaining * 1.5) + 1) with a 20s discovery cap, 120s per-call cap, 3m search deadline, 0 replacements, and immediate target_reached cutoff. auto (default) balances index-first lookup with exact remaining live calls (300s call cap, 2h deadline, 1 replacement per slot). deep runs full discovery and expands replacements to up to 10 per failed or filtered discovered slot.",
+            "description": "Execution depth tier. instant reads the verified knowledge index only (zero live calls, 20 credits hold per slot, rejects max_age_hours: 0). auto (default) balances index-first lookup with exact remaining live calls (300s call cap, 2h deadline, 1 replacement per slot). deep uses a deep question plan with follow-up enrichment turns and up to 3 replacements per failed or filtered discovered slot.",
             "example": "auto"
           },
           "max_age_hours": {
@@ -1197,14 +1575,26 @@
             "description": "Optional maximum age in whole hours (0 to 8760) for indexed observations. Set 0 to require fresh live phone calls (cannot be combined with mode: \"instant\"). Omit for no age limit.",
             "example": 24
           },
-          "sources": {
+          "include": {
             "type": "array",
             "minItems": 1,
             "maxItems": 25,
             "items": {
-              "$ref": "#/components/schemas/SuppliedSource"
+              "$ref": "#/components/schemas/TargetEntry"
             },
-            "description": "Optional list of 1–25 phone sources to call directly. When provided, automatic source discovery and failed-source replacement are skipped while question planning, calling, results, webhooks, and billing run identically. Phone numbers are normalized to E.164 and deduplicated in first-seen order."
+            "description": "Optional list of 1–25 specific businesses to guarantee in this search (each entry is a business name/domain/phone string or a structured { phone, name?, address?, url? } object). When results is omitted, Thred targets only the included entries; when results exceeds include.length, Thred discovers additional matching businesses to fill the remaining slots."
+          },
+          "exclude": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "description": "Optional list of 1–50 business names, domains, or phone numbers to exclude from knowledge-index lookup and live discovery."
           },
           "identity": {
             "$ref": "#/components/schemas/Identity"
@@ -1242,7 +1632,220 @@
             "identityId"
           ]
         },
-        "description": "Provide results (1–10) for automatic source discovery, or sources (1–25) to call specific numbers directly. Optionally set mode (instant, fast, auto, deep), max_age_hours (0–8760), min_score (0–1), and webhook_id. Omit identity and identityId to use Thred's automatic rotating identity proxy (recommended for most searches). Legacy callAgent, callAgentId, and force_index fields are not accepted."
+        "description": "Provide results (1–10) for automatic source discovery, or steer discovery with include (1–25) and exclude (1–50). Optionally set mode (instant, auto, deep), max_age_hours (0–8760), min_score (0–1), and webhook_id. Omit identity and identityId to use Thred's automatic rotating identity proxy. Legacy sources, callAgent, callAgentId, and force_index fields are not accepted."
+      },
+      "ExtractRequest": {
+        "type": "object",
+        "required": [
+          "query",
+          "targets"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8000,
+            "pattern": "\\S",
+            "description": "The question to answer for every target in targets.",
+            "example": "Do you accept Delta Dental PPO and what is the cost of a routine cleaning?"
+          },
+          "targets": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 25,
+            "items": {
+              "$ref": "#/components/schemas/TargetEntry"
+            },
+            "description": "Required list of 1–25 target businesses (names, domains, US/Canada phone strings, or structured { phone, name?, address?, url? } objects). Returns 1:1 records in input order."
+          },
+          "max_age_hours": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8760,
+            "description": "Optional maximum age in whole hours (0 to 8760) for indexed observations. Set 0 to require fresh live phone calls for every target. Omit for no age limit.",
+            "example": 24
+          },
+          "identity": {
+            "$ref": "#/components/schemas/Identity"
+          },
+          "identityId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "\\S",
+            "description": "Optional saved custom identity ID from Settings → Custom Identities. Omit to use Thred's automatic rotating identity proxy. Mutually exclusive with identity."
+          },
+          "webhook_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "\\S",
+            "description": "An enabled webhook endpoint in the same workspace."
+          }
+        },
+        "not": {
+          "required": [
+            "identity",
+            "identityId"
+          ]
+        },
+        "description": "Query 1–25 specific targets for 1:1 answers and non-answer call outcomes without discovering extra businesses."
+      },
+      "ExtractFailureReason": {
+        "type": "string",
+        "enum": [
+          "voicemail",
+          "ivr_no_answer",
+          "human_no_answer",
+          "call_dropped",
+          "no_answer",
+          "busy",
+          "not_found",
+          "call_failed",
+          "canceled"
+        ],
+        "description": "Machine-readable reason why a target in an extract did not return a verified answer."
+      },
+      "ExtractSource": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "details",
+          "evidence",
+          "call_metadata"
+        ],
+        "description": "Target details, supporting transcript evidence (empty on non-answers), and destination call timing (null if no call was placed).",
+        "properties": {
+          "details": {
+            "$ref": "#/components/schemas/SearchSourceDetails"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SearchSourceEvidence"
+            },
+            "description": "Supporting callee quotes for answered records; empty array when the target failed to provide an answer."
+          },
+          "call_metadata": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SearchCallMetadata"
+              }
+            ],
+            "description": "Destination call timing, or null when no call was placed (such as not_found or canceled before dialing)."
+          }
+        }
+      },
+      "ExtractRecord": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "target",
+          "status",
+          "score",
+          "cost_minor",
+          "source",
+          "content"
+        ],
+        "description": "A 1:1 per-target outcome record returned in original request order.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^rcd_[a-z0-9_-]+$",
+            "description": "Stable opaque record identifier with the rcd_ prefix."
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Original target label from the targets request array."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "failed"
+            ],
+            "description": "completed when a verified answer was obtained; failed when the target could not be reached or did not answer."
+          },
+          "reason": {
+            "$ref": "#/components/schemas/ExtractFailureReason"
+          },
+          "score": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Quality score (0 to 1) on completed records; null on failed records."
+          },
+          "cost_minor": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 0,
+            "description": "Cost in USD cents: 20 for indexed answer, 50 for live call answer, 5 for connected non-answer, 0 for unconnected/not_found/canceled, or null when unbilled."
+          },
+          "source": {
+            "$ref": "#/components/schemas/ExtractSource"
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Verified answer on completed records, or a factual call-outcome summary on failed records."
+          }
+        }
+      },
+      "Extract": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "status",
+          "timestamp",
+          "duration",
+          "records"
+        ],
+        "description": "Full snapshot of an extract job with 1:1 per-target outcome records in request order.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^ext_[a-z0-9-]+$",
+            "description": "Canonical extract identifier with the ext_ prefix.",
+            "example": "ext_7d580b41-df17-4ecb-9ed0-3e3904ccd75a"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "completed",
+              "failed"
+            ],
+            "description": "running while targets remain; completed when settled with at least one answered target; failed when zero targets returned a verified answer."
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the extract request was accepted."
+          },
+          "duration": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "description": "Elapsed milliseconds from acceptance."
+          },
+          "records": {
+            "type": "array",
+            "maxItems": 25,
+            "items": {
+              "$ref": "#/components/schemas/ExtractRecord"
+            },
+            "description": "1:1 per-target outcome records in original targets order."
+          },
+          "error": {
+            "$ref": "#/components/schemas/SearchOutcomeError"
+          }
+        }
       },
       "Search": {
         "type": "object",
@@ -1812,7 +2415,7 @@
         }
       },
       "SearchHttp400": {
-        "description": "Invalid search input or unsupported result-pagination parameters. Validation messages identify the field to correct.",
+        "description": "Invalid search or extract input (including invalid include, exclude, targets, mode, max_age_hours, min_score, or removed sources) or unsupported result-pagination parameters. Validation messages identify the field to correct.",
         "x-error-codes": [
           "invalid_request",
           "unsupported_parameter"

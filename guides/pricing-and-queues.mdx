@@ -1,6 +1,6 @@
 ---
 title: "Pricing and limits"
-description: "20 credits (20¢) per indexed record and 50 credits (50¢) per phone call record. What counts and how search limits work."
+description: "20 credits (20¢) per indexed record, 50 credits (50¢) per phone call record, and 5 credits (5¢) for connected non-answers on Extract."
 "og:image": "https://www.thred.dev/images/og/guides/pricing-and-queues.png"
 "og:image:alt": "Thred documentation: Pricing and limits"
 "twitter:image:alt": "Thred documentation: Pricing and limits"
@@ -10,14 +10,15 @@ Thred bills per returned record in credits (1 credit = \$0.01 USD):
 
 - **Indexed records:** **\$0.20 USD** (**20 credits**) per returned record answered from previously verified call data.
 - **Phone call records:** **\$0.50 USD** (**50 credits**) per returned record gathered from a new live phone call.
+- **Connected non-answers on [`/v1/extract`](/api-reference/create-extract):** **\$0.05 USD** (**5 credits**) when an Extract call connects (`voicemail`, `ivr_no_answer`, `human_no_answer`, or `call_dropped`) without obtaining a verified answer. Unconnected calls (`no_answer`, `busy`, `call_failed`), unresolved targets (`not_found`), and `canceled` targets cost **\$0.00**.
 
 ## What is a record?
 
-A record is one source's answer to your query, either served from verified indexed call data or gathered over a new phone call. It appears in `records` with source details, evidence supporting the answer, a quality `score`, and what it cost in `cost_minor` (USD cents / credits).
+A record is one source's answer to your query, either served from verified indexed call data or gathered over a new phone call. It appears in `records` with source details, evidence supporting the answer, a quality `score`, and what it cost in `cost_minor` (USD cents / credits). On `/v1/extract`, every requested target produces a 1:1 record with `status: "completed"` or `status: "failed"` (plus `reason`).
 
 One record can contain several facts. A source that confirms availability, price, and pickup hours produces one record.
 
-## What counts?
+## What counts on `/v1/search`?
 
 | What the source provides | Records | Indexed cost | Phone call cost |
 | --- | --- | --- | --- |
@@ -27,32 +28,34 @@ One record can contain several facts. A source that confirms availability, price
 | An answer scoring below your `min_score` | 0 | \$0.00 (0 credits) | \$0.00 (0 credits) |
 | No supported answer, including only a refusal or “I don't know” | 0 | \$0.00 (0 credits) | \$0.00 (0 credits) |
 
-When a search starts, Thred reserves the maximum possible cost for the chosen [mode](/api-reference/create-search#execution-modes-mode) and releases unused credits when the search settles:
+## Credit reservations
 
-- **`auto`, `fast`, and `deep` modes:** reserves the phone call maximum (`results` × 50 credits / \$0.50). In `fast` mode, even when Thred over-dials extra candidates concurrently to reach `results` faster, surplus calls canceled on completion cost **\$0.00**—you are never held or billed for more than `results`.
-- **`instant` mode (index-only):** reserves the indexed-record maximum (`results` × 20 credits / \$0.20) and never places live phone calls.
+When a search or extract starts, Thred reserves the maximum possible cost and releases unused credits when the job settles:
 
-For example, an `auto` search requesting 5 sources that returns 1 indexed record and 2 phone call records costs **\$1.20** (**120 credits**: 20 + 50 + 50) and releases the remaining **130 credits** (\$1.30). If no records are returned, the cost is **\$0.00** (**0 credits**). Reading the same search again does not create new charges. Searches accepted before a price change keep their original price.
+- **`auto` and `deep` searches, and `/v1/extract`:** reserves the phone call maximum (`results × 50` credits, or `targets.length × 50` credits for Extract).
+- **`instant` searches (index-only):** reserves the indexed-record maximum (`results × 20` credits / \$0.20) and never places live phone calls.
+
+For example, an `auto` search requesting 5 sources that returns 1 indexed record and 2 phone call records costs **\$1.20** (**120 credits**: 20 + 50 + 50) and releases the remaining **130 credits** (\$1.30). If no records are returned on `/v1/search`, the cost is **\$0.00** (**0 credits**). Reading the same search or extract again does not create new charges. Jobs accepted before a price change keep their original price.
 
 ## Only pay for strong answers
 
 Set `min_score` on [Create a search](/api-reference/create-search) to receive only records at or above that score. Answers below it are left out and cost nothing; for discovery searches, Thred may call a replacement source in their place.
 
-## Search limits
+## Limits
 
-Set `results` from **1–10** to limit how many distinct sources a search can call. The number of returned records depends on how many sources provide supported answers.
+Set `results` from **1–10** for automatic discovery searches, or pass up to **25** targets via `include` on `/v1/search` or `targets` on `/v1/extract`. The number of returned records on `/v1/search` depends on how many sources provide supported answers.
 
-| Plan | Default search starts per minute |
+| Plan | Default starts per minute |
 | --- | --- |
 | Free | 5 |
 | Pay as you go | 30 |
 
 These allowances are shared across your workspace's API keys. Pay as you go requires an eligible saved card.
 
-## Queued searches
+## Queued jobs
 
-Accepted searches return `202` and remain `running` while waiting to start or make calls. Work proceeds as capacity becomes available.
+Accepted searches and extracts return `202` and remain `running` while waiting to start or make calls. Work proceeds as capacity becomes available.
 
-Each search has **two hours from acceptance** in `auto`, `deep`, and `instant` modes—or **three minutes from acceptance** in `fast` mode (`120s` per-call cap)—including time spent waiting. At the deadline, unfinished work stops and supported answers already collected are retained.
+Each search or extract has **two hours from acceptance**, including time spent waiting. At the deadline, unfinished work stops and supported answers already collected are retained.
 
-Use [Get a search](/api-reference/get-search) to read the current status and records. See [Search errors](/guides/errors) for error handling.
+Use [Get a search](/api-reference/get-search) or [Get an extract](/api-reference/get-extract) to read the current status and records. See [Search errors](/guides/errors) for error handling.

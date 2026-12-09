@@ -1,12 +1,12 @@
 ---
 title: "Search errors"
-description: "Handle request failures and errors in saved search results."
+description: "Handle request failures and errors in saved search and extract results."
 "og:image": "https://www.thred.dev/images/og/guides/errors.png"
 "og:image:alt": "Thred documentation: Search errors"
 "twitter:image:alt": "Thred documentation: Search errors"
 ---
 
-Handle errors by `code`; use `message` to explain the problem to the user.
+Both the [Search API](/api-reference/create-search) and the [Extract API](/api-reference/create-extract) share the same request and outcome error contract. Handle errors by `code`; use `message` to explain the problem to the user.
 
 ```json
 {
@@ -21,7 +21,7 @@ A failed HTTP request returns an `error` object containing `code` and `message`.
 
 | Code | HTTP | Meaning |
 | --- | --- | --- |
-| `invalid_request` | 400 | Correct the indicated request field or JSON body. |
+| `invalid_request` | 400 | Correct the indicated request field or JSON body (for example invalid `include`, `exclude`, `targets`, `mode`, `max_age_hours`, `min_score`, or deprecated `sources`). |
 | `unsupported_parameter` | 400 | Remove `cursor` and `limit`; search results are full snapshots. |
 | `request_too_large` | 413 | Reduce the request to the 64 KiB limit. |
 | `unauthorized` | 401 | Supply a valid workspace API key. |
@@ -37,7 +37,7 @@ Keep the `X-Request-ID` response header, when supplied, for troubleshooting.
 
 ## Errors inside an accepted search
 
-A successful GET returns HTTP `200` even when the saved search has `status: "failed"`. Its top-level `error` explains why no supported records were returned.
+A successful GET returns HTTP `200` even when the saved search or extract has `status: "failed"`. Its top-level `error` explains why no supported records were returned.
 
 | Search code | Meaning |
 | --- | --- |
@@ -47,4 +47,4 @@ A successful GET returns HTTP `200` even when the saved search has `status: "fai
 | `internal_error` | The search could not finish correctly. |
 | `no_results` | Processing ended without any supported returned records. |
 
-Poll only while `status` is `running`. A settled search with at least one supported record is `completed` without an error, including after a deadline or cancellation. Individual records have no error field. See [Get a search](/api-reference/get-search) for the lifecycle.
+Poll only while `status` is `running`. A settled search or extract with at least one supported record is `completed` without an error, including after a deadline or cancellation. Individual Search records have no error field; Extract non-answer records report a per-target `reason` (`voicemail`, `ivr_no_answer`, `human_no_answer`, `call_dropped`, `no_answer`, `busy`, `not_found`, `call_failed`, or `canceled`) alongside a factual `content` summary. See [Get a search](/api-reference/get-search) and [Get an extract](/api-reference/get-extract) for lifecycle details.

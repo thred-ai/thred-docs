@@ -27,6 +27,14 @@
         ]
       },
       {
+        "group": "Extract API",
+        "pages": [
+          "api-reference/create-extract",
+          "api-reference/get-extract",
+          "api-reference/cancel-extract"
+        ]
+      },
+      {
         "group": "Guides",
         "pages": [
           "guides/pricing-and-queues",

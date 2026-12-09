@@ -6,28 +6,34 @@ openapi: "api-reference/openapi.json POST /v1/search"
 "twitter:image:alt": "Thred documentation: Create a search"
 ---
 
-Send a `query` with either a `results` count (1–10) for automatic source discovery, or a `sources` array (1–25) to call specific phone numbers directly.
+Send a `query` with a `results` count (`1`–`10`) for automatic source discovery, or steer discovery with `include` (`1`–`25` targets) and `exclude` (`1`–`50` targets).
 
-When `sources` is provided, Thred skips automatic source discovery and replacement while keeping question planning, calling, results, webhooks, and billing unchanged. Each source requires an international `phone` number and accepts optional `name`, `address`, and HTTPS `url` fields. Phone numbers are normalized to E.164 and deduplicated in first-seen order. `results` is optional when `sources` is provided; if both are sent, `results` must equal the deduplicated source count.
+## Targeting (`include` and `exclude`)
+
+- **`include` (1–25 targets):** Guarantee specific businesses are evaluated in your search. Each entry can be a string (business name, domain, or US/Canada phone number) or a structured direct-phone object `{ phone, name?, address?, url? }`. If `results` is omitted when `include` is provided, Thred targets exactly the deduplicated `include` count (no extra discovery). If `results` is greater than the `include` count, Thred discovers additional matching businesses to fill the remaining slots.
+- **`exclude` (1–50 entries):** Skip specific business names, domains, or phone numbers from both knowledge-index lookup and live discovery.
+
+<Tip>
+  Need a **1:1 outcome for every business** in a known list — including non-answer call summaries (`voicemail`, `ivr_no_answer`, `no_answer`, `not_found`) without discovering extra peers? Use [`POST /v1/extract`](/api-reference/create-extract) instead.
+</Tip>
 
 Questions adapt to the answers. If a requested option is unavailable, Thred can ask about useful alternatives. Include firm limits in your query, such as "only on Friday," to keep follow-ups within those limits.
 
 A new search returns HTTP `202` with `status: "running"` and a `sch_` search ID. Use that ID to [read the answers](/api-reference/get-search).
 
-`results` limits how many returned records a discovery search targets; it does not guarantee that many answers. Only sources with supported answers appear in the response's `records` array.
+`results` limits how many returned records a search targets; it does not guarantee that many answers. Only sources with supported answers appear in the response's `records` array.
 
 ## Execution modes (`mode`)
 
-Use `mode` to choose the latency-versus-coverage tradeoff (`"auto"` is the default and is equivalent to omitting `mode`):
+Use `mode` to choose the latency-versus-depth tradeoff (`"auto"` is the default and is equivalent to omitting `mode`):
 
 | Mode | Strategy | Discovery & calling | Replacements | Search deadline | Credit hold |
 | --- | --- | --- | --- | --- | --- |
-| `instant` | Verified knowledge index only (~2–5s) | Zero Exa discovery, zero live phone calls, no caller-number requirement unless `identity`/`identityId` is explicitly supplied | `0` | 2 hours | `results × 20` credits |
-| `fast` | Index-first + aggressive live acceleration | Over-dials remaining discovered slots up to `min(15, ceil(remaining × 1.5) + 1)` with a 20s discovery cap and 120s per-call cap; stops and cancels stragglers the moment `results` records are returned | `0` | 3 minutes | `results × 50` credits |
+| `instant` | Verified knowledge index only (~2–5s) | Zero live discovery, zero live phone calls, no caller-number requirement unless `identity`/`identityId` is explicitly supplied | `0` | 2 hours | `results × 20` credits |
 | `auto` *(default)* | Balanced index-first + live calls | Exact remaining live slots, up to 300s per call | Up to `1` per discovered slot | 2 hours | `results × 50` credits |
-| `deep` | Maximum coverage and persistence | Full discovery and standard 300s per-call cap | Up to `10` per discovered slot (never redials a tried number) | 2 hours | `results × 50` credits |
+| `deep` | Rich follow-up details and persistence | Deep question plan with enrichment follow-ups, 300s per-call cap | Up to `3` per discovered slot (never redials a tried number) | 2 hours | `results × 50` credits |
 
-In `fast` mode, surplus calls canceled after reaching `results` are uncharged—you are never held or billed for more than `results`. In `instant` mode, if zero verified indexed answers match, the search settles as `status: "failed"` with `error.code: "no_results"` and releases the full hold.
+In `instant` mode, if zero verified indexed answers match, the search settles as `status: "failed"` with `error.code: "no_results"` and releases the full hold.
 
 ## Freshness (`max_age_hours`) and quality (`min_score`)
 
@@ -37,4 +43,4 @@ Set `min_score` (0–1) to receive only records at or above that [score](/api-re
 
 Omit `identity` and `identityId` to use Thred's automatic **rotating identity proxy** (recommended—matches local caller numbers, rotates across our managed caller pool, and generates natural caller personas with zero setup). Only pass a custom `identityId` or inline `identity` when a workflow explicitly requires a fixed persona or beneficiary—see [Identities](/guides/identities).
 
-Searches may wait in a queue and have a deadline from acceptance (`3 minutes` in `fast` mode, `2 hours` otherwise). See [Pricing and limits](/guides/pricing-and-queues) for details and [Search errors](/guides/errors) for request failures.
+Searches may wait in a queue and have a **2-hour deadline** from acceptance. See [Pricing and limits](/guides/pricing-and-queues) for details and [Search errors](/guides/errors) for request failures.

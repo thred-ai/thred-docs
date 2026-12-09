@@ -10,11 +10,11 @@ Thred bills per returned record in credits (1 credit = \$0.01 USD):
 
 - **Indexed records:** **\$0.20 USD** (**20 credits**) per returned record answered from previously verified call data.
 - **Phone call records:** **\$0.50 USD** (**50 credits**) per returned record gathered from a new live phone call.
-- **Connected non-answers on [`/v1/extract`](/api-reference/create-extract):** **\$0.05 USD** (**5 credits**) when an Extract call connects (`voicemail`, `ivr_no_answer`, `human_no_answer`, or `call_dropped`) without obtaining a verified answer. Unconnected calls (`no_answer`, `busy`, `call_failed`), unresolved targets (`not_found`), and `canceled` targets cost **\$0.00**.
+- **Connected non-answers on [`/v1/extract`](/api-reference/create-extract):** **\$0.05 USD** (**5 credits**) when an Extract call connects (`voicemail`, `ivr_no_answer`, `human_no_answer`, or `call_dropped`) without obtaining a verified answer. Unconnected calls (`no_answer`, `busy`, `call_failed`) and `canceled` sources cost **\$0.00**.
 
 ## What is a record?
 
-A record is one source's answer to your query, either served from verified indexed call data or gathered over a new phone call. It appears in `records` with source details, evidence supporting the answer, a quality `score`, and what it cost in `cost_minor` (USD cents / credits). On `/v1/extract`, every requested target produces a 1:1 record with `status: "completed"` or `status: "failed"` (plus `reason`).
+A record is one source's answer to your query, either served from verified indexed call data or gathered over a new phone call. On `/v1/search`, it appears in `records` with source details, evidence supporting the answer, a quality `score`, and what it cost in `cost_minor` (USD cents / credits). On `/v1/extract`, every requested source produces a 1:1 record with `status: "completed"` or `status: "failed"` (plus `reason`, `source`, `content`, and `cost_minor`, without a `score`).
 
 One record can contain several facts. A source that confirms availability, price, and pickup hours produces one record.
 
@@ -32,7 +32,7 @@ One record can contain several facts. A source that confirms availability, price
 
 When a search or extract starts, Thred reserves the maximum possible cost and releases unused credits when the job settles:
 
-- **`auto` and `deep` searches, and `/v1/extract`:** reserves the phone call maximum (`results × 50` credits, or `targets.length × 50` credits for Extract).
+- **`auto` and `deep` searches, and `/v1/extract`:** reserves the phone call maximum (`results × 50` credits, or `sources.length × 50` credits for Extract).
 - **`instant` searches (index-only):** reserves the indexed-record maximum (`results × 20` credits / \$0.20) and never places live phone calls.
 
 For example, an `auto` search requesting 5 sources that returns 1 indexed record and 2 phone call records costs **\$1.20** (**120 credits**: 20 + 50 + 50) and releases the remaining **130 credits** (\$1.30). If no records are returned on `/v1/search`, the cost is **\$0.00** (**0 credits**). Reading the same search or extract again does not create new charges. Jobs accepted before a price change keep their original price.
@@ -43,7 +43,7 @@ Set `min_score` on [Create a search](/api-reference/create-search) to receive on
 
 ## Limits
 
-Set `results` from **1–10** for automatic discovery searches, or pass up to **25** targets via `include` on `/v1/search` or `targets` on `/v1/extract`. The number of returned records on `/v1/search` depends on how many sources provide supported answers.
+Set `results` from **1–10** for automatic discovery searches, or pass up to **25** entries via `include` on `/v1/search` or `sources` on `/v1/extract`. The number of returned records on `/v1/search` depends on how many sources provide supported answers.
 
 | Plan | Default starts per minute |
 | --- | --- |

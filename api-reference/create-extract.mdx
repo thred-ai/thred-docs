@@ -6,32 +6,32 @@ openapi: "api-reference/openapi.json POST /v1/extract"
 "twitter:image:alt": "Thred documentation: Create an extract"
 ---
 
-Use `POST /v1/extract` when you already know the exact businesses you want to query and need a **1:1 per-target outcome** for every entry in your list.
+Use `POST /v1/extract` when you already have exact US or Canadian phone numbers to call and need a **1:1 per-source outcome** for every entry in your list.
 
-Pass a `query` and a required `targets` array (`1`–`25` entries). Each target can be:
+Pass a `query` and a required `sources` array (`1`–`25` entries). Every source must include a valid US or Canadian phone number and can be:
 
-- A **string** — a business name, domain, or US/Canada phone number (e.g. `"Tartine Bakery San Francisco"`, `"tartinebakery.com"`, or `"+14154872600"`). Thred resolves names and domains to a verified business phone number automatically.
-- A **structured source object** — `{ phone, name?, address?, url? }` to dial an international E.164 phone number directly with zero discovery.
+- A **phone string** — e.g. `"+14154872600"` or `"(415) 487-2600"` (normalized to E.164).
+- A **structured source object** — `{ phone, name?, address?, url? }` with a required US/Canadian `phone` and optional business context (`name`, `address`, `url`).
 
-Unlike [`POST /v1/search`](/api-reference/create-search), Extract does not discover extra competitors or replace failed calls. Every target in `targets` produces a dedicated record in the same input order — either a verified answer (`status: "completed"`) or a factual non-answer summary (`status: "failed"` with a machine-readable `reason` such as `voicemail`, `ivr_no_answer`, `no_answer`, `busy`, or `not_found`).
+Unlike [`POST /v1/search`](/api-reference/create-search), Extract performs zero discovery and never replaces failed calls. Every entry in `sources` produces a dedicated record in the same input order — either a verified answer (`status: "completed"`) or a factual non-answer summary (`status: "failed"` with a machine-readable `reason` such as `voicemail`, `ivr_no_answer`, `no_answer`, or `busy`).
 
 A new extract returns HTTP `202` with `status: "running"` and an `ext_` extract ID. Use that ID to [read the extract results](/api-reference/get-extract).
 
 ## Freshness (`max_age_hours`)
 
-Set `max_age_hours` (integer `0`–`8760`) to bound how old indexed observations may be at extract acceptance. Use `max_age_hours: 0` to require fresh live phone calls for every target. Omit `max_age_hours` for no age limit.
+Set `max_age_hours` (integer `0`–`8760`) to bound how old indexed observations may be at extract acceptance. Use `max_age_hours: 0` to require fresh live phone calls for every source. Omit `max_age_hours` for no age limit.
 
 ## Pricing and isolation
 
 Extract uses the same credit pricing as Search, plus a small telephony fee when a live call connects to voicemail, an IVR, or a human who cannot answer:
 
-| Outcome per target | Record `status` | Cost |
+| Outcome per source | Record `status` | Cost |
 | --- | --- | --- |
 | Verified answer from knowledge index | `completed` | `$0.20` (20 credits) |
 | Verified answer from live phone call | `completed` | `$0.50` (50 credits) |
 | Connected live call without an answer (`voicemail`, `ivr_no_answer`, `human_no_answer`, `call_dropped`) | `failed` | `$0.05` (5 credits) |
-| Unconnected call, unresolved target, or canceled (`no_answer`, `busy`, `not_found`, `call_failed`, `canceled`) | `failed` | `$0.00` (0 credits) |
+| Unconnected call or canceled (`no_answer`, `busy`, `call_failed`, `canceled`) | `failed` | `$0.00` (0 credits) |
 
-At acceptance, Thred reserves `targets.length × 50` credits (`$0.50` per target) and releases all unused credits when the extract settles. Calls placed via `/v1/extract` are **isolated from the shared Knowledge Index** so private target lists are never leaked to other workspaces.
+At acceptance, Thred reserves `sources.length × 50` credits (`$0.50` per source) and releases all unused credits when the extract settles. Calls placed via `/v1/extract` are **isolated from the shared Knowledge Index** so private source lists are never leaked to other workspaces.
 
 Omit `identity` and `identityId` to use Thred's automatic **rotating identity proxy** (recommended). See [Identities](/guides/identities), [Pricing and limits](/guides/pricing-and-queues), and [Search errors](/guides/errors).

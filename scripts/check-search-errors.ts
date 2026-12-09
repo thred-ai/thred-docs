@@ -72,10 +72,11 @@ ensure(same(schemas.SearchRequest.properties.mode.enum, ["instant", "auto", "dee
 ensure(schemas.SearchRequest.properties.results.maximum === 25 && !("records" in schemas.SearchRequest.properties), "Numeric request results max 25 with include");
 ensure(schemas.SearchRequest.properties.include.maxItems === 25 && schemas.SearchRequest.properties.exclude.maxItems === 50, "Include/exclude bounds");
 
-const extractRequestFields = ["query", "targets", "max_age_hours", "identity", "identityId", "webhook_id"];
+const extractRequestFields = ["query", "sources", "max_age_hours", "identity", "identityId", "webhook_id"];
 ensure(same(Object.keys(schemas.ExtractRequest.properties), extractRequestFields) && schemas.ExtractRequest.additionalProperties === false, "Exact ExtractRequest properties");
-ensure(same(schemas.ExtractRequest.required, ["query", "targets"]), "Required ExtractRequest fields");
-ensure(schemas.ExtractRequest.properties.targets.minItems === 1 && schemas.ExtractRequest.properties.targets.maxItems === 25, "Extract targets bounds");
+ensure(same(schemas.ExtractRequest.required, ["query", "sources"]), "Required ExtractRequest fields");
+ensure(schemas.ExtractRequest.properties.sources.minItems === 1 && schemas.ExtractRequest.properties.sources.maxItems === 25, "Extract sources bounds");
+ensure(schemas.ExtractRequest.properties.sources.items.$ref === "#/components/schemas/ExtractSourceEntry", "Extract sources item schema");
 
 ensure(schemas.Search.properties.records.type === "array" && !("results" in schemas.Search.properties), "Response records has no results alias");
 ensure(same(Object.keys(schemas.Search.properties), ["id", "status", "timestamp", "duration", "records", "error"]), "Exact search snapshot fields");
@@ -92,8 +93,8 @@ ensure(same(Object.keys(schemas.SearchRecord.properties), ["id", "score", "cost_
 ensure(schemas.SearchRecord.properties.content.type === "string" && schemas.SearchRecord.properties.content.minLength === 1 && !schemas.SearchRecord.properties.content.nullable, "Returned content is nonempty");
 ensure(same(schemas.SearchRecord.required, ["id", "score", "cost_minor", "source", "content"]), "Required SearchRecord fields");
 ensure(schemas.SearchRecord.properties.source.$ref === "#/components/schemas/SearchSource", "Nested source reference");
-ensure(same(Object.keys(schemas.ExtractRecord.properties), ["id", "target", "status", "reason", "score", "cost_minor", "source", "content"]), "Exact ExtractRecord properties");
-ensure(same(schemas.ExtractRecord.required, ["id", "target", "status", "score", "cost_minor", "source", "content"]), "Required ExtractRecord fields");
+ensure(same(Object.keys(schemas.ExtractRecord.properties), ["id", "status", "reason", "cost_minor", "source", "content"]), "Exact ExtractRecord properties");
+ensure(same(schemas.ExtractRecord.required, ["id", "status", "cost_minor", "source", "content"]), "Required ExtractRecord fields");
 ensure(same(schemas.ExtractFailureReason.enum, ["voicemail", "ivr_no_answer", "human_no_answer", "call_dropped", "no_answer", "busy", "not_found", "call_failed", "canceled"]), "Exact ExtractFailureReason enum");
 ensure(schemas.ExtractSource.properties.call_metadata.nullable === true, "ExtractSource call_metadata is nullable");
 ensure(same(Object.keys(schemas.SearchSource.properties), ["details", "evidence", "call_metadata"]) && same(schemas.SearchSource.required, ["details", "evidence", "call_metadata"]), "Exact source shape");
@@ -136,7 +137,7 @@ function walk(value: unknown) {
   if (typeof object.query === "string" && typeof object.results === "number") {
     ensure(Object.keys(object).every(key => searchRequestFields.includes(key)), "Example exact Search request fields");
   }
-  if (typeof object.query === "string" && Array.isArray(object.targets)) {
+  if (typeof object.query === "string" && Array.isArray(object.sources)) {
     ensure(Object.keys(object).every(key => extractRequestFields.includes(key)), "Example exact Extract request fields");
   }
   if (typeof object.$ref === "string" && object.$ref.startsWith("#/")) {
@@ -165,10 +166,10 @@ function walk(value: unknown) {
     if (object.status === "completed") ensure(object.records.length > 0, "Completed job requires records");
   }
   if (source) {
-    const isExtractRecord = "target" in object;
+    const isExtractRecord = "status" in object;
     ensure(new RegExp(schemas.SearchRecord.properties.id.pattern).test(object.id), "Example valid canonical record ID");
     if (isExtractRecord) {
-      ensure(["id", "target", "status", "score", "cost_minor", "source", "content"].every(k => k in object) && Object.keys(object).every(k => ["id", "target", "status", "reason", "score", "cost_minor", "source", "content"].includes(k)), "Example exact ExtractRecord fields");
+      ensure(["id", "status", "cost_minor", "source", "content"].every(k => k in object) && Object.keys(object).every(k => ["id", "status", "reason", "cost_minor", "source", "content"].includes(k)), "Example exact ExtractRecord fields");
     } else {
       ensure(same(Object.keys(object), ["id", "score", "cost_minor", "source", "content"]), "Example exact SearchRecord fields");
     }

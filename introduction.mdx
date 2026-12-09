@@ -7,7 +7,7 @@ description: "Build apps and AI assistants with information gathered over the ph
 "twitter:image:alt": "Thred documentation: Start building with Thred"
 ---
 
-Send a natural-language query to Thred's **Search API** (`POST /v1/search`) to discover relevant businesses and call them, or use the **Extract API** (`POST /v1/extract`) when you already have an exact list of businesses and want a 1:1 per-target outcome.
+Send a natural-language query to Thred's **Search API** (`POST /v1/search`) to discover relevant businesses and call them, or use the **Extract API** (`POST /v1/extract`) when you already have exact US/Canadian phone numbers in `sources` and want a 1:1 per-source outcome.
 
 ```json
 {
@@ -61,7 +61,7 @@ curl -fsSL https://www.thred.dev/.well-known/skills/thred/SKILL.md
     Discover businesses automatically, steer with `include` / `exclude`, and tune `mode` and `min_score`.
   </Card>
   <Card title="Create an extract" icon="table-list" href="/api-reference/create-extract">
-    Query 1–25 known businesses by name, domain, or phone for 1:1 per-target answers and call outcomes.
+    Query 1–25 phone numbers in `sources` (with optional name, address, or URL) for 1:1 per-source answers and call outcomes.
   </Card>
   <Card title="Pricing and limits" icon="credit-card" href="/guides/pricing-and-queues">
     20¢ per indexed record, 50¢ per phone call record, 5¢ connected non-answer on Extract, and rate limits.

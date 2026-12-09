@@ -58,9 +58,9 @@ Prefer these MCP tools over raw REST calls whenever Thred MCP is connected:
 | `search` | `POST /v1/search` | Discover businesses and gather answers (supports `include`, `exclude`, `mode`, `max_age_hours`, `min_score`), streaming live progress and returning immediately when new verified results arrive (up to `wait_seconds`, `0`–`45`, default `45`). |
 | `get_search` | `GET /v1/search/{id}` | Poll an in-progress search using its internal `search_id` and `seen_records` (default `wait_seconds: 45`), returning immediately when new results arrive or the search settles. |
 | `cancel_search` | `POST /v1/search/{id}/cancel` | Stop unfinished calls on a search and return any finalized answers. |
-| `extract` | `POST /v1/extract` | Query 1–25 known target businesses (names, domains, phone numbers, or direct source objects) for 1:1 per-target answers and non-answer call outcomes, streaming progress up to `wait_seconds` (default `45`). |
+| `extract` | `POST /v1/extract` | Query 1–25 US/Canadian phone numbers in `sources` (phone strings or `{ phone, name?, address?, url? }` objects) for 1:1 per-source answers and non-answer call outcomes, streaming progress up to `wait_seconds` (default `45`). |
 | `get_extract` | `GET /v1/extract/{id}` | Poll an in-progress extract using its internal `extract_id` and `seen_records` until settled. |
-| `cancel_extract` | `POST /v1/extract/{id}/cancel` | Stop unfinished calls on an extract and return all finalized target records. |
+| `cancel_extract` | `POST /v1/extract/{id}/cancel` | Stop unfinished calls on an extract and return all finalized source records. |
 | `get_usage` | `GET /v1/usage` | Read daily search usage and incurred record cost (`from`, `to` as `YYYY-MM-DD`). |
 | `get_account` | `GET /v1/auth/me` | Verify API key validity and workspace scope. |
 
@@ -69,7 +69,7 @@ Prefer these MCP tools over raw REST calls whenever Thred MCP is connected:
 ### Choosing between `search` and `extract`
 
 - Use **`search`** when discovering businesses matching a query (optionally guaranteeing specific targets with `include` or skipping competitors with `exclude`).
-- Use **`extract`** when the user names exact businesses or provides a list of phone numbers/domains and expects a 1:1 result for every target (including voicemail/IVR/no-answer summaries).
+- Use **`extract`** when the user provides exact US/Canadian phone numbers (optionally with business names) and expects a 1:1 result for every source (including voicemail/IVR/no-answer summaries).
 
 ### Mode selection (`search`)
 
@@ -89,4 +89,4 @@ Prefer these MCP tools over raw REST calls whenever Thred MCP is connected:
 ### Grounding and presenting results
 
 - Ground every claim strictly in verified `content`, business details (`name`, `phone`, `address`, `url`), and verbatim `evidence` quotes. Never invent prices, hours, policies, or availability not supported by returned results.
-- Pricing reminder: **20 credits ($0.20)** per returned indexed record, **50 credits ($0.50)** per returned live phone call record, **5 credits ($0.05)** per connected non-answer on `extract` (`voicemail`, `ivr_no_answer`, `human_no_answer`, `call_dropped`), and **0 credits** for unanswered/filtered/canceled slots on `search` or unconnected/not-found targets on `extract`.
+- Pricing reminder: **20 credits ($0.20)** per returned indexed record, **50 credits ($0.50)** per returned live phone call record, **5 credits ($0.05)** per connected non-answer on `extract` (`voicemail`, `ivr_no_answer`, `human_no_answer`, `call_dropped`), and **0 credits** for unanswered/filtered/canceled slots on `search` or unconnected/canceled sources on `extract`.

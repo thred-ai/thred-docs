@@ -21,7 +21,7 @@ A failed HTTP request returns an `error` object containing `code` and `message`.
 
 | Code | HTTP | Meaning |
 | --- | --- | --- |
-| `invalid_request` | 400 | Correct the indicated request field or JSON body (for example invalid `include`, `exclude`, `targets`, `mode`, `max_age_hours`, `min_score`, or deprecated `sources`). |
+| `invalid_request` | 400 | Correct the indicated request field or JSON body (for example invalid `include`, `exclude`, `sources`, `mode`, `max_age_hours`, `min_score`, or deprecated parameters). |
 | `unsupported_parameter` | 400 | Remove `cursor` and `limit`; search results are full snapshots. |
 | `request_too_large` | 413 | Reduce the request to the 64 KiB limit. |
 | `unauthorized` | 401 | Supply a valid workspace API key. |

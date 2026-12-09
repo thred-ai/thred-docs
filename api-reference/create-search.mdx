@@ -14,7 +14,7 @@ Send a `query` with a `results` count (`1`–`10`) for automatic source discover
 - **`exclude` (1–50 entries):** Skip specific business names, domains, or phone numbers from both knowledge-index lookup and live discovery.
 
 <Tip>
-  Need a **1:1 outcome for every business** in a known list — including non-answer call summaries (`voicemail`, `ivr_no_answer`, `no_answer`, `not_found`) without discovering extra peers? Use [`POST /v1/extract`](/api-reference/create-extract) instead.
+  Need a **1:1 outcome for every phone number** in a known list — including non-answer call summaries (`voicemail`, `ivr_no_answer`, `no_answer`, `busy`) without discovering extra peers? Use [`POST /v1/extract`](/api-reference/create-extract) with `sources` instead.
 </Tip>
 
 Questions adapt to the answers. If a requested option is unavailable, Thred can ask about useful alternatives. Include firm limits in your query, such as "only on Friday," to keep follow-ups within those limits.

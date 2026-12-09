@@ -1,0 +1,27 @@
+---
+title: "Get an extract"
+openapi: "api-reference/openapi.json GET /v1/extract/{id}"
+"og:image": "https://www.thred.dev/images/og/api-reference/get-search.png"
+"og:image:alt": "Thred documentation: Get an extract"
+"twitter:image:alt": "Thred documentation: Get an extract"
+---
+
+Read the current status and per-target records using the extract `id` (`ext_…`) returned at creation.
+
+Records appear in your original `targets` order (1:1 per target) as each target settles. Each record includes:
+
+- `target`: the label of the target you requested.
+- `status`: `"completed"` when a verified answer was obtained, or `"failed"` when the target could not be reached or did not provide an answer.
+- `reason`: present on `"failed"` records (`voicemail`, `ivr_no_answer`, `human_no_answer`, `call_dropped`, `no_answer`, `busy`, `not_found`, `call_failed`, or `canceled`).
+- `content`: a concise verified answer on `"completed"` records, or a factual call-outcome summary on `"failed"` records (for example, `"Reached voicemail at Example Clinic; no live representative answered."`).
+- `score`: `0`–`1` quality score on answered records, or `null` on failed records.
+- `cost_minor`: USD cents billed for this target (`20` indexed answer, `50` live call answer, `5` connected non-answer, or `0` unconnected/not found/canceled).
+- `source`: `{ details, evidence, call_metadata }`. For targets where no call could be placed (such as `not_found`), `call_metadata` is `null` and `evidence` is empty.
+
+| Status | Meaning |
+| --- | --- |
+| `running` | One or more targets are still resolving or on a call. Continue polling. |
+| `completed` | Every target settled and at least one returned a verified answer (`status: "completed"`). |
+| `failed` | Processing finished with zero verified answers across all targets (individual per-target `failed` records remain present in `records`, alongside top-level `error`). |
+
+Each GET returns the full current snapshot; replace the previous snapshot or reconcile by record ID. A successful read returns HTTP `200`, including when the saved extract has `status: "failed"`. See [Search errors](/guides/errors) for error codes.

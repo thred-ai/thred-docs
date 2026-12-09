@@ -7,7 +7,7 @@ description: "Build apps and AI assistants with information gathered over the ph
 "twitter:image:alt": "Thred documentation: Start building with Thred"
 ---
 
-Send a natural-language query to Thred's search API. It finds relevant sources, places the calls, and returns verified answers with supporting evidence.
+Send a natural-language query to Thred's **Search API** (`POST /v1/search`) to discover relevant businesses and call them, or use the **Extract API** (`POST /v1/extract`) when you already have an exact list of businesses and want a 1:1 per-target outcome.
 
 ```json
 {
@@ -16,7 +16,7 @@ Send a natural-language query to Thred's search API. It finds relevant sources, 
 }
 ```
 
-Read answers as they become available—via polling or webhooks—complete with source details, quality scores, and transcripts.
+Read answers as they become available—via polling or webhooks—complete with source details, quality scores, and verbatim evidence quotes.
 
 ## Add Thred to your agent
 
@@ -58,9 +58,12 @@ curl -fsSL https://www.thred.dev/.well-known/skills/thred/SKILL.md
     Connect Cursor, Claude, and ChatGPT to `https://mcp.thred.dev/mcp` over Streamable HTTP.
   </Card>
   <Card title="Create a search" icon="code" href="/api-reference/create-search">
-    Explore request parameters, execution modes, direct phone sources, and scoring.
+    Discover businesses automatically, steer with `include` / `exclude`, and tune `mode` and `min_score`.
+  </Card>
+  <Card title="Create an extract" icon="table-list" href="/api-reference/create-extract">
+    Query 1–25 known businesses by name, domain, or phone for 1:1 per-target answers and call outcomes.
   </Card>
   <Card title="Pricing and limits" icon="credit-card" href="/guides/pricing-and-queues">
-    20¢ per indexed record, 50¢ per phone call record, reservations, and rate limits.
+    20¢ per indexed record, 50¢ per phone call record, 5¢ connected non-answer on Extract, and rate limits.
   </Card>
 </CardGroup>

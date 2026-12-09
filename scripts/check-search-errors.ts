@@ -3,7 +3,7 @@ import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 import { parse as parseYaml } from "yaml";
-import { SEARCH_ERROR_CATALOG } from "../../thred-data-backend/src/search-errors";
+import { SEARCH_ERROR_CATALOG } from "../../thred-search/apps/backend/src/search-errors";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (path: string) => readFileSync(resolve(root, path), "utf8");
@@ -21,6 +21,9 @@ const expectedOperations = {
   "api-reference/create-search.mdx": "POST /v1/search",
   "api-reference/get-search.mdx": "GET /v1/search/{id}",
   "api-reference/cancel-search.mdx": "POST /v1/search/{id}/cancel",
+  "api-reference/create-extract.mdx": "POST /v1/extract",
+  "api-reference/get-extract.mdx": "GET /v1/extract/{id}",
+  "api-reference/cancel-extract.mdx": "POST /v1/extract/{id}/cancel",
   "api-reference/authentication.mdx": "GET /v1/auth/me",
   "api-reference/get-usage.mdx": "GET /v1/usage",
   "api-reference/health.mdx": "GET /v1/health",
@@ -30,8 +33,8 @@ const httpMethods = new Set(["get", "put", "post", "delete", "options", "head", 
 const operations = Object.entries(document.paths).flatMap(([path, methods]) =>
   Object.keys(methods as object).filter(method => httpMethods.has(method)).map(method => `${method.toUpperCase()} ${path}`),
 );
-ensure(same(Object.keys(document.paths), expectedPaths), "Exact six versioned public paths");
-ensure(same(operations, Object.values(expectedOperations)), "Exact six public method/path operations");
+ensure(same(Object.keys(document.paths), expectedPaths), "Exact nine versioned public paths");
+ensure(same(operations, Object.values(expectedOperations)), "Exact nine public method/path operations");
 ensure(document.servers.length === 1 && document.servers[0].url === "https://api.thred.dev", "Origin-only public API server");
 
 const bindings: Record<string, string> = {};
@@ -42,11 +45,13 @@ for (const name of readdirSync(resolve(root, "api-reference")).filter(name => na
   const metadata = parseYaml(frontmatter[1]);
   if (metadata.openapi !== undefined) bindings[path] = metadata.openapi;
 }
-ensure(same(Object.keys(bindings), Object.keys(expectedOperations)), "Exact six MDX operation pages");
+ensure(same(Object.keys(bindings), Object.keys(expectedOperations)), "Exact nine MDX operation pages");
 for (const [path, operation] of Object.entries(expectedOperations)) {
   ensure(bindings[path] === `api-reference/openapi.json ${operation}`, `${path}: canonical MDX operation binding`);
 }
 const isSearchPath = (path: string) => path === "/v1/search" || path.startsWith("/v1/search/");
+const isExtractPath = (path: string) => path === "/v1/extract" || path.startsWith("/v1/extract/");
+const isJobPath = (path: string) => isSearchPath(path) || isExtractPath(path);
 
 for (const [scope, name] of [["request", "SearchRequestError"], ["search", "SearchOutcomeError"], ["source", "SourceError"]] as const) {
   const schema = schemas[name];
@@ -56,24 +61,41 @@ for (const [scope, name] of [["request", "SearchRequestError"], ["search", "Sear
   ensure(schema.properties.message.maxLength === 240, `${name}: message bound`);
 }
 ensure(schemas.Search.properties.error.$ref === "#/components/schemas/SearchOutcomeError", "Search outcome error reference");
+ensure(schemas.Extract.properties.error.$ref === "#/components/schemas/SearchOutcomeError", "Extract outcome error reference");
 ensure(!("error" in schemas.SearchRecord.properties) && schemas.SourceError.deprecated === true, "Source errors are legacy delivery metadata only");
-const requestFields = ["query", "results", "identity", "identityId", "webhook_id"];
-ensure(same(Object.keys(schemas.SearchRequest.properties), requestFields) && schemas.SearchRequest.additionalProperties === false, "Exact five Search request properties");
-ensure(same(schemas.SearchRequest.required, ["query", "results"]), "Required Search request fields");
-ensure(schemas.SearchRequest.properties.results.maximum === 10 && !("records" in schemas.SearchRequest.properties), "Numeric request results remains unchanged");
+
+const searchRequestFields = ["query", "results", "mode", "max_age_hours", "include", "exclude", "min_score", "identity", "identityId", "webhook_id"];
+ensure(same(Object.keys(schemas.SearchRequest.properties), searchRequestFields) && schemas.SearchRequest.additionalProperties === false, "Exact SearchRequest properties");
+ensure(same(schemas.SearchRequest.required, ["query"]), "Required SearchRequest fields");
+ensure(!("sources" in schemas.SearchRequest.properties), "Legacy sources removed from SearchRequest");
+ensure(same(schemas.SearchRequest.properties.mode.enum, ["instant", "auto", "deep"]), "Exact 3 SearchRequest execution modes");
+ensure(schemas.SearchRequest.properties.results.maximum === 25 && !("records" in schemas.SearchRequest.properties), "Numeric request results max 25 with include");
+ensure(schemas.SearchRequest.properties.include.maxItems === 25 && schemas.SearchRequest.properties.exclude.maxItems === 50, "Include/exclude bounds");
+
+const extractRequestFields = ["query", "targets", "max_age_hours", "identity", "identityId", "webhook_id"];
+ensure(same(Object.keys(schemas.ExtractRequest.properties), extractRequestFields) && schemas.ExtractRequest.additionalProperties === false, "Exact ExtractRequest properties");
+ensure(same(schemas.ExtractRequest.required, ["query", "targets"]), "Required ExtractRequest fields");
+ensure(schemas.ExtractRequest.properties.targets.minItems === 1 && schemas.ExtractRequest.properties.targets.maxItems === 25, "Extract targets bounds");
+
 ensure(schemas.Search.properties.records.type === "array" && !("results" in schemas.Search.properties), "Response records has no results alias");
 ensure(same(Object.keys(schemas.Search.properties), ["id", "status", "timestamp", "duration", "records", "error"]), "Exact search snapshot fields");
 ensure(same(schemas.Search.required, ["id", "status", "timestamp", "duration", "records"]), "Required search timing fields");
 ensure(same(schemas.Search.properties.status.enum, ["running", "completed", "failed"]), "Execution-only search statuses");
 ensure(!codes("search").includes("no_usable_answer") && codes("source").includes("no_usable_answer"), "No usable answer is source-only");
 ensure(schemas.Search.properties.id.pattern === "^sch_[a-z0-9-]+$", "Canonical search ID prefix");
+ensure(schemas.Extract.properties.id.pattern === "^ext_[a-z0-9-]+$", "Canonical extract ID prefix");
 ensure(schemas.SearchRecord.properties.id.pattern === "^rcd_[a-z0-9_-]+$", "Canonical record ID prefix");
+ensure(schemas.ExtractRecord.properties.id.pattern === "^rcd_[a-z0-9_-]+$", "Canonical extract record ID prefix");
 ensure(schemas.Search.properties.timestamp.format === "date-time", "Acceptance timestamp format");
 ensure(schemas.Search.properties.duration.nullable && schemas.Search.properties.duration.minimum === 0, "Nullable elapsed search duration");
-ensure(same(Object.keys(schemas.SearchRecord.properties), ["id", "source", "content"]), "Exact three Search record properties");
+ensure(same(Object.keys(schemas.SearchRecord.properties), ["id", "score", "cost_minor", "source", "content"]), "Exact five SearchRecord properties");
 ensure(schemas.SearchRecord.properties.content.type === "string" && schemas.SearchRecord.properties.content.minLength === 1 && !schemas.SearchRecord.properties.content.nullable, "Returned content is nonempty");
-ensure(same(schemas.SearchRecord.required, ["id", "source", "content"]), "Required result fields");
+ensure(same(schemas.SearchRecord.required, ["id", "score", "cost_minor", "source", "content"]), "Required SearchRecord fields");
 ensure(schemas.SearchRecord.properties.source.$ref === "#/components/schemas/SearchSource", "Nested source reference");
+ensure(same(Object.keys(schemas.ExtractRecord.properties), ["id", "target", "status", "reason", "score", "cost_minor", "source", "content"]), "Exact ExtractRecord properties");
+ensure(same(schemas.ExtractRecord.required, ["id", "target", "status", "score", "cost_minor", "source", "content"]), "Required ExtractRecord fields");
+ensure(same(schemas.ExtractFailureReason.enum, ["voicemail", "ivr_no_answer", "human_no_answer", "call_dropped", "no_answer", "busy", "not_found", "call_failed", "canceled"]), "Exact ExtractFailureReason enum");
+ensure(schemas.ExtractSource.properties.call_metadata.nullable === true, "ExtractSource call_metadata is nullable");
 ensure(same(Object.keys(schemas.SearchSource.properties), ["details", "evidence", "call_metadata"]) && same(schemas.SearchSource.required, ["details", "evidence", "call_metadata"]), "Exact source shape");
 ensure(schemas.SearchSource.properties.details.$ref === "#/components/schemas/SearchSourceDetails", "Source details reference");
 ensure(schemas.SearchSource.properties.evidence.items.$ref === "#/components/schemas/SearchSourceEvidence", "Source evidence reference");
@@ -84,7 +106,9 @@ ensure(same(Object.keys(schemas.SearchCallMetadata.properties), ["duration", "pl
 ensure(schemas.SearchCallMetadata.properties.duration.nullable && schemas.SearchCallMetadata.properties.duration.minimum === 0, "Nullable connected duration");
 ensure(schemas.SearchCallMetadata.properties.placed_at.nullable && schemas.SearchCallMetadata.properties.placed_at.format === "date-time", "Nullable placement");
 ensure(!schemas.SearchCallMetadata.properties.picked_up_at.nullable && schemas.SearchCallMetadata.properties.picked_up_at.format === "date-time", "Optional nonnull pickup");
-for (const name of ["Search", "SearchRecord", "SearchSource", "SearchSourceDetails", "SearchSourceEvidence", "SearchCallMetadata"]) ensure(schemas[name].additionalProperties === false, `${name}: exact schema`);
+for (const name of ["Search", "SearchRecord", "SearchSource", "SearchSourceDetails", "SearchSourceEvidence", "SearchCallMetadata", "Extract", "ExtractRecord", "ExtractSource"]) {
+  ensure(schemas[name].additionalProperties === false, `${name}: exact schema`);
+}
 
 const statuses = [...new Set(codes("request").map(code => catalog[code].request!.status!))];
 for (const status of statuses) {
@@ -110,7 +134,10 @@ function walk(value: unknown) {
   if (!value || typeof value !== "object") return;
   const object = value as Record<string, any>;
   if (typeof object.query === "string" && typeof object.results === "number") {
-    ensure(Object.keys(object).every(key => requestFields.includes(key)), "Example exact Search request fields");
+    ensure(Object.keys(object).every(key => searchRequestFields.includes(key)), "Example exact Search request fields");
+  }
+  if (typeof object.query === "string" && Array.isArray(object.targets)) {
+    ensure(Object.keys(object).every(key => extractRequestFields.includes(key)), "Example exact Extract request fields");
   }
   if (typeof object.$ref === "string" && object.$ref.startsWith("#/")) {
     let target: any = document;
@@ -123,18 +150,28 @@ function walk(value: unknown) {
   const iso = (value: unknown) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}T/.test(value) && Number.isFinite(Date.parse(value));
   const milliseconds = (value: unknown) => value === null || (typeof value === "number" && Number.isFinite(value) && value >= 0);
   if (snapshot) {
-    ensure(["id", "status", "timestamp", "duration", "records"].every(key => key in object) && Object.keys(object).every(key => ["id", "status", "timestamp", "duration", "records", "error"].includes(key)), "Example exact search fields");
-    ensure(new RegExp(schemas.Search.properties.id.pattern).test(object.id), "Example valid search ID");
-    ensure(schemas.Search.properties.status.enum.includes(object.status), "Example search status");
-    ensure(iso(object.timestamp) && milliseconds(object.duration), "Example search timing");
+    const isExtract = object.id.startsWith("ext_");
+    ensure(["id", "status", "timestamp", "duration", "records"].every(key => key in object) && Object.keys(object).every(key => ["id", "status", "timestamp", "duration", "records", "error"].includes(key)), "Example exact snapshot fields");
+    ensure(new RegExp(isExtract ? schemas.Extract.properties.id.pattern : schemas.Search.properties.id.pattern).test(object.id), "Example valid job ID");
+    ensure(schemas.Search.properties.status.enum.includes(object.status), "Example job status");
+    ensure(iso(object.timestamp) && milliseconds(object.duration), "Example job timing");
     ensure(object.status !== "running" || object.duration !== null, "Running duration must be known");
-    if (object.status === "failed") ensure(object.error && object.records.length === 0, "Failed search requires an error and no records");
-    else ensure(!object.error, "Running/completed search includes a search-level error");
-    if (object.status === "completed") ensure(object.records.length > 0, "Completed search requires supported records");
+    if (object.status === "failed") {
+      ensure(object.error, "Failed job requires an error");
+      if (!isExtract) ensure(object.records.length === 0, "Failed search has no records");
+    } else {
+      ensure(!object.error, "Running/completed job must not include a job-level error");
+    }
+    if (object.status === "completed") ensure(object.records.length > 0, "Completed job requires records");
   }
   if (source) {
-    ensure(new RegExp(schemas.SearchRecord.properties.id.pattern).test(object.id), "Example valid canonical source ID");
-    ensure(same(Object.keys(object), ["id", "source", "content"]), "Example exact source result fields");
+    const isExtractRecord = "target" in object;
+    ensure(new RegExp(schemas.SearchRecord.properties.id.pattern).test(object.id), "Example valid canonical record ID");
+    if (isExtractRecord) {
+      ensure(["id", "target", "status", "score", "cost_minor", "source", "content"].every(k => k in object) && Object.keys(object).every(k => ["id", "target", "status", "reason", "score", "cost_minor", "source", "content"].includes(k)), "Example exact ExtractRecord fields");
+    } else {
+      ensure(same(Object.keys(object), ["id", "score", "cost_minor", "source", "content"]), "Example exact SearchRecord fields");
+    }
     ensure(same(Object.keys(object.source), ["details", "evidence", "call_metadata"]) && Array.isArray(object.source.evidence), "Example nested source shape");
     ensure(Object.keys(object.source.details).every(key => ["name", "url", "phone", "address"].includes(key)), "Example source details");
     for (const evidence of object.source.evidence) {
@@ -143,15 +180,22 @@ function walk(value: unknown) {
       ensure(evidence.end === null || (evidence.start !== null && evidence.end >= evidence.start), "Example evidence range order");
     }
     const metadata = object.source.call_metadata;
-    ensure(["duration", "placed_at"].every(key => key in metadata) && Object.keys(metadata).every(key => ["duration", "placed_at", "picked_up_at"].includes(key)), "Example exact business metadata");
-    ensure(milliseconds(metadata.duration) && (metadata.placed_at === null || iso(metadata.placed_at)), "Example business timing");
-    if ("picked_up_at" in metadata) {
-      ensure(iso(metadata.picked_up_at), "Example pickup cannot be null");
-      ensure(metadata.duration !== 0, "Zero is reserved for confirmed unanswered calls");
-      ensure(metadata.placed_at === null || Date.parse(metadata.picked_up_at) >= Date.parse(metadata.placed_at), "Example pickup precedes placement");
+    if (metadata === null) {
+      ensure(isExtractRecord, "Null call_metadata is only valid on ExtractRecord");
+    } else {
+      ensure(["duration", "placed_at"].every(key => key in metadata) && Object.keys(metadata).every(key => ["duration", "placed_at", "picked_up_at"].includes(key)), "Example exact call_metadata");
+      ensure(milliseconds(metadata.duration) && (metadata.placed_at === null || iso(metadata.placed_at)), "Example business timing");
+      if ("picked_up_at" in metadata) {
+        ensure(iso(metadata.picked_up_at), "Example pickup cannot be null");
+        ensure(metadata.duration !== 0, "Zero is reserved for confirmed unanswered calls");
+        ensure(metadata.placed_at === null || Date.parse(metadata.picked_up_at) >= Date.parse(metadata.placed_at), "Example pickup precedes placement");
+      }
+      if (typeof metadata.duration === "number" && metadata.duration > 0) ensure("picked_up_at" in metadata, "Connected duration needs pickup");
     }
-    if (typeof metadata.duration === "number" && metadata.duration > 0) ensure("picked_up_at" in metadata, "Connected duration needs pickup");
-    ensure(typeof object.content === "string" && object.content.trim() && object.source.evidence.length, "Returned example lacks supported content");
+    ensure(typeof object.content === "string" && object.content.trim(), "Returned example lacks content");
+    if (!isExtractRecord || object.status === "completed") {
+      ensure(object.source.evidence.length > 0, "Answered example lacks evidence");
+    }
   }
   if (snapshot || source) {
     if (object.error) checkError(object.error, snapshot ? "search" : "source");
@@ -168,9 +212,14 @@ for (const [path, methods] of Object.entries(document.paths) as [string, Record<
       ensure(parameter.schema.pattern === "^(sch_|search_)[a-z0-9-]+$", `${path}: canonical ID and legacy alias input`);
       ensure(typeof parameter.example === "string" && new RegExp(schemas.Search.properties.id.pattern).test(parameter.example), `${path}: canonical path example`);
     }
+    if (isExtractPath(path)) for (const parameter of operation.parameters ?? []) {
+      if (parameter.in !== "path" || parameter.name !== "id") continue;
+      ensure(parameter.schema.pattern === "^ext_[a-z0-9-]+$", `${path}: canonical ext_ ID input`);
+      ensure(typeof parameter.example === "string" && new RegExp(schemas.Extract.properties.id.pattern).test(parameter.example), `${path}: canonical ext_ path example`);
+    }
     for (const [status, response] of Object.entries(operation.responses ?? {}) as [string, any][]) {
       if (Number(status) < 400) continue;
-      if (isSearchPath(path)) ensure(response.$ref === `#/components/responses/SearchHttp${status}`, `${path}: scoped HTTP ${status} response`);
+      if (isJobPath(path)) ensure(response.$ref === `#/components/responses/SearchHttp${status}`, `${path}: scoped HTTP ${status} response`);
       else ensure(!String(response.$ref).includes("SearchHttp"), `${path}: unrelated error contract changed`);
     }
   }
@@ -186,7 +235,21 @@ for (const [scope, heading] of [["request", "## Request errors"], ["search", "##
     ensure(catalog[match[1]].request!.status === Number(match[2]), `${match[1]}: guide HTTP mapping`);
   }
 }
-const documents = ["guides/errors.mdx", "guides/identities.mdx", "guides/webhooks.mdx", "guides/pricing-and-queues.mdx", "api-reference/create-search.mdx", "api-reference/get-search.mdx", "api-reference/cancel-search.mdx", "quickstart.mdx"];
+const documents = [
+  "introduction.mdx",
+  "quickstart.mdx",
+  "guides/errors.mdx",
+  "guides/identities.mdx",
+  "guides/webhooks.mdx",
+  "guides/pricing-and-queues.mdx",
+  "guides/mcp-server.mdx",
+  "api-reference/create-search.mdx",
+  "api-reference/get-search.mdx",
+  "api-reference/cancel-search.mdx",
+  "api-reference/create-extract.mdx",
+  "api-reference/get-extract.mdx",
+  "api-reference/cancel-extract.mdx",
+];
 let links = 0;
 for (const name of documents) {
   const source = read(name);
@@ -198,5 +261,7 @@ for (const name of documents) {
   }
 }
 const navigation = JSON.parse(read("docs.json")).navigation.groups.flatMap((group: any) => group.pages);
-ensure(navigation.includes("guides/errors"), "Error guide navigation");
-console.log(`PASS: ${operations.length} public operations/MDX bindings; ${Object.keys(catalog).length} canonical codes; three scoped schemas; ${statuses.length} HTTP mappings; ${refs} OpenAPI references; ${snapshots} snapshot and ${sourceResults} source examples; ${documents.length} MDX documents/${links} local links.`);
+for (const page of ["guides/errors", "api-reference/create-extract", "api-reference/get-extract", "api-reference/cancel-extract"]) {
+  ensure(navigation.includes(page), `Navigation missing ${page}`);
+}
+console.log(`PASS: ${operations.length} public operations/MDX bindings; ${Object.keys(catalog).length} canonical codes; Search + Extract schemas; ${statuses.length} HTTP mappings; ${refs} OpenAPI references; ${snapshots} snapshot and ${sourceResults} record examples; ${documents.length} MDX documents/${links} local links.`);

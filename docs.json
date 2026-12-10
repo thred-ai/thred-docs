@@ -27,14 +27,6 @@
         ]
       },
       {
-        "group": "Swarm API",
-        "pages": [
-          "api-reference/create-swarm",
-          "api-reference/get-swarm",
-          "api-reference/cancel-swarm"
-        ]
-      },
-      {
         "group": "Calls API",
         "pages": [
           "api-reference/list-calls",
@@ -137,15 +129,15 @@
     },
     {
       "source": "/api-reference/create-extract",
-      "destination": "/api-reference/create-swarm"
+      "destination": "/api-reference/create-search"
     },
     {
       "source": "/api-reference/get-extract",
-      "destination": "/api-reference/get-swarm"
+      "destination": "/api-reference/get-search"
     },
     {
       "source": "/api-reference/cancel-extract",
-      "destination": "/api-reference/cancel-swarm"
+      "destination": "/api-reference/cancel-search"
     }
   ]
 }

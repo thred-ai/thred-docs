@@ -13,11 +13,7 @@ Send a `query` with a `results` count (`1`–`10`) for automatic source discover
 - **`include` (1–25 targets):** Guarantee specific businesses are evaluated in your search. Each entry can be a string (business name, domain, or US/Canada phone number) or a structured direct-phone object `{ phone, name?, address?, url? }`. If `results` is omitted when `include` is provided, Thred targets exactly the deduplicated `include` count (no extra discovery). If `results` is greater than the `include` count, Thred discovers additional matching businesses to fill the remaining slots.
 - **`exclude` (1–50 entries):** Skip specific business names, domains, or phone numbers from both knowledge-index lookup and live discovery.
 
-<Tip>
-  Need a **steerable live calling fleet** with 1:1 outcomes for every phone number, IVR/human stop policies, and per-minute billing? Use [`POST /v1/swarm`](/api-reference/create-swarm) with `instructions` and `sources` instead.
-</Tip>
-
-Questions adapt to the answers. If a requested option is unavailable, Thred can ask about useful alternatives. Include firm limits in your query, such as "only on Friday," to keep follow-ups within those limits.
+Questions adapt to the answers. If a requested option is unavailable, Thred can ask about useful alternatives. Include firm limits in your query, such as "only on Friday," to keep follow-ups within those limits. For phone-line observation queries (such as checking which businesses answer with an IVR menu or AI voice agent), Thred automatically captures menus and closes politely without asking staff about their own phone system.
 
 A new search returns HTTP `202` with `status: "running"` and a `sch_` search ID. Use that ID to [read the answers](/api-reference/get-search).
 

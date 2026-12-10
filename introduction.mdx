@@ -7,7 +7,7 @@ description: "Build apps and AI assistants with information gathered over the ph
 "twitter:image:alt": "Thred documentation: Start building with Thred"
 ---
 
-Send a natural-language query to Thred's **Search API** (`POST /v1/search`) to discover relevant businesses and retrieve verified answers, or use the **Swarm API** (`POST /v1/swarm`) when you have exact US/Canadian phone numbers in `sources` and want a steerable, first-party live calling fleet billed by the minute.
+Send a natural-language query to Thred's **Search API** (`POST /v1/search`) to retrieve verified real-world answers from the Knowledge Index or live phone calls, and use the **Calls API** (`GET /v1/calls`) to inspect active calls or stop a call early while keeping its extracted facts.
 
 ```json
 {
@@ -60,10 +60,10 @@ curl -fsSL https://www.thred.dev/.well-known/skills/thred/SKILL.md
   <Card title="Create a search" icon="code" href="/api-reference/create-search">
     Discover businesses automatically, steer with `include` / `exclude`, and tune `mode` and `min_score`.
   </Card>
-  <Card title="Create a swarm" icon="phone" href="/api-reference/create-swarm">
-    Dispatch a steerable live voice fleet across 1–25 phone numbers with `call_policy`, `goal` early-stop, and per-minute billing.
+  <Card title="Calls API" icon="phone" href="/api-reference/list-calls">
+    Inspect active or settled calls with live transcripts and cancel active calls while triggering post-processing.
   </Card>
   <Card title="Pricing and limits" icon="credit-card" href="/guides/pricing-and-queues">
-    20¢ indexed / 50¢ live on Search, \$0.15/min connected on Swarm, and rate limits.
+    20¢ per indexed record, 50¢ per phone call record, and rate limits.
   </Card>
 </CardGroup>

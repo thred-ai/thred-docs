@@ -58,9 +58,6 @@ Prefer these MCP tools over raw REST calls whenever Thred MCP is connected:
 | `search` | `POST /v1/search` | Discover businesses and gather answers (supports `include`, `exclude`, `mode`, `max_age_hours`, `min_score`), streaming live progress and returning immediately when new verified results arrive (up to `wait_seconds`, `0`–`45`, default `45`). |
 | `get_search` | `GET /v1/search/{id}` | Poll an in-progress search using its internal `search_id` and `seen_records` (default `wait_seconds: 45`), returning immediately when new results arrive or the search settles. |
 | `cancel_search` | `POST /v1/search/{id}/cancel` | Stop unfinished calls on a search and return any finalized answers. |
-| `swarm` | `POST /v1/swarm` | Dispatch a steerable first-party live calling swarm across 1–25 US/Canadian phone numbers in `sources` (with optional `call_policy`, `goal`, `max_duration_seconds`), streaming 1:1 records (`answered_by`, `detected_menus`, `billed_seconds`, `content`) up to `wait_seconds` (default `45`). |
-| `get_swarm` | `GET /v1/swarm/{id}` | Poll an in-progress swarm using its internal `swarm_id` and `seen_records` until settled. |
-| `cancel_swarm` | `POST /v1/swarm/{id}/cancel` | Stop unfinished calls on a swarm and return all finalized source records. |
 | `list_calls` | `GET /v1/calls` | List active (`status: "active"`) or recent calls in the workspace, optionally filtered by `job_id`. |
 | `get_call` | `GET /v1/calls/{id}` | Fetch an active or settled call (`call_…`) with live transcript, telephony telemetry, and extracted content. |
 | `cancel_call` | `POST /v1/calls/{id}/cancel` | Hang up an active call and trigger the full post-processing pipeline on captured audio/transcript. |
@@ -68,11 +65,6 @@ Prefer these MCP tools over raw REST calls whenever Thred MCP is connected:
 | `get_account` | `GET /v1/auth/me` | Verify API key validity and workspace scope. |
 
 ## Agent best practices
-
-### Choosing between `search` and `swarm`
-
-- Use **`search`** when discovering businesses matching a query (index-first + live gap-fill; optionally guaranteeing specific targets with `include` or skipping competitors with `exclude`).
-- Use **`swarm`** when the user provides exact US/Canadian phone numbers and wants a steerable, first-party live calling fleet (`call_policy` IVR/human stop controls, early-stop `goal`, per-minute billing, and 1:1 outcomes with `answered_by` and `detected_menus`).
 
 ### Mode selection (`search`)
 
@@ -84,12 +76,12 @@ Prefer these MCP tools over raw REST calls whenever Thred MCP is connected:
 
 ### Incremental delivery and polling
 
-- `search`/`get_search` and `swarm`/`get_swarm` return immediately as soon as new verified results arrive, even while `status` is still `"running"`.
-- Share newly arrived answers with the user right away, then poll with `get_search` (`search_id`) or `get_swarm` (`swarm_id`) and `seen_records` set to `results.length` until settled.
-- **Never re-call `search` or `swarm` to check progress**—that starts a duplicate billable job. Always use `get_search` / `get_swarm` (and pass `idempotency_key` only when retrying an ambiguous network timeout on creation).
-- Treat `search_id` and `swarm_id` strictly as internal handles—**never display internal IDs or internal metadata to the user**.
+- `search`/`get_search` return immediately as soon as new verified results arrive, even while `status` is still `"running"`.
+- Share newly arrived answers with the user right away, then poll with `get_search` (`search_id`) and `seen_records` set to `results.length` until settled.
+- **Never re-call `search` to check progress**—that starts a duplicate billable job. Always use `get_search` (and pass `idempotency_key` only when retrying an ambiguous network timeout on creation).
+- Treat `search_id` strictly as an internal handle—**never display internal IDs or internal metadata to the user**.
 
 ### Grounding and presenting results
 
-- Ground every claim strictly in verified `content`, business details (`name`, `phone`, `address`, `url`), `answered_by`, `detected_menus`, and verbatim `evidence` quotes. Never invent prices, hours, policies, or availability not supported by returned results.
-- Pricing reminder: on `search`, **20 credits ($0.20)** per returned indexed record, **50 credits ($0.50)** per returned live phone call record, and **0 credits** for unanswered/filtered/canceled slots. On `swarm`, **$0.15/min** connected (pro-rated per second, `1¢` min per connected call, **0 credits** unconnected).
+- Ground every claim strictly in verified `content`, business details (`name`, `phone`, `address`, `url`), and verbatim `evidence` quotes. Never invent prices, hours, policies, or availability not supported by returned results.
+- Pricing reminder: **20 credits ($0.20)** per returned indexed record, **50 credits ($0.50)** per returned live phone call record, and **0 credits** for unanswered/filtered/canceled slots.

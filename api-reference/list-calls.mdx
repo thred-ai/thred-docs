@@ -11,7 +11,7 @@ List active or recent calls in your workspace using `GET /v1/calls`.
 Use query parameters to narrow results:
 
 - `status`: `"active"` (`queued`, `dialing`, `in_progress`, `processing`) or `"all"` (default).
-- `job_id`: filter to calls belonging to a specific [search](/api-reference/get-search) (`sch_…`) or [swarm](/api-reference/get-swarm) (`swm_…`).
+- `job_id`: filter to calls belonging to a specific [search](/api-reference/get-search) (`sch_…`).
 - `limit`: maximum calls returned (`1`–`50`, default `20`).
 
 Each item includes its `call_` ID, `job_id`, live `status`, destination number `to`, timing, `answered_by`, `detected_menus`, and extracted `content` once post-processing finishes. Pass a call's `id` to [Get a call](/api-reference/get-call) for its live transcript or [Cancel a call](/api-reference/cancel-call) to stop it and trigger post-processing.

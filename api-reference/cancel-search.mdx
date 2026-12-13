@@ -6,13 +6,11 @@ openapi: "api-reference/openapi.json POST /v1/search/{id}/cancel"
 "twitter:image:alt": "Thred documentation: Cancel a search"
 ---
 
-Stop remaining work for a search. No request body is required. Finalized answers remain available.
+Send the search ID with no request body to stop all remaining work. To stop just one call and let the search continue, use [Cancel a call](/api-reference/cancel-call).
 
-The API returns HTTP `202` with the final snapshot:
+HTTP `202` returns the final search snapshot. Keep the returned records and stop polling.
 
-- `completed` with no error when at least one supported record remains.
-- `failed` when no records remain, with a specific error or `no_results`.
+- **`completed`** means Thred kept at least one supported answer. The usual [record charges](/guides/pricing-and-queues) apply.
+- **`failed`** means there are no records. Check [`error.code`](/guides/errors), which can be `no_results`.
 
-No more answers are added after cancellation. Call cleanup and timing updates may finish later; you can stop polling for answers.
-
-Repeating cancellation is safe. Canceling an already settled search returns its existing outcome. Request failures use the [request error contract](/guides/errors#request-errors).
+If the search has already finished, you get its existing outcome. Cancellation never adds a `canceled` status.

@@ -7,63 +7,25 @@ description: "Build apps and AI assistants with information gathered over the ph
 "twitter:image:alt": "Thred documentation: Start building with Thred"
 ---
 
-Send a natural-language query to Thred's **Search API** (`POST /v1/search`) to retrieve verified real-world answers from the Knowledge Index or live phone calls, and use the **Calls API** (`GET /v1/calls`) to inspect active calls or stop a call early while keeping its extracted facts.
-
-```json
-{
-  "query": "Where can I buy a Nintendo Switch 2 in Austin today?",
-  "results": 2
-}
-```
-
-Read answers as they become available—via polling or webhooks—complete with source details, quality scores, and verbatim evidence quotes.
-
-## Add Thred to your agent
-
-Install the Thred skill in your coding agent, connect the [hosted MCP server](/guides/mcp-server) (`https://mcp.thred.dev/mcp`), or read the skill file with cURL.
-
-<CodeGroup>
-```bash Cursor
-npx skills add https://www.thred.dev --agent cursor
-```
-
-```bash Claude Code
-npx skills add https://www.thred.dev --agent claude-code
-```
-
-```bash Codex
-npx skills add https://www.thred.dev --agent codex
-```
-
-```bash OpenCode
-npx skills add https://www.thred.dev --agent opencode
-```
-
-```bash Gemini CLI
-npx skills add https://www.thred.dev --agent gemini-cli
-```
-
-```bash cURL
-curl -fsSL https://www.thred.dev/.well-known/skills/thred/SKILL.md
-```
-</CodeGroup>
-
-## Explore the docs
+Ask a question in plain language. Thred checks answers from previous calls and can call businesses to fill in missing details. You get the answer, the business that supplied it and a quote you can check.
 
 <CardGroup cols={2}>
-  <Card title="Thred agent skill" icon="bolt" href="https://www.thred.dev/.well-known/skills/thred/SKILL.md">
-    Give your coding agent the instructions to run a Thred search and read the results.
+  <Card title="Run your first search" icon="code" href="/quickstart">
+    Use the REST API to check stock and read the result.
   </Card>
-  <Card title="MCP server" icon="plug" href="/guides/mcp-server">
-    Connect Cursor, Claude, and ChatGPT to `https://mcp.thred.dev/mcp` over Streamable HTTP.
-  </Card>
-  <Card title="Create a search" icon="code" href="/api-reference/create-search">
-    Discover businesses automatically, steer with `include` / `exclude`, and tune `mode` and `min_score`.
-  </Card>
-  <Card title="Calls API" icon="phone" href="/api-reference/list-calls">
-    Inspect active or settled calls with live transcripts and cancel active calls while triggering post-processing.
-  </Card>
-  <Card title="Pricing and limits" icon="credit-card" href="/guides/pricing-and-queues">
-    20¢ per indexed record, 50¢ per phone call record, and rate limits.
+  <Card title="Connect an AI assistant" icon="plug" href="/guides/mcp-server">
+    Give your assistant access to Thred through MCP.
   </Card>
 </CardGroup>
+
+## Check local stock
+
+**Which Austin store has a Nintendo Switch 2 for pickup today?**
+
+A [search record](/api-reference/get-search) might show that Example Electronics offers pickup until 6 p.m. It includes the store’s phone number and the quote that confirms the pickup window.
+
+> We have the Nintendo Switch 2 in stock. You can pick it up today until six p.m.
+
+You can [follow individual calls](/api-reference/list-calls) or [receive each answer by webhook](/guides/webhooks).
+
+[Explore more use cases](/guides/what-you-can-build) · [See pricing and limits](/guides/pricing-and-queues)

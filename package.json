@@ -3,9 +3,11 @@
   "private": true,
   "scripts": {
     "og:generate": "node scripts/generate-og.cjs",
-    "check:search-errors": "../thred-data-backend/node_modules/.bin/tsx scripts/check-search-errors.ts"
+    "check:search-errors": "../thred-search/apps/backend/node_modules/.bin/tsx scripts/check-search-errors.ts"
   },
   "devDependencies": {
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
     "sharp": "0.34.5",
     "yaml": "2.8.1"
   }

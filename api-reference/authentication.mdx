@@ -6,8 +6,12 @@ openapi: "api-reference/openapi.json GET /v1/auth/me"
 "twitter:image:alt": "Thred documentation: Authentication"
 ---
 
-A workspace manager can create an API key in [Dashboard](https://app.thred.ai) → **Settings → Developer**. Send it as `Authorization: Bearer YOUR_API_KEY`.
+Create a workspace API key in [Dashboard](https://app.thred.ai) under **Settings → Developer**. Keep it on your server. Send the key or a valid OAuth access token in the `Authorization` header. Only [API health](/api-reference/health) is public.
 
-API keys begin with `thr_` and are scoped to your workspace (legacy `thr_dev_` and `thr_prod_` keys remain accepted). All requests use `https://api.thred.dev` (or `https://mcp.thred.dev/mcp` for [MCP](/guides/mcp-server)). Keep keys on your server.
+```http
+Authorization: Bearer YOUR_THRED_API_KEY
+```
 
-This endpoint returns the key's `workspace_id` and `key_id`.
+Use this endpoint to check which workspace you’re using. Read `limits` and `usage` together to see how much capacity remains. Check `deep_mode_enabled` before requesting live-only searches.
+
+See [Pricing and limits](/guides/pricing-and-queues) for plan defaults and [Get usage](/api-reference/get-usage) for historical charges.

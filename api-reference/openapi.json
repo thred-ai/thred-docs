@@ -3,7 +3,7 @@
   "info": {
     "title": "Thred API",
     "version": "2.0.0",
-    "description": "Retrieve information over the phone for your app or AI assistant. Submit a search query and read answers asynchronously, with source details and supporting evidence. API keys are scoped to your workspace."
+    "description": "Get answers from verified call history or new phone calls. Start a search, read its records and manage individual calls."
   },
   "servers": [
     {
@@ -19,7 +19,7 @@
   "tags": [
     {
       "name": "Authentication",
-      "description": "Verify the workspace selected by your API key."
+      "description": "Check your workspace, plan and current usage."
     },
     {
       "name": "Usage",
@@ -35,7 +35,7 @@
     },
     {
       "name": "Calls",
-      "description": "Inspect active or settled calls and cancel an active call while triggering post-processing."
+      "description": "List calls, read transcripts and stop individual calls."
     }
   ],
   "paths": {
@@ -46,11 +46,11 @@
           "Health"
         ],
         "summary": "Check API health",
-        "description": "Check whether the API service responds. No API key is needed.",
+        "description": "Check whether the API is ready to serve requests. No API key is required.",
         "security": [],
         "responses": {
           "200": {
-            "description": "API service is responding.",
+            "description": "The API is ready.",
             "content": {
               "application/json": {
                 "schema": {
@@ -59,7 +59,50 @@
                 "example": {
                   "service": "thred-data-backend",
                   "status": "ok",
-                  "environment": "production"
+                  "environment": "production",
+                  "releaseReady": true,
+                  "revision": "4c8d7a901b2e3f405061728394a5b6c7d8e9f012",
+                  "apiSourceRevision": "4c8d7a901b2e3f405061728394a5b6c7d8e9f012",
+                  "deploymentRevision": "4c8d7a901b2e3f405061728394a5b6c7d8e9f012"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The API is temporarily unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthUnavailable"
+                },
+                "examples": {
+                  "Unavailable": {
+                    "summary": "Unavailable",
+                    "value": {
+                      "service": "thred-data-backend",
+                      "status": "unavailable",
+                      "environment": "production",
+                      "releaseReady": false
+                    }
+                  },
+                  "Maintenance": {
+                    "summary": "Maintenance",
+                    "value": {
+                      "service": "thred-data-backend",
+                      "status": "maintenance",
+                      "environment": "production",
+                      "releaseReady": false,
+                      "revision": null,
+                      "apiSourceRevision": "4c8d7a901b2e3f405061728394a5b6c7d8e9f012",
+                      "deploymentRevision": null
+                    }
+                  },
+                  "Minimal": {
+                    "summary": "Readiness only",
+                    "value": {
+                      "releaseReady": false
+                    }
+                  }
                 }
               }
             }
@@ -73,11 +116,11 @@
         "tags": [
           "Authentication"
         ],
-        "summary": "Check your API key",
-        "description": "Check your key and see its workspace.",
+        "summary": "Check your account",
+        "description": "Verify your credentials and check your workspace’s plan, limits and current usage.",
         "responses": {
           "200": {
-            "description": "Authenticated key identity.",
+            "description": "Workspace and current quotas for the authenticated caller.",
             "content": {
               "application/json": {
                 "schema": {
@@ -85,7 +128,29 @@
                 },
                 "example": {
                   "workspace_id": "p17n2d6c9f4g7h0j3k5m8q1s6v9w2x4z",
-                  "key_id": "jd7q4p5t9n2s8v6w3x1z0a4b6c8d2e5f"
+                  "key_id": "jd7q4p5t9n2s8v6w3x1z0a4b6c8d2e5f",
+                  "plan_id": "free",
+                  "deep_mode_enabled": false,
+                  "limits": {
+                    "searches_per_minute": 2,
+                    "max_active_live_searches": 2,
+                    "max_active_instant_searches": 10,
+                    "max_include_targets": 10,
+                    "max_concurrent_calls_per_search": 2,
+                    "max_concurrent_calls_per_workspace": 10,
+                    "max_live_dials_per_day": null,
+                    "max_unique_destinations_per_month": 100
+                  },
+                  "usage": {
+                    "active_live_searches": 0,
+                    "active_instant_searches": 0,
+                    "active_live_calls": 0,
+                    "day": "2026-12-12",
+                    "month": "2026-12",
+                    "daily_live_dials": 1,
+                    "monthly_unique_destinations": 1,
+                    "monthly_live_dials": 1
+                  }
                 }
               }
             },
@@ -118,7 +183,7 @@
           "Usage"
         ],
         "summary": "Get daily usage",
-        "description": "Read daily search activity and incurred record cost for your workspace.",
+        "description": "Read daily search and call activity, record charges and current workspace quotas.",
         "parameters": [
           {
             "name": "from",
@@ -129,7 +194,7 @@
               "format": "date",
               "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
             },
-            "example": "2026-11-12"
+            "example": "2026-12-12"
           },
           {
             "name": "to",
@@ -140,7 +205,7 @@
               "format": "date",
               "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
             },
-            "example": "2026-11-12"
+            "example": "2026-12-12"
           }
         ],
         "responses": {
@@ -152,52 +217,59 @@
                   "$ref": "#/components/schemas/Usage"
                 },
                 "example": {
-                  "from": "2026-11-12",
-                  "to": "2026-11-12",
+                  "from": "2026-12-12",
+                  "to": "2026-12-12",
                   "timezone": "UTC",
+                  "call_outcome_policy": "call-outcome-v1",
+                  "call_outcomes_status": "ready",
                   "attribution": "search_created_date_for_search_metrics_call_created_date_for_call_metrics",
                   "billing_status": "unreconciled",
                   "billed_ms": null,
-                  "data": [
-                    {
-                      "day": "2026-11-12",
-                      "searches": 1,
-                      "attempted_calls": 2,
-                      "answered_calls": 2,
-                      "requested": 2,
-                      "completed": 2,
-                      "failed": 0,
-                      "elapsed_job_ms": 240000,
-                      "billable_records": 2,
-                      "billed_minor": 100,
-                      "completed_records": 0,
-                      "partial_records": 0,
-                      "legacy_records": 0,
-                      "returned_records": 2,
-                      "call_outcomes_status": "ready"
-                    }
-                  ],
                   "record_billing": {
                     "enabled": true,
                     "currency": "USD",
                     "unit": "returned_record",
-                    "billable_records": 2,
-                    "billed_minor": 100,
-                    "completed_records": 0,
-                    "partial_records": 0,
-                    "legacy_records": 0,
-                    "attribution": "search_created_date",
-                    "cost_status": "incurred_usage_not_invoice_payment",
-                    "returned_records": 2,
-                    "current_price_minor": 50,
-                    "plan_catalog_version": "billing-plans-v2",
-                    "plan_catalog_ready": true,
-                    "effective_plan_id": "free",
-                    "plan_revision": 1,
-                    "rate_binding_ready": true
+                    "billable_records": 1,
+                    "billed_minor": 50,
+                    "attribution": "search_created_date"
                   },
-                  "call_outcome_policy": "call-outcome-v1",
-                  "call_outcomes_status": "ready"
+                  "tier_limits": {
+                    "plan_id": "free",
+                    "deep_mode_enabled": false,
+                    "searches_per_minute": 2,
+                    "max_active_live_searches": 2,
+                    "max_active_instant_searches": 10,
+                    "max_include_targets": 10,
+                    "max_concurrent_calls_per_search": 2,
+                    "max_concurrent_calls_per_workspace": 10,
+                    "max_live_dials_per_day": null,
+                    "max_unique_destinations_per_month": 100
+                  },
+                  "quota_usage": {
+                    "active_live_searches": 0,
+                    "active_instant_searches": 0,
+                    "active_live_calls": 0,
+                    "day": "2026-12-12",
+                    "month": "2026-12",
+                    "daily_live_dials": 1,
+                    "monthly_unique_destinations": 1,
+                    "monthly_live_dials": 1
+                  },
+                  "data": [
+                    {
+                      "day": "2026-12-12",
+                      "searches": 1,
+                      "attempted_calls": 1,
+                      "answered_calls": 1,
+                      "billable_records": 1,
+                      "billed_minor": 50,
+                      "requested": 1,
+                      "call_outcomes_status": "ready",
+                      "completed": 1,
+                      "failed": 0,
+                      "elapsed_job_ms": 38000
+                    }
+                  ]
                 }
               }
             },
@@ -233,7 +305,7 @@
         ],
         "operationId": "createSearch",
         "summary": "Create a search",
-        "description": "Retrieve information over the phone with a natural-language query.",
+        "description": "Ask a question and choose how many answers to look for. A new search returns a search ID immediately.",
         "requestBody": {
           "required": true,
           "content": {
@@ -242,49 +314,64 @@
                 "$ref": "#/components/schemas/SearchRequest"
               },
               "examples": {
-                "Text answers": {
-                  "summary": "Search for answers",
+                "stock": {
+                  "summary": "Pickup today",
                   "value": {
-                    "query": "Where can I buy a Nintendo Switch 2 in Austin today?",
-                    "results": 2
+                    "query": "Which Austin store has a Nintendo Switch 2 for pickup today?",
+                    "results": 1
                   }
                 },
-                "Instant mode": {
-                  "summary": "Index-only search (zero live calls)",
-                  "description": "Returns verified knowledge-index hits only (20 credits per record) with zero live discovery or phone calls.",
+                "history": {
+                  "summary": "Index only",
                   "value": {
-                    "query": "Which bike shops in Austin offer same-day tune-ups?",
+                    "query": "Which Austin bike shops offer same-day tune-ups?",
                     "results": 3,
-                    "mode": "instant"
+                    "mode": "instant",
+                    "max_age_hours": 168
                   }
                 },
-                "Deep mode": {
-                  "summary": "Deep follow-up search",
-                  "description": "Generates a deep question plan with enrichment follow-up turns and up to 3 replacements per failed or filtered discovered slot.",
+                "targets": {
+                  "summary": "Direct number and discovery",
                   "value": {
-                    "query": "Compare full-detail car wash packages and same-day availability in Austin",
-                    "results": 3,
-                    "mode": "deep"
-                  }
-                },
-                "Include & exclude": {
-                  "summary": "Steer discovery with include and exclude",
-                  "description": "Guarantee specific businesses (by name, domain, phone, or direct source object) while excluding others. When results exceeds include.length, Thred discovers additional matching businesses to fill the remaining slots.",
-                  "value": {
-                    "query": "Do you have the Nintendo Switch 2 in stock for pickup today?",
-                    "results": 3,
+                    "query": "Which stores can deliver and install a dishwasher by Friday?",
+                    "location": {
+                      "country": "US",
+                      "city": "Austin",
+                      "region": "TX"
+                    },
                     "include": [
                       {
                         "phone": "+15125550123",
-                        "name": "Example Electronics",
-                        "address": "Austin, TX",
-                        "url": "https://example.com/electronics"
-                      },
-                      "Example Games Austin"
+                        "name": "Example Electronics"
+                      }
                     ],
                     "exclude": [
-                      "BigBox Retail"
+                      "Example Outlet"
+                    ],
+                    "results": 2,
+                    "max_age_hours": 24,
+                    "min_score": 0.75
+                  }
+                },
+                "direct": {
+                  "summary": "Only these locations",
+                  "value": {
+                    "query": "Can I pick up a Nintendo Switch 2 today?",
+                    "include": [
+                      "+15125550123",
+                      {
+                        "phone": "+15125550124",
+                        "name": "Example Games"
+                      }
                     ]
+                  }
+                },
+                "deep": {
+                  "summary": "Live calls with follow-ups",
+                  "value": {
+                    "query": "Which Austin auto glass shops can replace a 2023 Model 3 windshield this week? Ask about recalibration and total price.",
+                    "results": 2,
+                    "mode": "deep"
                   }
                 }
               }
@@ -293,18 +380,59 @@
         },
         "responses": {
           "202": {
-            "description": "Search accepted.",
+            "description": "Current snapshot of the new search or a matching retry.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Search"
                 },
-                "example": {
-                  "id": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f",
-                  "status": "running",
-                  "timestamp": "2026-11-12T15:00:00.000Z",
-                  "duration": 100,
-                  "records": []
+                "examples": {
+                  "accepted": {
+                    "summary": "New search",
+                    "value": {
+                      "id": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f",
+                      "status": "running",
+                      "timestamp": "2026-12-12T16:00:00.000Z",
+                      "duration": 100,
+                      "records": []
+                    }
+                  },
+                  "replay": {
+                    "summary": "Retry after completion",
+                    "value": {
+                      "id": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f",
+                      "status": "completed",
+                      "timestamp": "2026-12-12T16:00:00.000Z",
+                      "duration": 48000,
+                      "records": [
+                        {
+                          "id": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q",
+                          "score": 0.933,
+                          "cost_minor": 50,
+                          "content": "Example Electronics has the Nintendo Switch 2 for pickup until 6 p.m. today.",
+                          "source": {
+                            "details": {
+                              "name": "Example Electronics",
+                              "phone": "+15125550123",
+                              "address": "Austin, TX"
+                            },
+                            "evidence": [
+                              {
+                                "quote": "We have the Nintendo Switch 2 in stock. You can pick it up today until six p.m.",
+                                "start": 18200,
+                                "end": 23600
+                              }
+                            ],
+                            "call_metadata": {
+                              "placed_at": "2026-12-12T16:00:04.000Z",
+                              "picked_up_at": "2026-12-12T16:00:10.000Z",
+                              "duration": 30000
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
                 }
               }
             },
@@ -319,22 +447,32 @@
             }
           },
           "400": {
-            "$ref": "#/components/responses/SearchHttp400"
+            "description": "Check the JSON body and the field named in the error.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Server-generated request identifier for correlating this response.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchRequestErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request",
+                    "message": "results must be an integer from 1 to 10"
+                  }
+                }
+              }
+            }
           },
           "401": {
             "$ref": "#/components/responses/SearchHttp401"
-          },
-          "429": {
-            "$ref": "#/components/responses/SearchHttp429"
-          },
-          "503": {
-            "$ref": "#/components/responses/SearchHttp503"
-          },
-          "500": {
-            "$ref": "#/components/responses/SearchHttp500"
-          },
-          "413": {
-            "$ref": "#/components/responses/SearchHttp413"
           },
           "402": {
             "$ref": "#/components/responses/SearchHttp402"
@@ -347,8 +485,34 @@
           },
           "409": {
             "$ref": "#/components/responses/SearchHttp409"
+          },
+          "413": {
+            "$ref": "#/components/responses/SearchHttp413"
+          },
+          "429": {
+            "$ref": "#/components/responses/SearchHttp429"
+          },
+          "500": {
+            "$ref": "#/components/responses/SearchHttp500"
+          },
+          "503": {
+            "$ref": "#/components/responses/SearchHttp503"
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Choose a unique key before the first attempt. Retry the same request with that key to retrieve the existing search. Use 1–200 printable ASCII characters without spaces.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[!-~]+$"
+            }
+          }
+        ]
       }
     },
     "/v1/search/{id}": {
@@ -367,127 +531,193 @@
               "type": "string",
               "pattern": "^(sch_|search_)[a-z0-9-]+$"
             },
-            "description": "Search identifier returned by POST /v1/search, canonically prefixed sch_. Earlier search_ identifiers remain valid lookup aliases; returned IDs use sch_.",
+            "description": "Search ID returned at creation. Older search_ IDs are accepted and returned with the sch_ prefix.",
             "example": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f"
           }
         ],
         "responses": {
           "200": {
-            "description": "Current search snapshot with all published supported answer records.",
+            "description": "Full snapshot, including searches that finished without an answer.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Search"
                 },
                 "examples": {
-                  "Completed search": {
-                    "summary": "Completed search",
-                    "description": "Two complete answers from fictional sources.",
+                  "completed": {
+                    "summary": "Pickup confirmed",
                     "value": {
                       "id": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f",
                       "status": "completed",
-                      "timestamp": "2026-11-12T15:00:00.000Z",
-                      "duration": 185000,
+                      "timestamp": "2026-12-12T16:00:00.000Z",
+                      "duration": 48000,
                       "records": [
                         {
                           "id": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q",
-                          "score": 0.92,
+                          "score": 0.933,
                           "cost_minor": 50,
+                          "content": "Example Electronics has the Nintendo Switch 2 for pickup until 6 p.m. today.",
                           "source": {
                             "details": {
                               "name": "Example Electronics",
-                              "url": "https://example.com/electronics",
                               "phone": "+15125550123",
                               "address": "Austin, TX"
                             },
                             "evidence": [
                               {
-                                "quote": "We have Nintendo Switch 2 consoles in stock. You can pick one up today until 6 p.m. Central Time.",
+                                "quote": "We have the Nintendo Switch 2 in stock. You can pick it up today until six p.m.",
                                 "start": 18200,
                                 "end": 23600
                               }
                             ],
                             "call_metadata": {
-                              "duration": 30000,
-                              "placed_at": "2026-11-12T15:01:25.000Z",
-                              "picked_up_at": "2026-11-12T15:01:35.000Z"
+                              "placed_at": "2026-12-12T16:00:04.000Z",
+                              "picked_up_at": "2026-12-12T16:00:10.000Z",
+                              "duration": 30000
                             }
-                          },
-                          "content": "Example Electronics has the Nintendo Switch 2 in stock for pickup today until 6 p.m. Central Time."
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "running": {
+                    "summary": "First of two answers",
+                    "value": {
+                      "id": "sch_41a5c332-b892-45a8-a2c2-99ee30969d43",
+                      "status": "running",
+                      "timestamp": "2026-12-12T16:05:00.000Z",
+                      "duration": 49000,
+                      "records": [
+                        {
+                          "id": "rcd_h482ab71731c817eaab53ecca4fd541b",
+                          "score": 0.933,
+                          "cost_minor": 50,
+                          "content": "Example Electronics has a Nintendo Switch 2 available for pickup today.",
+                          "source": {
+                            "details": {
+                              "name": "Example Electronics",
+                              "phone": "+15125550123",
+                              "address": "Austin, TX"
+                            },
+                            "evidence": [
+                              {
+                                "quote": "We have a Nintendo Switch 2 here for pickup today.",
+                                "start": 16300,
+                                "end": 19800
+                              }
+                            ],
+                            "call_metadata": {
+                              "placed_at": "2026-12-12T16:05:05.000Z",
+                              "picked_up_at": "2026-12-12T16:05:10.000Z",
+                              "duration": 28100
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "availability": {
+                    "summary": "In stock and sold out",
+                    "value": {
+                      "id": "sch_41a5c332-b892-45a8-a2c2-99ee30969d43",
+                      "status": "completed",
+                      "timestamp": "2026-12-12T16:05:00.000Z",
+                      "duration": 74000,
+                      "records": [
+                        {
+                          "id": "rcd_h482ab71731c817eaab53ecca4fd541b",
+                          "score": 0.933,
+                          "cost_minor": 50,
+                          "content": "Example Electronics has a Nintendo Switch 2 available for pickup today.",
+                          "source": {
+                            "details": {
+                              "name": "Example Electronics",
+                              "phone": "+15125550123",
+                              "address": "Austin, TX"
+                            },
+                            "evidence": [
+                              {
+                                "quote": "We have a Nintendo Switch 2 here for pickup today.",
+                                "start": 16300,
+                                "end": 19800
+                              }
+                            ],
+                            "call_metadata": {
+                              "placed_at": "2026-12-12T16:05:05.000Z",
+                              "picked_up_at": "2026-12-12T16:05:10.000Z",
+                              "duration": 28100
+                            }
+                          }
                         },
                         {
-                          "id": "rcd_k17b3a1s4c6d8e0f2g5h7j9k1m3n5p7q",
-                          "score": 0.92,
+                          "id": "rcd_j7333fa3ec991f79b233aa19b44142b2",
+                          "score": 0.933,
                           "cost_minor": 50,
+                          "content": "Example Games is out of Nintendo Switch 2 consoles today.",
                           "source": {
                             "details": {
                               "name": "Example Games",
-                              "url": "https://example.com/games",
-                              "phone": "+15125550124",
-                              "address": "Austin, TX"
+                              "phone": "+15125550124"
                             },
                             "evidence": [
                               {
-                                "quote": "The Nintendo Switch 2 is in stock. Pickup is available today until 8 p.m. Central Time.",
-                                "start": 18200,
-                                "end": 23600
+                                "quote": "We are sold out of Nintendo Switch 2 consoles today.",
+                                "start": 22100,
+                                "end": 25300
                               }
                             ],
                             "call_metadata": {
-                              "duration": 30000,
-                              "placed_at": "2026-11-12T15:02:20.000Z",
-                              "picked_up_at": "2026-11-12T15:02:30.000Z"
+                              "placed_at": "2026-12-12T16:05:20.000Z",
+                              "picked_up_at": "2026-12-12T16:05:29.000Z",
+                              "duration": 29400
                             }
-                          },
-                          "content": "Example Games has the Nintendo Switch 2 in stock for pickup today until 8 p.m. Central Time."
+                          }
                         }
                       ]
                     }
                   },
-                  "Negative answer": {
-                    "summary": "A supported negative answer is complete",
-                    "description": "A confirmed lack of stock is a supported answer.",
+                  "indexed": {
+                    "summary": "Answer from verified history",
                     "value": {
-                      "id": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f",
+                      "id": "sch_81b42fef-b99e-4fb2-888e-16995501ca11",
                       "status": "completed",
-                      "timestamp": "2026-11-12T15:00:00.000Z",
-                      "duration": 130000,
+                      "timestamp": "2026-12-12T16:03:00.000Z",
+                      "duration": 2460,
                       "records": [
                         {
-                          "id": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q",
-                          "score": 0.92,
-                          "cost_minor": 50,
+                          "id": "rcd_f83a2gb5bb092c69ae45e5c06b622ffe",
+                          "score": 0.9,
+                          "cost_minor": 20,
+                          "content": "Example Cycles offers same-day tune-ups for bikes dropped off before 10 a.m.",
                           "source": {
                             "details": {
-                              "name": "Example Electronics",
-                              "url": "https://example.com/electronics",
-                              "phone": "+15125550123",
+                              "name": "Example Cycles",
+                              "phone": "+15125550125",
                               "address": "Austin, TX"
                             },
                             "evidence": [
                               {
-                                "quote": "We do not have the Nintendo Switch 2 in stock.",
-                                "start": 18200,
-                                "end": 23600
+                                "quote": "Drop your bike off before ten in the morning and we can do the tune-up that day.",
+                                "start": null,
+                                "end": null
                               }
                             ],
                             "call_metadata": {
-                              "duration": 30000,
-                              "placed_at": "2026-11-12T15:01:25.000Z",
-                              "picked_up_at": "2026-11-12T15:01:35.000Z"
+                              "placed_at": "2026-12-10T15:10:12.000Z",
+                              "picked_up_at": "2026-12-10T15:10:18.000Z",
+                              "duration": 41200
                             }
-                          },
-                          "content": "Example Electronics does not have the Nintendo Switch 2 in stock."
+                          }
                         }
                       ]
                     }
                   },
-                  "No eligible sources": {
-                    "summary": "Discovery succeeded with no eligible sources",
+                  "failed": {
+                    "summary": "No supported answers",
                     "value": {
-                      "id": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f",
+                      "id": "sch_15b2a4b8-fabc-41cc-8e38-2a4763db600e",
                       "status": "failed",
-                      "timestamp": "2026-11-12T15:00:00.000Z",
+                      "timestamp": "2026-12-12T16:10:00.000Z",
                       "duration": 4200,
                       "records": [],
                       "error": {
@@ -496,9 +726,8 @@
                       }
                     }
                   },
-                  "Historical timing unavailable": {
-                    "summary": "Saved answer with unknown business timing",
-                    "description": "Fictional older record: do not infer placement, pickup, connected duration or terminal search duration from generic lifecycle timestamps. Existing evidence offsets retain their own clock.",
+                  "historical": {
+                    "summary": "Unavailable timing and score",
                     "value": {
                       "id": "sch_legacy-saved",
                       "status": "completed",
@@ -507,8 +736,8 @@
                       "records": [
                         {
                           "id": "rcd_legacy_source",
-                          "score": 0.92,
-                          "cost_minor": 50,
+                          "score": null,
+                          "cost_minor": null,
                           "source": {
                             "details": {
                               "name": "Example Historic Shop",
@@ -526,129 +755,9 @@
                               "placed_at": null
                             }
                           },
-                          "content": "The shop closes at 6 p.m.; parking availability was not confirmed."
+                          "content": "The shop closes at 6 p.m.. Parking availability was not confirmed."
                         }
                       ]
-                    }
-                  },
-                  "Supported answers": {
-                    "summary": "Supported answers with unresolved facts",
-                    "value": {
-                      "id": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f",
-                      "status": "completed",
-                      "timestamp": "2026-11-12T15:00:00.000Z",
-                      "duration": 130000,
-                      "records": [
-                        {
-                          "id": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q",
-                          "score": 0.92,
-                          "cost_minor": 50,
-                          "source": {
-                            "details": {
-                              "name": "Example Electronics",
-                              "url": "https://example.com/electronics",
-                              "phone": "+15125550123",
-                              "address": "Austin, TX"
-                            },
-                            "evidence": [
-                              {
-                                "quote": "We have Nintendo Switch 2 consoles in stock.",
-                                "start": 18200,
-                                "end": 23600
-                              }
-                            ],
-                            "call_metadata": {
-                              "duration": 30000,
-                              "placed_at": "2026-11-12T15:01:25.000Z",
-                              "picked_up_at": "2026-11-12T15:01:35.000Z"
-                            }
-                          },
-                          "content": "Example Electronics has the Nintendo Switch 2 in stock. Same-day pickup was not confirmed."
-                        }
-                      ]
-                    },
-                    "description": "Some requested information remains unknown. Processing completed successfully, so answer coverage does not downgrade the search status."
-                  },
-                  "No usable answers": {
-                    "summary": "Search failed with no supported answers",
-                    "value": {
-                      "id": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f",
-                      "status": "failed",
-                      "timestamp": "2026-11-12T15:00:00.000Z",
-                      "duration": 130000,
-                      "records": [],
-                      "error": {
-                        "code": "no_results",
-                        "message": "No sources provided a supported answer."
-                      }
-                    },
-                    "description": "Every source was processed but none supplied a supported answer. The search failed with no_results and an empty records array."
-                  },
-                  "Search deadline": {
-                    "summary": "Search completed with an answer retained at its deadline",
-                    "description": "The search reached its deadline but retained a supported record, so it is completed without a top-level error.",
-                    "value": {
-                      "id": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f",
-                      "status": "completed",
-                      "timestamp": "2026-11-12T15:00:00.000Z",
-                      "duration": 7200000,
-                      "records": [
-                        {
-                          "id": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q",
-                          "score": 0.92,
-                          "cost_minor": 50,
-                          "source": {
-                            "details": {
-                              "name": "Example Electronics",
-                              "url": "https://example.com/electronics",
-                              "phone": "+15125550123",
-                              "address": "Austin, TX"
-                            },
-                            "evidence": [
-                              {
-                                "quote": "We have Nintendo Switch 2 consoles in stock. You can pick one up today until 6 p.m. Central Time.",
-                                "start": 18200,
-                                "end": 23600
-                              }
-                            ],
-                            "call_metadata": {
-                              "duration": 30000,
-                              "placed_at": "2026-11-12T15:01:25.000Z",
-                              "picked_up_at": "2026-11-12T15:01:35.000Z"
-                            }
-                          },
-                          "content": "Example Electronics has the Nintendo Switch 2 in stock for pickup today until 6 p.m. Central Time."
-                        }
-                      ]
-                    }
-                  },
-                  "Discovery failed": {
-                    "summary": "Search-wide discovery failure",
-                    "value": {
-                      "id": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f",
-                      "status": "failed",
-                      "timestamp": "2026-11-12T15:00:00.000Z",
-                      "duration": 4200,
-                      "records": [],
-                      "error": {
-                        "code": "discovery_failed",
-                        "message": "Source discovery could not finish."
-                      }
-                    }
-                  },
-                  "Empty search deadline": {
-                    "summary": "Search reached its deadline without an answer",
-                    "description": "A settled search with no returned records fails; its specific deadline error is retained instead of no_results.",
-                    "value": {
-                      "id": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f",
-                      "status": "failed",
-                      "timestamp": "2026-11-12T15:00:00.000Z",
-                      "duration": 7200000,
-                      "records": [],
-                      "error": {
-                        "code": "deadline_exceeded",
-                        "message": "The search reached its deadline."
-                      }
                     }
                   }
                 }
@@ -664,6 +773,31 @@
               }
             }
           },
+          "400": {
+            "description": "Remove cursor and limit.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Server-generated request identifier for correlating this response.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchRequestErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "unsupported_parameter",
+                    "message": "Search results are a full snapshot. Omit cursor and limit."
+                  }
+                }
+              }
+            }
+          },
           "401": {
             "$ref": "#/components/responses/SearchHttp401"
           },
@@ -675,15 +809,9 @@
           },
           "503": {
             "$ref": "#/components/responses/SearchHttp503"
-          },
-          "400": {
-            "$ref": "#/components/responses/SearchHttp400"
-          },
-          "403": {
-            "$ref": "#/components/responses/SearchHttp403"
           }
         },
-        "description": "Read the latest status and answers for a search."
+        "description": "Read the latest search status and all answers collected so far."
       }
     },
     "/v1/search/{id}/cancel": {
@@ -693,7 +821,7 @@
         ],
         "operationId": "cancelSearch",
         "summary": "Cancel a search",
-        "description": "Stop remaining work and keep the answers already collected.",
+        "description": "Stop the search and keep any answers already finalized.",
         "parameters": [
           {
             "name": "id",
@@ -703,27 +831,68 @@
               "type": "string",
               "pattern": "^(sch_|search_)[a-z0-9-]+$"
             },
-            "description": "Search identifier returned by POST /v1/search, canonically prefixed sch_. Earlier search_ identifiers remain valid lookup aliases; returned IDs use sch_.",
-            "example": "sch_15b2a4b8-fabc-41cc-8e38-2a4763db600e"
+            "description": "Search ID returned at creation. Older search_ IDs are accepted and returned with the sch_ prefix.",
+            "example": "sch_6af74449-99e2-4d46-be15-e5b734db6914"
           }
         ],
         "responses": {
           "202": {
-            "description": "Terminal snapshot after the requested stop, or the existing snapshot for an already settled search.",
+            "description": "Final snapshot, including any retained records.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Search"
                 },
-                "example": {
-                  "id": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f",
-                  "status": "failed",
-                  "timestamp": "2026-11-12T15:00:00.000Z",
-                  "duration": 130000,
-                  "records": [],
-                  "error": {
-                    "code": "no_results",
-                    "message": "No sources provided a supported answer."
+                "examples": {
+                  "retained": {
+                    "summary": "One answer retained",
+                    "value": {
+                      "id": "sch_6af74449-99e2-4d46-be15-e5b734db6914",
+                      "status": "completed",
+                      "timestamp": "2026-12-12T16:00:00.000Z",
+                      "duration": 51000,
+                      "records": [
+                        {
+                          "id": "rcd_b1b2e0594e944ea383971edac31385da",
+                          "score": 0.933,
+                          "cost_minor": 50,
+                          "content": "Example Electronics has the Nintendo Switch 2 for pickup until 6 p.m. today.",
+                          "source": {
+                            "details": {
+                              "name": "Example Electronics",
+                              "phone": "+15125550123",
+                              "address": "Austin, TX"
+                            },
+                            "evidence": [
+                              {
+                                "quote": "We have the Nintendo Switch 2 in stock. You can pick it up today until six p.m.",
+                                "start": 18200,
+                                "end": 23600
+                              }
+                            ],
+                            "call_metadata": {
+                              "placed_at": "2026-12-12T16:00:04.000Z",
+                              "picked_up_at": "2026-12-12T16:00:10.000Z",
+                              "duration": 30000
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "empty": {
+                    "summary": "Stopped before the first answer",
+                    "value": {
+                      "id": "sch_6af74449-99e2-4d46-be15-e5b734db6914",
+                      "status": "failed",
+                      "timestamp": "2026-12-12T16:00:00.000Z",
+                      "duration": 2500,
+                      "records": [],
+                      "error": {
+                        "code": "no_results",
+                        "message": "No sources provided a supported answer."
+                      }
+                    }
                   }
                 }
               }
@@ -744,20 +913,14 @@
           "404": {
             "$ref": "#/components/responses/SearchHttp404"
           },
+          "413": {
+            "$ref": "#/components/responses/SearchHttp413"
+          },
           "500": {
             "$ref": "#/components/responses/SearchHttp500"
           },
           "503": {
             "$ref": "#/components/responses/SearchHttp503"
-          },
-          "403": {
-            "$ref": "#/components/responses/SearchHttp403"
-          },
-          "400": {
-            "$ref": "#/components/responses/SearchHttp400"
-          },
-          "413": {
-            "$ref": "#/components/responses/SearchHttp413"
           }
         }
       }
@@ -769,7 +932,7 @@
         ],
         "operationId": "listCalls",
         "summary": "List calls",
-        "description": "List active or recent calls in the workspace, optionally filtered by status or parent job_id.",
+        "description": "Find recent calls across your workspace or for a single search.",
         "parameters": [
           {
             "name": "status",
@@ -780,9 +943,10 @@
               "enum": [
                 "active",
                 "all"
-              ]
+              ],
+              "default": "all"
             },
-            "description": "Filter to active calls (queued, dialing, in_progress, processing) or all recent calls."
+            "description": "Use active for queued, dialing, in_progress and processing calls."
           },
           {
             "name": "job_id",
@@ -790,9 +954,10 @@
             "required": false,
             "schema": {
               "type": "string",
-              "pattern": "^(sch|search)_[a-z0-9-]+$"
+              "pattern": "^(sch|search|swm|ext)_[a-z0-9-]+$"
             },
-            "description": "Filter calls belonging to a specific search (sch_…)."
+            "description": "Return calls for this search ID.",
+            "example": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f"
           },
           {
             "name": "limit",
@@ -801,30 +966,91 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 50
+              "maximum": 50,
+              "default": 20
             },
-            "description": "Maximum number of calls to return (1–50, default 20)."
+            "description": "Maximum number of calls to return."
           }
         ],
         "responses": {
           "200": {
-            "description": "Matching calls in the workspace.",
+            "description": "Matching calls without transcripts.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CallList"
+                },
+                "examples": {
+                  "dialing": {
+                    "summary": "Dialing",
+                    "value": {
+                      "calls": [
+                        {
+                          "id": "call_9f8e7d6c-5b4a-4321-8765-abcdef012345",
+                          "job_id": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f",
+                          "status": "dialing",
+                          "to": "+15125550123",
+                          "created_at": "2026-12-12T16:00:02.000Z",
+                          "started_at": "2026-12-12T16:00:04.000Z",
+                          "answered_at": null,
+                          "ended_at": null,
+                          "duration": null,
+                          "cancellation_requested": false,
+                          "answered_by": null,
+                          "detected_menus": [],
+                          "content": null,
+                          "evidence": [],
+                          "error": null
+                        }
+                      ]
+                    }
+                  },
+                  "empty": {
+                    "summary": "No matches",
+                    "value": {
+                      "calls": []
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "Server-generated request identifier for correlating this response.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
                 }
               }
             }
           },
           "400": {
-            "$ref": "#/components/responses/SearchHttp400"
+            "description": "Check status, job_id and limit.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Server-generated request identifier for correlating this response.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchRequestErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request",
+                    "message": "limit must be an integer from 1 to 50"
+                  }
+                }
+              }
+            }
           },
           "401": {
             "$ref": "#/components/responses/SearchHttp401"
-          },
-          "403": {
-            "$ref": "#/components/responses/SearchHttp403"
           },
           "404": {
             "$ref": "#/components/responses/SearchHttp404"
@@ -845,7 +1071,7 @@
         ],
         "operationId": "getCall",
         "summary": "Get a call",
-        "description": "Fetch an active or settled call by its call_ identifier, including live transcript, telephony telemetry, and extracted content.",
+        "description": "Read one call, including its transcript, timing and any answers.",
         "parameters": [
           {
             "name": "id",
@@ -855,29 +1081,63 @@
               "type": "string",
               "pattern": "^call_[a-z0-9-]+$"
             },
-            "description": "Call identifier prefixed call_.",
+            "description": "Call ID returned by List calls.",
             "example": "call_9f8e7d6c-5b4a-4321-8765-abcdef012345"
           }
         ],
         "responses": {
           "200": {
-            "description": "Current call snapshot including live finalized transcript and telemetry.",
+            "description": "Latest call details. The transcript may still be empty.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Call"
+                },
+                "example": {
+                  "id": "call_9f8e7d6c-5b4a-4321-8765-abcdef012345",
+                  "job_id": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f",
+                  "status": "completed",
+                  "to": "+15125550123",
+                  "created_at": "2026-12-12T16:00:02.000Z",
+                  "started_at": "2026-12-12T16:00:04.000Z",
+                  "answered_at": "2026-12-12T16:00:10.000Z",
+                  "ended_at": "2026-12-12T16:00:40.000Z",
+                  "duration": 30000,
+                  "cancellation_requested": true,
+                  "answered_by": "human",
+                  "detected_menus": [],
+                  "transcript": [
+                    {
+                      "speaker": "contact",
+                      "text": "We have the Nintendo Switch 2 in stock. You can pick it up today until six p.m.",
+                      "start": 18200,
+                      "end": 23600
+                    }
+                  ],
+                  "content": "Example Electronics has the Nintendo Switch 2 for pickup until 6 p.m. today.",
+                  "evidence": [
+                    {
+                      "quote": "We have the Nintendo Switch 2 in stock. You can pick it up today until six p.m.",
+                      "start": 18200,
+                      "end": 23600
+                    }
+                  ],
+                  "error": null
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "Server-generated request identifier for correlating this response.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
                 }
               }
             }
           },
-          "400": {
-            "$ref": "#/components/responses/SearchHttp400"
-          },
           "401": {
             "$ref": "#/components/responses/SearchHttp401"
-          },
-          "403": {
-            "$ref": "#/components/responses/SearchHttp403"
           },
           "404": {
             "$ref": "#/components/responses/SearchHttp404"
@@ -898,7 +1158,7 @@
         ],
         "operationId": "cancelCall",
         "summary": "Cancel a call",
-        "description": "Hang up an active call and trigger the full post-processing pipeline (transcript drain, extraction, outcome assessment, and Knowledge Index sync) on everything captured so far.",
+        "description": "Stop one call and keep any answers already collected. Other calls in the search continue.",
         "parameters": [
           {
             "name": "id",
@@ -908,32 +1168,63 @@
               "type": "string",
               "pattern": "^call_[a-z0-9-]+$"
             },
-            "description": "Call identifier prefixed call_.",
+            "description": "Call ID returned by List calls.",
             "example": "call_9f8e7d6c-5b4a-4321-8765-abcdef012345"
           }
         ],
         "responses": {
           "202": {
-            "description": "Call cancellation requested and post-processing scheduled.",
+            "description": "Current call details. A stop request can take time to finish. A finalized call returns unchanged.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Call"
+                },
+                "example": {
+                  "id": "call_9f8e7d6c-5b4a-4321-8765-abcdef012345",
+                  "job_id": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f",
+                  "status": "in_progress",
+                  "to": "+15125550123",
+                  "created_at": "2026-12-12T16:00:02.000Z",
+                  "started_at": "2026-12-12T16:00:04.000Z",
+                  "answered_at": "2026-12-12T16:00:10.000Z",
+                  "ended_at": null,
+                  "duration": null,
+                  "cancellation_requested": true,
+                  "answered_by": "human",
+                  "detected_menus": [],
+                  "transcript": [
+                    {
+                      "speaker": "contact",
+                      "text": "We have the Nintendo Switch 2 in stock. You can pick it up today until six p.m.",
+                      "start": 18200,
+                      "end": 23600
+                    }
+                  ],
+                  "content": null,
+                  "evidence": [],
+                  "error": null
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "Server-generated request identifier for correlating this response.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
                 }
               }
             }
           },
-          "400": {
-            "$ref": "#/components/responses/SearchHttp400"
-          },
           "401": {
             "$ref": "#/components/responses/SearchHttp401"
           },
-          "403": {
-            "$ref": "#/components/responses/SearchHttp403"
-          },
           "404": {
             "$ref": "#/components/responses/SearchHttp404"
+          },
+          "413": {
+            "$ref": "#/components/responses/SearchHttp413"
           },
           "500": {
             "$ref": "#/components/responses/SearchHttp500"
@@ -950,21 +1241,22 @@
       "bearerAuth": {
         "type": "http",
         "scheme": "bearer",
-        "bearerFormat": "Thred API key",
-        "description": "Send Authorization: Bearer <THRED_API_KEY>. Workspace API keys begin thr_ (legacy thr_dev_ and thr_prod_ keys remain accepted). Keep secrets on your server."
+        "description": "Use a workspace API key (thr_…) or OAuth access token. Keep your credentials on the server."
       }
     },
     "schemas": {
-      "Environment": {
-        "type": "string",
-        "enum": [
-          "development",
-          "production"
-        ],
-        "description": "The API key selects the workspace environment. Development and Production are isolated, but either can place real calls when enabled."
-      },
       "Health": {
         "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "service",
+          "status",
+          "environment",
+          "releaseReady",
+          "revision",
+          "apiSourceRevision",
+          "deploymentRevision"
+        ],
         "properties": {
           "service": {
             "type": "string",
@@ -980,18 +1272,43 @@
           },
           "environment": {
             "type": "string",
-            "example": "production",
-            "description": "API deployment environment. This is not the environment selected by an API key."
+            "enum": [
+              "production",
+              "staging"
+            ]
+          },
+          "releaseReady": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "apiSourceRevision": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "deploymentRevision": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$",
+            "nullable": true
           }
-        },
-        "required": [
-          "service",
-          "status",
-          "environment"
-        ]
+        }
       },
       "ApiKeyIdentity": {
         "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "workspace_id",
+          "key_id",
+          "plan_id",
+          "deep_mode_enabled",
+          "limits",
+          "usage"
+        ],
         "properties": {
           "workspace_id": {
             "type": "string",
@@ -999,42 +1316,49 @@
           },
           "key_id": {
             "type": "string",
-            "description": "Identifier of the authenticated key; never the key secret."
+            "description": "Identifier of the workspace key. The secret is never returned."
+          },
+          "plan_id": {
+            "type": "string",
+            "description": "Current workspace plan.",
+            "enum": [
+              "free",
+              "pay_as_you_go",
+              "pro"
+            ]
+          },
+          "deep_mode_enabled": {
+            "type": "boolean",
+            "description": "Allows deep searches and auto searches with max_age_hours set to 0."
+          },
+          "limits": {
+            "$ref": "#/components/schemas/WorkspaceLimits"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/QuotaUsage"
           }
-        },
-        "required": [
-          "workspace_id",
-          "key_id"
-        ]
+        }
       },
       "DailyUsage": {
         "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "day",
+          "searches",
+          "attempted_calls",
+          "answered_calls",
+          "billable_records",
+          "billed_minor",
+          "requested",
+          "call_outcomes_status",
+          "completed",
+          "failed",
+          "elapsed_job_ms"
+        ],
         "properties": {
           "day": {
             "type": "string",
             "format": "date"
-          },
-          "requested": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "Accepted calls, counted on each call creation date. Some may fail before dialing."
-          },
-          "completed": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "Calls with destination pickup and a final transcript verifying that a live human at the business spoke, attributed to each call creation date. Null when this day’s call outcomes are unavailable.",
-            "nullable": true
-          },
-          "failed": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "Settled calls without pickup, a usable final transcript, or verified live-human speech. IVR-only, voicemail-only, recorded announcements and agent-only speech fail. Null when this day’s call outcomes are unavailable.",
-            "nullable": true
-          },
-          "elapsed_job_ms": {
-            "type": "number",
-            "minimum": 0,
-            "description": "Elapsed milliseconds (ms) recorded when calls close, counted on each call creation date."
           },
           "searches": {
             "type": "integer",
@@ -1044,42 +1368,27 @@
           "attempted_calls": {
             "type": "integer",
             "minimum": 0,
-            "description": "Calls whose start was attempted, including attempts whose connection outcome is uncertain; counted on the parent search creation date."
+            "description": "Calls attempted for searches accepted on this date."
           },
           "answered_calls": {
             "type": "integer",
             "minimum": 0,
-            "description": "Calls answered by the destination, including automated answering systems; attributed to the parent search creation date."
+            "description": "Destination pickups, including automated systems, for searches accepted on this date."
           },
           "billable_records": {
             "type": "integer",
             "minimum": 0,
-            "description": "All charged records, including legacy and versioned outcomes, attributed to search acceptance date."
+            "description": "Records charged on searches accepted that day."
           },
           "billed_minor": {
             "type": "integer",
             "minimum": 0,
-            "description": "Incurred cost in USD cents at the saved prices; includes pending Stripe reconciliation and is not invoice payment status."
+            "description": "Cost incurred in USD cents at the rates in effect when the searches were accepted."
           },
-          "completed_records": {
+          "requested": {
             "type": "integer",
             "minimum": 0,
-            "description": "Billable complete records under outcome-record-v2; no inferred historical classification."
-          },
-          "partial_records": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "Billable partial records under outcome-record-v2; no inferred historical classification."
-          },
-          "legacy_records": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "Records charged under the earlier flat-rate policy, retaining saved amounts."
-          },
-          "returned_records": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "Charged returned records under returned-record-v3, including supported answers with unresolved requested facts. Historical policies retain their own counters."
+            "description": "Calls created on this date, including those that failed before dialing."
           },
           "call_outcomes_status": {
             "type": "string",
@@ -1087,29 +1396,44 @@
               "ready",
               "unavailable"
             ],
-            "description": "Whether completed and failed counts use the current call-outcome policy for every settled call on this day. Unavailable counts are null rather than legacy values or zero; active calls contribute to neither terminal count."
+            "description": "Whether completed and failed counts are available for this day."
+          },
+          "completed": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Settled calls with verified human speech from the destination. Null when outcomes are unavailable.",
+            "nullable": true
+          },
+          "failed": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Settled calls without verified human speech, including voicemail. Null when outcomes are unavailable.",
+            "nullable": true
+          },
+          "elapsed_job_ms": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Total elapsed time in milliseconds for calls created on this date."
           }
-        },
-        "required": [
-          "day",
-          "requested",
-          "completed",
-          "failed",
-          "elapsed_job_ms",
-          "searches",
-          "attempted_calls",
-          "answered_calls",
-          "call_outcomes_status",
-          "billable_records",
-          "billed_minor",
-          "completed_records",
-          "partial_records",
-          "legacy_records",
-          "returned_records"
-        ]
+        }
       },
       "Usage": {
         "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from",
+          "to",
+          "timezone",
+          "call_outcome_policy",
+          "call_outcomes_status",
+          "attribution",
+          "billing_status",
+          "billed_ms",
+          "record_billing",
+          "tier_limits",
+          "quota_usage",
+          "data"
+        ],
         "properties": {
           "from": {
             "type": "string",
@@ -1125,18 +1449,34 @@
               "UTC"
             ]
           },
+          "call_outcome_policy": {
+            "type": "string",
+            "enum": [
+              "call-outcome-v1"
+            ],
+            "description": "How completed and failed calls are classified."
+          },
+          "call_outcomes_status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "unavailable"
+            ],
+            "description": "Ready when outcomes are available for every requested day."
+          },
           "attribution": {
             "type": "string",
             "enum": [
               "search_created_date_for_search_metrics_call_created_date_for_call_metrics"
             ],
-            "description": "Search and record billing metrics use the search acceptance date; call outcome and elapsed-time metrics use the call creation date."
+            "description": "Search and record metrics use the search acceptance date. Call outcomes and elapsed time use the call creation date."
           },
           "billing_status": {
             "type": "string",
             "enum": [
               "unreconciled"
-            ]
+            ],
+            "description": "Usage totals do not indicate invoice payment."
           },
           "billed_ms": {
             "type": "number",
@@ -1144,23 +1484,23 @@
             "enum": [
               null
             ],
-            "description": "Billed duration in milliseconds; always null because these counters are not billing reconciliation."
-          },
-          "data": {
-            "type": "array",
-            "minItems": 1,
-            "maxItems": 31,
-            "items": {
-              "$ref": "#/components/schemas/DailyUsage"
-            }
+            "description": "Always null. Charges are based on records."
           },
           "record_billing": {
             "type": "object",
-            "description": "Saved incurred record cost; financial reconciliation is separate from usage finalization. Historical prices are preserved.",
+            "additionalProperties": false,
+            "required": [
+              "enabled",
+              "currency",
+              "unit",
+              "billable_records",
+              "billed_minor",
+              "attribution"
+            ],
             "properties": {
               "enabled": {
                 "type": "boolean",
-                "description": "Whether usage billing is enabled at runtime. This flag alone does not establish workspace billing readiness or erase historical charges."
+                "description": "Whether usage billing is enabled."
               },
               "currency": {
                 "type": "string",
@@ -1176,125 +1516,38 @@
               },
               "billable_records": {
                 "type": "integer",
-                "minimum": 0
+                "minimum": 0,
+                "description": "Charged records across the requested dates."
               },
               "billed_minor": {
                 "type": "integer",
-                "minimum": 0
-              },
-              "completed_records": {
-                "type": "integer",
-                "minimum": 0
-              },
-              "partial_records": {
-                "type": "integer",
-                "minimum": 0
-              },
-              "legacy_records": {
-                "type": "integer",
-                "minimum": 0
+                "minimum": 0,
+                "description": "Total cost incurred across the requested dates in USD cents."
               },
               "attribution": {
                 "type": "string",
                 "enum": [
                   "search_created_date"
                 ]
-              },
-              "plan_catalog_version": {
-                "type": "string",
-                "enum": [
-                  "billing-plans-v2"
-                ]
-              },
-              "plan_catalog_ready": {
-                "type": "boolean"
-              },
-              "rate_binding_ready": {
-                "type": "boolean",
-                "description": "Whether configured rates match the workspace's verified Stripe binding; other billing admission checks still apply."
-              },
-              "plan_revision": {
-                "type": "integer",
-                "minimum": 1,
-                "nullable": true,
-                "description": "Current effective plan revision, not a revision used to recalculate historical usage."
-              },
-              "effective_plan_id": {
-                "type": "string",
-                "nullable": true,
-                "enum": [
-                  "free",
-                  "pay_as_you_go",
-                  null
-                ],
-                "description": "The card-eligible plan used for current rates, or null while the catalog is unavailable."
-              },
-              "cost_status": {
-                "type": "string",
-                "enum": [
-                  "incurred_usage_not_invoice_payment"
-                ]
-              },
-              "current_price_minor": {
-                "type": "integer",
-                "nullable": true,
-                "minimum": 1,
-                "description": "Current effective plan phone call record rate in USD cents (1 credit = 1 cent), or null while the catalog is unavailable. Historical charges retain their accepted prices."
-              },
-              "returned_records": {
-                "type": "integer",
-                "minimum": 0,
-                "description": "Charged returned records under returned-record-v3, including supported answers with unresolved requested facts. Historical policies retain their own counters."
               }
             },
-            "required": [
-              "enabled",
-              "currency",
-              "unit",
-              "billable_records",
-              "billed_minor",
-              "attribution",
-              "completed_records",
-              "partial_records",
-              "legacy_records",
-              "plan_catalog_version",
-              "plan_catalog_ready",
-              "rate_binding_ready",
-              "plan_revision",
-              "effective_plan_id",
-              "cost_status",
-              "current_price_minor",
-              "returned_records"
-            ]
+            "description": "Charges incurred for searches accepted in this period. Invoice payment is tracked separately."
           },
-          "call_outcome_policy": {
-            "type": "string",
-            "enum": [
-              "call-outcome-v1"
-            ],
-            "description": "Version of the human-connection call-outcome policy used by completed and failed counters. Call outcomes do not determine answer record eligibility or billing."
+          "tier_limits": {
+            "$ref": "#/components/schemas/TierLimits"
           },
-          "call_outcomes_status": {
-            "type": "string",
-            "enum": [
-              "ready",
-              "unavailable"
-            ],
-            "description": "Ready only when all requested days have current call-outcome counters. Other usage and financial fields remain available independently."
+          "quota_usage": {
+            "$ref": "#/components/schemas/QuotaUsage"
+          },
+          "data": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 31,
+            "items": {
+              "$ref": "#/components/schemas/DailyUsage"
+            }
           }
-        },
-        "required": [
-          "from",
-          "to",
-          "timezone",
-          "attribution",
-          "billing_status",
-          "billed_ms",
-          "data",
-          "call_outcome_policy",
-          "call_outcomes_status",
-          "record_billing"
-        ]
+        }
       },
       "SuppliedSource": {
         "type": "object",
@@ -1302,12 +1555,13 @@
         "required": [
           "phone"
         ],
-        "description": "A caller-supplied phone source to call directly instead of discovering sources automatically.",
+        "description": "A specific phone destination with optional business details.",
         "properties": {
           "phone": {
             "type": "string",
-            "description": "International phone number. Normalized to E.164 format; duplicate phone numbers are deduplicated preserving first-seen order.",
-            "example": "+15125550123"
+            "description": "Eligible US or Canadian phone number. Use international format beginning with +1.",
+            "example": "+15125550123",
+            "minLength": 1
           },
           "name": {
             "type": "string",
@@ -1330,18 +1584,19 @@
             "format": "uri",
             "minLength": 1,
             "maxLength": 2000,
-            "description": "Optional HTTPS URL without embedded credentials, up to 2000 characters.",
-            "example": "https://example.com/electronics"
+            "description": "Public HTTPS URL on the default port without embedded credentials.",
+            "example": "https://example.com/electronics",
+            "pattern": "^[Hh][Tt][Tt][Pp][Ss]://"
           }
         }
       },
       "TargetEntry": {
-        "description": "Either a text target (business name, domain, or US/Canada phone number) or a structured direct phone source object.",
+        "description": "A business name, domain, US or Canadian phone number, or object with a direct number.",
         "oneOf": [
           {
             "type": "string",
             "minLength": 1,
-            "maxLength": 500,
+            "maxLength": 200,
             "pattern": "\\S",
             "description": "Business name, domain, or US/Canada phone number.",
             "example": "Example Electronics Austin"
@@ -1360,12 +1615,28 @@
           {
             "required": [
               "results"
-            ]
+            ],
+            "properties": {
+              "results": {
+                "type": "integer",
+                "maximum": 10,
+                "minimum": 1
+              }
+            },
+            "title": "By result count",
+            "not": {
+              "required": [
+                "include"
+              ]
+            },
+            "description": "Send query and results to let Thred find businesses. The JSON body may be up to 64 KiB."
           },
           {
             "required": [
               "include"
-            ]
+            ],
+            "title": "By business",
+            "description": "Send query and include to target businesses. Add results to request more answers. The JSON body may be up to 64 KiB."
           }
         ],
         "additionalProperties": false,
@@ -1374,16 +1645,19 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 8000,
-            "description": "The information to obtain. Must contain non-whitespace text. Include location when it matters.",
-            "example": "Where can I buy a Nintendo Switch 2 in Austin today?",
+            "description": "Ask for specific facts. Include dates, hard limits and a location when relevant.",
+            "example": "Which Austin store has a Nintendo Switch 2 for pickup today?",
             "pattern": "\\S"
+          },
+          "location": {
+            "$ref": "#/components/schemas/SearchLocation"
           },
           "results": {
             "type": "integer",
             "minimum": 1,
             "maximum": 25,
-            "description": "Required (1 to 10) when include is omitted: target maximum returned records. Optional when include is provided (defaults to the deduplicated include count, 1 to 25); if supplied alongside include, results must be at least the deduplicated include count and at most max(10, include.length). Unanswered calls and negative answers may reduce returned records.",
-            "example": 2
+            "description": "How many answers to request. Without include, choose 1–10. With include, the default and minimum are the distinct target count. Up to 10 slots can require discovery, with 25 results total.",
+            "example": 1
           },
           "mode": {
             "type": "string",
@@ -1393,15 +1667,18 @@
               "deep"
             ],
             "default": "auto",
-            "description": "Execution depth tier. instant reads the verified knowledge index only (zero live calls, 20 credits hold per slot, rejects max_age_hours: 0). auto (default) balances index-first lookup with exact remaining live calls (300s call cap, 2h deadline, 1 replacement per slot). deep uses a deep question plan with follow-up enrichment turns and up to 3 replacements per failed or filtered discovered slot.",
-            "example": "auto"
+            "description": "auto checks verified history and may place calls. instant uses history only. deep makes fresh calls with follow-up questions and requires deep_mode_enabled."
           },
           "max_age_hours": {
             "type": "integer",
             "minimum": 0,
             "maximum": 8760,
-            "description": "Optional maximum age in whole hours (0 to 8760) for indexed observations. Set 0 to require fresh live phone calls (cannot be combined with mode: \"instant\"). Omit for no age limit.",
-            "example": 24
+            "description": "Maximum age of previous answers in whole hours. Omit for no age limit. Zero forces live calls in auto and requires deep_mode_enabled. instant rejects zero. deep ignores this field."
+          },
+          "ignoreClosed": {
+            "type": "boolean",
+            "default": true,
+            "description": "Skip businesses that appear closed or about to close during discovery and replacements. Exceptions include explicit targets and phone-line checks. Ignored in instant mode."
           },
           "include": {
             "type": "array",
@@ -1410,7 +1687,7 @@
             "items": {
               "$ref": "#/components/schemas/TargetEntry"
             },
-            "description": "Optional list of 1–25 specific businesses to guarantee in this search (each entry is a business name/domain/phone string or a structured { phone, name?, address?, url? } object). When results is omitted, Thred targets only the included entries; when results exceeds include.length, Thred discovers additional matching businesses to fill the remaining slots."
+            "description": "Target specific businesses. Include 1–25 entries within your workspace limit. Duplicate numbers and repeated names count once. Set results higher to discover additional businesses."
           },
           "exclude": {
             "type": "array",
@@ -1419,10 +1696,10 @@
             "items": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 500,
+              "maxLength": 200,
               "pattern": "\\S"
             },
-            "description": "Optional list of 1–50 business names, domains, or phone numbers to exclude from knowledge-index lookup and live discovery."
+            "description": "Skip matching names, domains or phone numbers in indexed answers, discovery and replacements. A direct phone number cannot be in both lists."
           },
           "identity": {
             "$ref": "#/components/schemas/Identity"
@@ -1432,35 +1709,93 @@
             "minLength": 1,
             "maxLength": 200,
             "pattern": "\\S",
-            "description": "Optional saved custom identity ID from Settings → Custom Identities. Omit to use Thred's automatic rotating identity proxy (recommended). Mutually exclusive with identity."
+            "description": "ID of a saved caller identity in this workspace. Omit identity when using identityId."
           },
           "min_score": {
             "type": "number",
             "minimum": 0,
             "maximum": 1,
             "multipleOf": 0.001,
-            "description": "Optional minimum record score, from 0 to 1 with at most three decimal places. Answers scoring below it are left out of records, send no search.result webhook and are not charged. For discovery searches, Thred may call a replacement source instead.",
-            "example": 0.75
+            "description": "Minimum score with up to three decimal places. Lower-scoring answers are omitted and uncharged. A positive minimum also excludes unscored answers."
           },
           "webhook_id": {
             "type": "string",
-            "description": "An enabled webhook endpoint in the same workspace.",
+            "description": "ID of an enabled webhook in this workspace. Receives search.result and search.completed events.",
             "minLength": 1,
             "maxLength": 200,
             "pattern": "\\S"
           }
         },
         "example": {
-          "query": "Where can I buy a Nintendo Switch 2 in Austin today?",
-          "results": 2
+          "query": "Which Austin store has a Nintendo Switch 2 for pickup today?",
+          "results": 1
         },
         "not": {
-          "required": [
-            "identity",
-            "identityId"
+          "anyOf": [
+            {
+              "required": [
+                "identity",
+                "identityId"
+              ]
+            },
+            {
+              "required": [
+                "mode",
+                "max_age_hours"
+              ],
+              "properties": {
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "instant"
+                  ]
+                },
+                "max_age_hours": {
+                  "type": "integer",
+                  "enum": [
+                    0
+                  ]
+                }
+              }
+            }
           ]
         },
-        "description": "Provide results (1–10) for automatic source discovery, or steer discovery with include (1–25) and exclude (1–50). Optionally set mode (instant, auto, deep), max_age_hours (0–8760), min_score (0–1), and webhook_id. Omit identity and identityId to use Thred's automatic rotating identity proxy. Legacy sources, callAgent, callAgentId, and force_index fields are not accepted."
+        "description": "Send query and either results or include. You can supply both. The JSON body may be up to 64 KiB."
+      },
+      "SearchLocation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "country"
+        ],
+        "properties": {
+          "country": {
+            "type": "string",
+            "enum": [
+              "US",
+              "CA"
+            ],
+            "description": "Two-letter ISO-3166-1 country code (US or CA).",
+            "example": "US"
+          },
+          "city": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "\\S",
+            "description": "Optional city or neighborhood name.",
+            "example": "Austin"
+          },
+          "region": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "\\S",
+            "description": "Optional state or province code or name.",
+            "example": "TX"
+          }
+        },
+        "description": "Limit the search to a country and optionally a city and state or province. Use plain place names."
       },
       "CallAnsweredBy": {
         "type": "string",
@@ -1471,9 +1806,11 @@
           "voicemail",
           "no_answer",
           "busy",
-          "failed"
+          "failed",
+          null
         ],
-        "description": "Server-verified classification of what answered the destination line."
+        "description": "What answered the call, or null if unknown.",
+        "nullable": true
       },
       "CallDetectedMenuOption": {
         "type": "object",
@@ -1571,6 +1908,7 @@
           "cancellation_requested",
           "answered_by",
           "detected_menus",
+          "transcript",
           "content",
           "evidence",
           "error"
@@ -1582,7 +1920,8 @@
           },
           "job_id": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Parent search ID, or null if unavailable."
           },
           "status": {
             "type": "string",
@@ -1596,7 +1935,8 @@
             ]
           },
           "to": {
-            "type": "string"
+            "type": "string",
+            "description": "Destination phone number."
           },
           "created_at": {
             "type": "string",
@@ -1620,18 +1960,15 @@
           "duration": {
             "type": "number",
             "nullable": true,
-            "minimum": 0
+            "minimum": 0,
+            "description": "Milliseconds from pickup to hang-up. Zero for a confirmed unanswered call, null when unknown."
           },
           "cancellation_requested": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "True when Thred has recorded a request to stop the call."
           },
           "answered_by": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CallAnsweredBy"
-              }
-            ]
+            "$ref": "#/components/schemas/CallAnsweredBy"
           },
           "detected_menus": {
             "type": "array",
@@ -1643,11 +1980,14 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CallTranscriptSegment"
-            }
+            },
+            "maxItems": 200,
+            "description": "Final speech from the first 200 stored segments, in order. Offsets are in milliseconds. Can be empty."
           },
           "content": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Extracted answer, if available."
           },
           "evidence": {
             "type": "array",
@@ -1669,9 +2009,11 @@
               "message": {
                 "type": "string"
               }
-            }
+            },
+            "additionalProperties": false
           }
-        }
+        },
+        "description": "Call details, including the available transcript."
       },
       "CallList": {
         "type": "object",
@@ -1683,8 +2025,9 @@
           "calls": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Call"
-            }
+              "$ref": "#/components/schemas/CallSummary"
+            },
+            "maxItems": 50
           }
         }
       },
@@ -1698,12 +2041,12 @@
           "duration",
           "records"
         ],
-        "description": "Full snapshot of supported answer records in source relevance order. Sources without supported answers are omitted. The numeric results request field is not a response field.",
+        "description": "The complete set of supported answers so far, sorted by score.",
         "properties": {
           "id": {
             "type": "string",
             "pattern": "^sch_[a-z0-9-]+$",
-            "description": "Canonical search identifier with the sch_ prefix. Older search_ identifiers remain accepted as lookup aliases; responses always return the canonical sch_ value.",
+            "description": "Search ID with the sch_ prefix. Older search_ IDs are accepted for reads and cancellation.",
             "example": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f"
           },
           "status": {
@@ -1713,20 +2056,20 @@
               "completed",
               "failed"
             ],
-            "description": "Running while work remains. Once settled, completed means at least one record and no error; failed means no records and an applicable error. Deadlines and cancellation preserve retained answers."
+            "description": "Poll while running. A completed search has at least one record. A failed search has no records and includes an error."
           },
           "timestamp": {
             "type": "string",
             "format": "date-time",
             "description": "When the search request was accepted. Stable across later reads.",
-            "example": "2026-11-12T15:00:00.000Z"
+            "example": "2026-12-12T16:00:00.000Z"
           },
           "duration": {
             "type": "number",
             "nullable": true,
             "minimum": 0,
-            "description": "Elapsed milliseconds from acceptance, including queue time. Increases while running and is fixed at settlement or cancellation. Null when historical finish timing is unavailable.",
-            "example": 185000
+            "description": "Elapsed milliseconds since acceptance, including queue time. Fixed at settlement. Null when historical timing is unavailable.",
+            "example": 48000
           },
           "records": {
             "type": "array",
@@ -1734,71 +2077,11 @@
             "items": {
               "$ref": "#/components/schemas/SearchRecord"
             },
-            "description": "Supported answers sorted by score, highest first (ties keep relevance order). Discovery searches attempt at most 10 sources; supplied-source searches attempt up to 25; historical searches can retain up to 100. Replace the previous snapshot or reconcile by stable record ID."
+            "description": "Highest score first, then original relevance order. Unscored answers come last. Older searches may contain up to 100 records."
           },
           "error": {
             "$ref": "#/components/schemas/SearchOutcomeError"
           }
-        },
-        "example": {
-          "id": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f",
-          "status": "completed",
-          "timestamp": "2026-11-12T15:00:00.000Z",
-          "duration": 185000,
-          "records": [
-            {
-              "id": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q",
-              "score": 0.92,
-              "cost_minor": 50,
-              "source": {
-                "details": {
-                  "name": "Example Electronics",
-                  "url": "https://example.com/electronics",
-                  "phone": "+15125550123",
-                  "address": "Austin, TX"
-                },
-                "evidence": [
-                  {
-                    "quote": "We have Nintendo Switch 2 consoles in stock. You can pick one up today until 6 p.m. Central Time.",
-                    "start": 18200,
-                    "end": 23600
-                  }
-                ],
-                "call_metadata": {
-                  "duration": 30000,
-                  "placed_at": "2026-11-12T15:01:25.000Z",
-                  "picked_up_at": "2026-11-12T15:01:35.000Z"
-                }
-              },
-              "content": "Example Electronics has the Nintendo Switch 2 in stock for pickup today until 6 p.m. Central Time."
-            },
-            {
-              "id": "rcd_k17b3a1s4c6d8e0f2g5h7j9k1m3n5p7q",
-              "score": 0.92,
-              "cost_minor": 50,
-              "source": {
-                "details": {
-                  "name": "Example Games",
-                  "url": "https://example.com/games",
-                  "phone": "+15125550124",
-                  "address": "Austin, TX"
-                },
-                "evidence": [
-                  {
-                    "quote": "The Nintendo Switch 2 is in stock. Pickup is available today until 8 p.m. Central Time.",
-                    "start": 18200,
-                    "end": 23600
-                  }
-                ],
-                "call_metadata": {
-                  "duration": 30000,
-                  "placed_at": "2026-11-12T15:02:20.000Z",
-                  "picked_up_at": "2026-11-12T15:02:30.000Z"
-                }
-              },
-              "content": "Example Games has the Nintendo Switch 2 in stock for pickup today until 8 p.m. Central Time."
-            }
-          ]
         }
       },
       "SearchRecord": {
@@ -1824,14 +2107,14 @@
             "nullable": true,
             "minimum": 0,
             "maximum": 1,
-            "description": "How well this record answers the search, from 0 to 1 (higher is better). Based on how many requested facts the call answered, whether the answer covers the full scope and meets the query's constraints, optional details answered, and supporting evidence. Records are sorted by score, highest first. Null only for older records that have not been scored.",
-            "example": 0.92
+            "description": "How well this answer addresses the query, from 0 to 1. Null for unscored records.",
+            "example": 0.933
           },
           "cost_minor": {
             "type": "integer",
             "nullable": true,
             "minimum": 0,
-            "description": "What this record cost, in USD cents (1 credit = 1 cent): 20 for an indexed record or 50 for a phone call record; earlier searches keep their original price. Null when the search is not billed.",
+            "description": "Incurred cost in USD cents. Null when unbilled or the charge is still pending.",
             "example": 50
           },
           "source": {
@@ -1842,32 +2125,6 @@
             "minLength": 1,
             "description": "Nonempty supported answer content. Sources without supported content and evidence are omitted from records."
           }
-        },
-        "example": {
-          "id": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q",
-          "score": 0.92,
-          "cost_minor": 50,
-          "source": {
-            "details": {
-              "name": "Example Electronics",
-              "url": "https://example.com/electronics",
-              "phone": "+15125550123",
-              "address": "Austin, TX"
-            },
-            "evidence": [
-              {
-                "quote": "We have Nintendo Switch 2 consoles in stock. You can pick one up today until 6 p.m. Central Time.",
-                "start": 18200,
-                "end": 23600
-              }
-            ],
-            "call_metadata": {
-              "duration": 30000,
-              "placed_at": "2026-11-12T15:01:25.000Z",
-              "picked_up_at": "2026-11-12T15:01:35.000Z"
-            }
-          },
-          "content": "Example Electronics has the Nintendo Switch 2 in stock for pickup today until 6 p.m. Central Time."
         }
       },
       "ErrorResponse": {
@@ -1901,7 +2158,7 @@
           "code",
           "message"
         ],
-        "description": "Failure of a search HTTP request. The HTTP status is determined by the error code; see the search error reference.",
+        "description": "Request error. Use the HTTP status and error code to decide whether to retry.",
         "properties": {
           "code": {
             "type": "string",
@@ -1946,7 +2203,7 @@
           "code",
           "message"
         ],
-        "description": "Explains a settled search with no records. Specific search failures take precedence over no_results. Completed searches omit error; a successful GET still returns HTTP 200 when the search failed.",
+        "description": "Reason the search ended with no records. A successful read still returns HTTP 200 when the search has failed.",
         "properties": {
           "code": {
             "type": "string",
@@ -2027,7 +2284,7 @@
           "start",
           "end"
         ],
-        "description": "Verified callee quote with millisecond offsets on the original call transcript clock, not relative to placed_at. Later audio alignment can refine these bounds.",
+        "description": "A verbatim quote. Offsets use the transcript clock and may be refined later.",
         "properties": {
           "quote": {
             "type": "string",
@@ -2038,13 +2295,13 @@
             "type": "number",
             "nullable": true,
             "minimum": 0,
-            "description": "Start offset in milliseconds, retaining available fractional precision. Uses audio alignment or verified transcript timing; null when unavailable."
+            "description": "Start of the quote, in milliseconds from the start of the transcript. Null when unavailable."
           },
           "end": {
             "type": "number",
             "nullable": true,
             "minimum": 0,
-            "description": "End offset in milliseconds on the same clock, at or after start. Uses audio alignment or verified transcript timing; null when unavailable."
+            "description": "End of the quote, in milliseconds from the start of the transcript. Null when unavailable."
           }
         }
       },
@@ -2056,7 +2313,7 @@
           "evidence",
           "call_metadata"
         ],
-        "description": "The called source and transcript evidence supporting this result.",
+        "description": "The business and the evidence behind this answer.",
         "properties": {
           "details": {
             "$ref": "#/components/schemas/SearchSourceDetails"
@@ -2066,7 +2323,7 @@
             "items": {
               "$ref": "#/components/schemas/SearchSourceEvidence"
             },
-            "description": "Supporting callee quotes. Unknown bounds are null. Later timing enrichment does not change the answer, search status, terminal duration or saved webhook payloads.",
+            "description": "Supporting quotes with millisecond offsets when available.",
             "minItems": 1
           },
           "call_metadata": {
@@ -2081,7 +2338,7 @@
           "duration",
           "placed_at"
         ],
-        "description": "Timing of the destination phone call. Setup, result processing and recording length are excluded; unavailable historical timing remains unknown.",
+        "description": "Timing of the original call, which can predate this search for indexed answers.",
         "properties": {
           "duration": {
             "type": "number",
@@ -2095,38 +2352,38 @@
             "format": "date-time",
             "nullable": true,
             "description": "Dial submission time once the destination call is confirmed to exist. Null if unplaced or unavailable.",
-            "example": "2026-11-12T15:01:25.000Z"
+            "example": "2026-12-12T16:00:04.000Z"
           },
           "picked_up_at": {
             "type": "string",
             "format": "date-time",
-            "description": "Confirmed business pickup time. Omitted if unknown or unanswered. IVR or voicemail pickup counts; this does not prove a human answered.",
-            "example": "2026-11-12T15:01:35.000Z"
+            "description": "Pickup time, omitted if unknown or unanswered. Automated systems and voicemail also count as pickups.",
+            "example": "2026-12-12T16:00:10.000Z"
           }
         },
         "example": {
-          "duration": 30000,
-          "placed_at": "2026-11-12T15:01:25.000Z",
-          "picked_up_at": "2026-11-12T15:01:35.000Z"
+          "placed_at": "2026-12-12T16:00:04.000Z",
+          "picked_up_at": "2026-12-12T16:00:10.000Z",
+          "duration": 30000
         }
       },
       "Identity": {
         "type": "object",
         "additionalProperties": false,
-        "description": "Optional inline custom caller override. Omit to use Thred's automatic rotating identity proxy (recommended). Omitted phoneNumber and name use auto, and omitted voice uses the catalog default.",
+        "description": "Caller settings for this search. Omit both identity and identityId for automatic selection. Explicit settings stay fixed. Automatic values can vary by call.",
         "properties": {
           "phoneNumber": {
             "type": "string",
             "default": "auto",
             "pattern": "^(auto|\\+[1-9]\\d{6,14})$",
-            "description": "Outbound caller number. auto chooses an enabled workspace number, preferring the destination locality. Otherwise use an enabled workspace number in E.164 format."
+            "description": "Use auto or an enabled outbound number from the Thred caller pool. Set the destination in include."
           },
           "name": {
             "type": "string",
             "default": "auto",
             "minLength": 1,
             "pattern": "^\\s*\\S[\\s\\S]{0,99}\\s*$",
-            "description": "Caller name, 1–100 characters after trimming. auto generates one name and reuses it throughout this search."
+            "description": "Caller name, up to 100 characters after trimming. With auto, Thred chooses a name for each call."
           },
           "behalfOf": {
             "type": "object",
@@ -2147,7 +2404,7 @@
                 "default": "my colleague",
                 "minLength": 1,
                 "pattern": "^\\s*\\S[\\s\\S]{0,199}\\s*$",
-                "description": "Beneficiary’s relationship to the caller, 1–200 characters after trimming. Omitted uses my colleague."
+                "description": "Relationship to the caller, up to 200 characters after trimming. Defaults to “my colleague”."
               }
             }
           },
@@ -2155,7 +2412,7 @@
             "type": "string",
             "minLength": 1,
             "pattern": "^\\s*[a-z0-9][a-z0-9_-]{0,99}\\s*$",
-            "description": "Active standard voice key from Settings → Identities, 1–100 characters after trimming. Copy the key, not the display label. Omitted uses the catalog default."
+            "description": "Active voice key from Settings → Custom Identities. Omit to let Thred choose a voice."
           },
           "description": {
             "type": "string",
@@ -2164,83 +2421,428 @@
             "description": "Caller context, 1–1000 characters after trimming. Does not override the query or call rules."
           }
         }
+      },
+      "WorkspaceLimits": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "searches_per_minute",
+          "max_active_live_searches",
+          "max_active_instant_searches",
+          "max_include_targets",
+          "max_concurrent_calls_per_search",
+          "max_concurrent_calls_per_workspace",
+          "max_live_dials_per_day",
+          "max_unique_destinations_per_month"
+        ],
+        "properties": {
+          "searches_per_minute": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Search starts per minute across the workspace."
+          },
+          "max_active_live_searches": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Maximum active auto and deep searches combined."
+          },
+          "max_active_instant_searches": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Maximum active instant searches."
+          },
+          "max_include_targets": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Maximum distinct targets in include.",
+            "maximum": 25
+          },
+          "max_concurrent_calls_per_search": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Maximum simultaneous calls for one search."
+          },
+          "max_concurrent_calls_per_workspace": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Maximum simultaneous calls across the workspace."
+          },
+          "max_live_dials_per_day": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Daily dial limit in UTC. Null means no daily cap.",
+            "nullable": true
+          },
+          "max_unique_destinations_per_month": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Distinct numbers per UTC month. Null means no monthly cap.",
+            "nullable": true
+          }
+        },
+        "description": "Effective limits across all API keys for this workspace."
+      },
+      "TierLimits": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "plan_id",
+          "deep_mode_enabled",
+          "searches_per_minute",
+          "max_active_live_searches",
+          "max_active_instant_searches",
+          "max_include_targets",
+          "max_concurrent_calls_per_search",
+          "max_concurrent_calls_per_workspace",
+          "max_live_dials_per_day",
+          "max_unique_destinations_per_month"
+        ],
+        "properties": {
+          "plan_id": {
+            "type": "string",
+            "description": "Current workspace plan.",
+            "enum": [
+              "free",
+              "pay_as_you_go",
+              "pro"
+            ]
+          },
+          "deep_mode_enabled": {
+            "type": "boolean",
+            "description": "Allows deep searches and auto searches with max_age_hours set to 0."
+          },
+          "searches_per_minute": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Search starts per minute across the workspace."
+          },
+          "max_active_live_searches": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Maximum active auto and deep searches combined."
+          },
+          "max_active_instant_searches": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Maximum active instant searches."
+          },
+          "max_include_targets": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Maximum distinct targets in include.",
+            "maximum": 25
+          },
+          "max_concurrent_calls_per_search": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Maximum simultaneous calls for one search."
+          },
+          "max_concurrent_calls_per_workspace": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Maximum simultaneous calls across the workspace."
+          },
+          "max_live_dials_per_day": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Daily dial limit in UTC. Null means no daily cap.",
+            "nullable": true
+          },
+          "max_unique_destinations_per_month": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Distinct numbers per UTC month. Null means no monthly cap.",
+            "nullable": true
+          }
+        },
+        "description": "Current plan and limits, independent of the requested date range."
+      },
+      "QuotaUsage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "active_live_searches",
+          "active_instant_searches",
+          "active_live_calls",
+          "day",
+          "month",
+          "daily_live_dials",
+          "monthly_unique_destinations",
+          "monthly_live_dials"
+        ],
+        "properties": {
+          "active_live_searches": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Active auto and deep searches."
+          },
+          "active_instant_searches": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Active instant searches."
+          },
+          "active_live_calls": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Current live calls."
+          },
+          "day": {
+            "type": "string",
+            "description": "Current UTC day.",
+            "format": "date"
+          },
+          "month": {
+            "type": "string",
+            "description": "Current UTC month in YYYY-MM format.",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+          },
+          "daily_live_dials": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Calls dialed today."
+          },
+          "monthly_unique_destinations": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Distinct phone numbers dialed this month."
+          },
+          "monthly_live_dials": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Total calls dialed this month."
+          }
+        },
+        "description": "Current activity and quota counters. Calendar periods use UTC."
+      },
+      "HealthUnavailable": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "releaseReady"
+        ],
+        "properties": {
+          "releaseReady": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "service": {
+            "type": "string",
+            "enum": [
+              "thred-data-backend"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "maintenance",
+              "unavailable"
+            ]
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "production",
+              "staging"
+            ]
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$",
+            "nullable": true
+          },
+          "apiSourceRevision": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$",
+            "nullable": true
+          },
+          "deploymentRevision": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$",
+            "nullable": true
+          }
+        },
+        "description": "Only releaseReady is guaranteed during an outage."
+      },
+      "CallSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "job_id",
+          "status",
+          "to",
+          "created_at",
+          "started_at",
+          "answered_at",
+          "ended_at",
+          "duration",
+          "cancellation_requested",
+          "answered_by",
+          "detected_menus",
+          "content",
+          "evidence",
+          "error"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^call_[a-z0-9-]+$"
+          },
+          "job_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "Parent search ID, or null if unavailable."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "dialing",
+              "in_progress",
+              "processing",
+              "completed",
+              "failed"
+            ]
+          },
+          "to": {
+            "type": "string",
+            "description": "Destination phone number."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "answered_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "ended_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "duration": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "description": "Milliseconds from pickup to hang-up. Zero for a confirmed unanswered call, null when unknown."
+          },
+          "cancellation_requested": {
+            "type": "boolean",
+            "description": "True when Thred has recorded a request to stop the call."
+          },
+          "answered_by": {
+            "$ref": "#/components/schemas/CallAnsweredBy"
+          },
+          "detected_menus": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CallDetectedMenu"
+            }
+          },
+          "content": {
+            "type": "string",
+            "nullable": true,
+            "description": "Extracted answer, if available."
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SearchSourceEvidence"
+            }
+          },
+          "error": {
+            "type": "object",
+            "nullable": true,
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "description": "Call summary without transcript."
       }
     },
     "responses": {
       "BadRequest": {
-        "description": "Invalid JSON, query, options, cursor, webhook, or date range. Inspect error.code and error.message.",
+        "description": "Use valid UTC dates and a range of 1–31 days.",
         "content": {
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "error": {
+                "code": "invalid_request",
+                "message": "Select between 1 and 31 UTC days"
+              }
+            }
+          }
+        },
+        "headers": {
+          "X-Request-ID": {
+            "description": "Server-generated request identifier for correlating this response.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         }
       },
       "Unauthorized": {
-        "description": "Missing, malformed, invalid, revoked, or environment-mismatched bearer API key.",
+        "description": "Supply a valid API key or OAuth access token.",
         "content": {
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/ErrorResponse"
-            }
-          }
-        }
-      },
-      "NotFound": {
-        "description": "No matching search in this key’s workspace, or the endpoint does not exist.",
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/ErrorResponse"
-            }
-          }
-        }
-      },
-      "TooLarge": {
-        "description": "The request body exceeds 64 KiB. Shorten the query or identity details.",
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/ErrorResponse"
-            }
-          }
-        }
-      },
-      "RateLimited": {
-        "description": "A workspace or service backlog safety bound is full. No search or credit hold is created; existing searches continue. Workspace start pacing and occupied call slots alone cause queuing, not this rejection. Honor Retry-After before resubmitting.",
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "error": {
+                "code": "unauthorized",
+                "message": "Invalid or revoked credentials"
+              }
             }
           }
         },
         "headers": {
-          "Retry-After": {
-            "description": "Seconds to wait before another admission attempt.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1
-            }
-          },
-          "X-Thred-Overload-Reason": {
-            "description": "The specific admission safety bound class.",
+          "X-Request-ID": {
+            "description": "Server-generated request identifier for correlating this response.",
             "schema": {
               "type": "string",
-              "enum": [
-                "search_backlog_limit"
-              ]
+              "format": "uuid"
             }
           }
         }
       },
       "Unavailable": {
-        "description": "The service or required environment configuration is unavailable. Codes include calling_unavailable, environment_unavailable, not_configured, and backend_unavailable. Inspect error.code and error.message.",
+        "description": "Service unavailable. Retry later.",
         "content": {
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "error": {
+                "code": "backend_unavailable",
+                "message": "Phone Data is temporarily unavailable."
+              }
             }
           }
         }
@@ -2251,12 +2853,27 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "error": {
+                "code": "internal_error",
+                "message": "Request could not be completed"
+              }
+            }
+          }
+        },
+        "headers": {
+          "X-Request-ID": {
+            "description": "Server-generated request identifier for correlating this response.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         }
       },
       "SearchHttp400": {
-        "description": "Invalid search or call request input (including invalid include, exclude, mode, max_age_hours, min_score, or removed parameters) or unsupported result-pagination parameters. Validation messages identify the field to correct.",
+        "description": "Invalid input or an unsupported pagination parameter.",
         "x-error-codes": [
           "invalid_request",
           "unsupported_parameter"
@@ -2285,10 +2902,19 @@
               }
             }
           }
+        },
+        "headers": {
+          "X-Request-ID": {
+            "description": "Server-generated request identifier for correlating this response.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
         }
       },
       "SearchHttp401": {
-        "description": "A valid API key is required.",
+        "description": "Supply a valid API key or OAuth access token.",
         "x-error-codes": [
           "unauthorized"
         ],
@@ -2306,6 +2932,15 @@
                   }
                 }
               }
+            }
+          }
+        },
+        "headers": {
+          "X-Request-ID": {
+            "description": "Server-generated request identifier for correlating this response.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         }
@@ -2331,10 +2966,19 @@
               }
             }
           }
+        },
+        "headers": {
+          "X-Request-ID": {
+            "description": "Server-generated request identifier for correlating this response.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
         }
       },
       "SearchHttp403": {
-        "description": "The requested action is not permitted.",
+        "description": "Check mode access, restrictions on the destination and the plan’s max_include_targets limit.",
         "x-error-codes": [
           "forbidden"
         ],
@@ -2352,6 +2996,15 @@
                   }
                 }
               }
+            }
+          }
+        },
+        "headers": {
+          "X-Request-ID": {
+            "description": "Server-generated request identifier for correlating this response.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         }
@@ -2377,6 +3030,15 @@
               }
             }
           }
+        },
+        "headers": {
+          "X-Request-ID": {
+            "description": "Server-generated request identifier for correlating this response.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
         }
       },
       "SearchHttp409": {
@@ -2398,6 +3060,15 @@
                   }
                 }
               }
+            }
+          }
+        },
+        "headers": {
+          "X-Request-ID": {
+            "description": "Server-generated request identifier for correlating this response.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         }
@@ -2426,7 +3097,7 @@
         }
       },
       "SearchHttp429": {
-        "description": "A workspace or service backlog safety bound is full. No search or credit hold is created; existing searches continue. Workspace start pacing and occupied call slots alone cause queuing, not this rejection. Honor Retry-After before resubmitting.",
+        "description": "The workspace has reached an active search limit, a usage quota or available capacity. Follow Retry-After when present.",
         "x-error-codes": [
           "rate_limited"
         ],
@@ -2448,26 +3119,24 @@
           }
         },
         "headers": {
+          "X-Request-ID": {
+            "description": "Server-generated request identifier for correlating this response.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
           "Retry-After": {
-            "description": "Seconds to wait before another admission attempt.",
+            "description": "Seconds to wait before retrying, when supplied.",
             "schema": {
               "type": "integer",
               "minimum": 1
-            }
-          },
-          "X-Thred-Overload-Reason": {
-            "description": "The specific admission safety bound class.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "search_backlog_limit"
-              ]
             }
           }
         }
       },
       "SearchHttp503": {
-        "description": "Search is unavailable because of service connectivity, configuration or reconciliation. Detailed causes remain internal.",
+        "description": "Service unavailable. Retry later.",
         "x-error-codes": [
           "service_unavailable"
         ],
@@ -2485,6 +3154,15 @@
                   }
                 }
               }
+            }
+          }
+        },
+        "headers": {
+          "X-Request-ID": {
+            "description": "Server-generated request identifier for correlating this response.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         }
@@ -2508,6 +3186,15 @@
                   }
                 }
               }
+            }
+          }
+        },
+        "headers": {
+          "X-Request-ID": {
+            "description": "Server-generated request identifier for correlating this response.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         }

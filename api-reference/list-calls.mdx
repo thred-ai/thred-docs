@@ -1,17 +1,21 @@
 ---
 title: "List calls"
 openapi: "api-reference/openapi.json GET /v1/calls"
-"og:image": "https://www.thred.dev/images/og/api-reference/get-search.png"
+"og:image": "https://www.thred.dev/images/og/api-reference/list-calls.png"
 "og:image:alt": "Thred documentation: List calls"
 "twitter:image:alt": "Thred documentation: List calls"
 ---
 
-List active or recent calls in your workspace using `GET /v1/calls`.
+Use `job_id` with the `sch_` ID from [Create a search](/api-reference/create-search) to see calls for one search. Omit it for recent calls across your workspace.
 
-Use query parameters to narrow results:
+To see which calls are still active, replace the search ID in this request.
 
-- `status`: `"active"` (`queued`, `dialing`, `in_progress`, `processing`) or `"all"` (default).
-- `job_id`: filter to calls belonging to a specific [search](/api-reference/get-search) (`sch_…`).
-- `limit`: maximum calls returned (`1`–`50`, default `20`).
+```http
+GET /v1/calls?job_id=sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f&status=active
+```
 
-Each item includes its `call_` ID, `job_id`, live `status`, destination number `to`, timing, `answered_by`, `detected_menus`, and extracted `content` once post-processing finishes. Pass a call's `id` to [Get a call](/api-reference/get-call) for its live transcript or [Cancel a call](/api-reference/cancel-call) to stop it and trigger post-processing.
+`status=active` includes `queued`, `dialing`, `in_progress` and `processing`. The default is `all`. Set `limit` from 1 to 50, or omit it for up to 20 calls.
+
+Thred checks the 100 most recent workspace calls or the first 100 ranked items in the search, then applies the status filter and limit. An empty result returns `{"calls":[]}`.
+
+Each item is a summary. Use its `call_` ID to [read the transcript](/api-reference/get-call) or [stop that call](/api-reference/cancel-call).

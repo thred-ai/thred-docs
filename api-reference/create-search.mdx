@@ -6,37 +6,48 @@ openapi: "api-reference/openapi.json POST /v1/search"
 "twitter:image:alt": "Thred documentation: Create a search"
 ---
 
-Send a `query` with a `results` count (`1`–`10`) for automatic source discovery, or steer discovery with `include` (`1`–`25` targets) and `exclude` (`1`–`50` targets).
+Send a `query` of up to 8,000 characters and choose `results` (1–10) or `include`. A new search returns HTTP `202` with `status: "running"`. Save the `sch_` ID to [get the answers](/api-reference/get-search) or [receive them by webhook](/guides/webhooks).
 
-## Targeting (`include` and `exclude`)
+## Choose a mode
 
-- **`include` (1–25 targets):** Guarantee specific businesses are evaluated in your search. Each entry can be a string (business name, domain, or US/Canada phone number) or a structured direct-phone object `{ phone, name?, address?, url? }`. If `results` is omitted when `include` is provided, Thred targets exactly the deduplicated `include` count (no extra discovery). If `results` is greater than the `include` count, Thred discovers additional matching businesses to fill the remaining slots.
-- **`exclude` (1–50 entries):** Skip specific business names, domains, or phone numbers from both knowledge-index lookup and live discovery.
+The default can place real calls and [use credits](/guides/pricing-and-queues).
 
-Questions adapt to the answers. If a requested option is unavailable, Thred can ask about useful alternatives. Include firm limits in your query, such as "only on Friday," to keep follow-ups within those limits. For phone-line observation queries (such as checking which businesses answer with an IVR menu or AI voice agent), Thred automatically captures menus and closes politely without asking staff about their own phone system.
+| Mode | How Thred searches |
+| --- | --- |
+| `auto` (default) | Checks previous answers and can call for missing details. |
+| `instant` | Searches previous calls only. No match means `no_results`. |
+| `deep` | Makes fresh calls and asks follow-up questions. |
 
-A new search returns HTTP `202` with `status: "running"` and a `sch_` search ID. Use that ID to [read the answers](/api-reference/get-search).
+Use `max_age_hours` (1–8,760) to limit the age of previous answers. Omit it for no age limit. Zero forces live calls in `auto` and returns HTTP `400` in `instant`. In `deep`, a valid value has no effect.
 
-`results` limits how many returned records a search targets; it does not guarantee that many answers. Only sources with supported answers appear in the response's `records` array.
+Check [`deep_mode_enabled`](/api-reference/authentication) before using `deep` or live-only `auto`.
 
-## Execution modes (`mode`)
+## Choose businesses
 
-Use `mode` to choose the latency-versus-depth tradeoff (`"auto"` is the default and is equivalent to omitting `mode`):
+Give a `location` with country (`US` or `CA`) and an optional city and region. Put constraints like “pickup today only” in the question.
 
-| Mode | Strategy | Discovery & calling | Replacements | Search deadline | Credit hold |
-| --- | --- | --- | --- | --- | --- |
-| `instant` | Verified knowledge index only (~2–5s) | Zero live discovery, zero live phone calls, no caller-number requirement unless `identity`/`identityId` is explicitly supplied | `0` | 2 hours | `results × 20` credits |
-| `auto` *(default)* | Balanced index-first + live calls | Exact remaining live slots, up to 300s per call | Up to `1` per discovered slot | 2 hours | `results × 50` credits |
-| `deep` | Rich follow-up details and persistence | Deep question plan with enrichment follow-ups, 300s per-call cap | Up to `3` per discovered slot (never redials a tried number) | 2 hours | `results × 50` credits |
+- `include` targets 1–25 names, domains or eligible US or Canadian phone numbers, subject to [workspace limits](/api-reference/authentication).
+- `exclude` skips 1–50 names, domains or numbers in previous calls and live discovery. A direct number cannot appear in both lists.
+- `ignoreClosed` defaults to `true`. Thred skips businesses that appear closed or about to close during discovery and replacements. Explicit targets and phone-line checks are exceptions. Set it to `false` to allow closed businesses, with open ones first. It has no effect in `instant`.
 
-In `instant` mode, if zero verified indexed answers match, the search settles as `status: "failed"` with `error.code: "no_results"` and releases the full hold.
+<AccordionGroup>
+  <Accordion title="How many results can I request?">
+    Omit `results` with `include` to target only the distinct entries. A count must cover every distinct entry. Ask for more to discover additional businesses.
 
-## Freshness (`max_age_hours`) and quality (`min_score`)
+    The maximum is **25 total**. Subtract the distinct direct numbers from `results`. The remainder must be **10 or fewer**. Names and domains use discovery slots. Two direct numbers allow up to 12 results. Eleven names exceed the discovery limit.
+  </Accordion>
+  <Accordion title="How do I specify a branch or caller?">
+    Text entries allow up to 200 characters after trimming. To reach a specific branch, supply an object with `phone` and optional `name`, `address` and `url`. Names and addresses allow up to 500 characters each.
 
-Set `max_age_hours` (integer `0`–`8760`) to bound how old indexed observations may be at search acceptance. Use `max_age_hours: 0` to require fresh live phone calls (cannot be combined with `mode: "instant"`, which returns HTTP `400` `invalid_request`). Omit `max_age_hours` for no age limit.
+    Thred chooses the caller automatically. To [customize the caller](/guides/identities), supply either `identity` or `identityId`, never both.
+  </Accordion>
+  <Accordion title="How are answers filtered or replaced?">
+    Use `min_score` (0–1, up to three decimal places). A positive threshold also excludes unscored answers. Filtered answers cost nothing and trigger no `search.result` webhook.
 
-Set `min_score` (0–1) to receive only records at or above that [score](/api-reference/get-search). Answers below it are left out of `records`, send no `search.result` webhook and cost nothing. For discovery searches, Thred may call a replacement source in their place (within the mode's replacement limit).
+    `results` caps returned records. You may get fewer answers, and Thred may try more businesses. Each eligible discovery slot allows one replacement in `auto` or up to three in `deep`. Direct numbers and include-only searches have no replacements.
+  </Accordion>
+</AccordionGroup>
 
-Omit `identity` and `identityId` to use Thred's automatic **rotating identity proxy** (recommended—matches local caller numbers, rotates across our managed caller pool, and generates natural caller personas with zero setup). Only pass a custom `identityId` or inline `identity` when a workflow explicitly requires a fixed persona or beneficiary—see [Identities](/guides/identities).
+## Retry a timed-out request
 
-Searches may wait in a queue and have a **2-hour deadline** from acceptance. See [Pricing and limits](/guides/pricing-and-queues) for details and [Search errors](/guides/errors) for request failures.
+Send a unique `Idempotency-Key` header on the first request (1–200 printable ASCII characters without spaces). Retry with the same key and parameters to get the current snapshot with HTTP `202`, even after completion. Reusing the key in the same workspace with different parameters returns [HTTP `409`](/guides/errors).

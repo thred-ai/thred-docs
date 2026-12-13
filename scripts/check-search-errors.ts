@@ -1,7 +1,10 @@
 /** Offline catalog/OpenAPI/documentation parity audit. No API or provider calls. */
 import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { isDeepStrictEqual } from "node:util";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
+import Ajv from "ajv";
+import addFormats from "ajv-formats";
 import { parse as parseYaml } from "yaml";
 import { SEARCH_ERROR_CATALOG } from "../../thred-search/apps/backend/src/search-errors";
 
@@ -12,46 +15,128 @@ const schemas = document.components.schemas;
 type Scope = "request" | "search" | "source";
 const catalog: Record<string, Partial<Record<Scope, { message: string; status?: number }>>> = SEARCH_ERROR_CATALOG;
 const codes = (scope: Scope) => Object.keys(catalog).filter(code => catalog[code][scope]);
-const same = (left: string[], right: string[]) => JSON.stringify([...left].sort()) === JSON.stringify([...right].sort());
+const same = (left: (string | null)[], right: (string | null)[]) => isDeepStrictEqual([...left].sort(), [...right].sort());
 function ensure(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
 }
 
+type JsonObject = Record<string, any>;
+function dereference(value: JsonObject): JsonObject {
+  ensure(value, "Missing referenced OpenAPI object");
+  if (!value.$ref) return value;
+  ensure(value.$ref.startsWith("#/"), `Expected a local reference: ${value.$ref}`);
+  let target = document;
+  for (const key of value.$ref.slice(2).split("/")) target = target?.[key.replaceAll("~1", "/").replaceAll("~0", "~")];
+  ensure(target !== undefined, `Broken OpenAPI reference: ${value.$ref}`);
+  return target;
+}
+
+// OpenAPI 3.0 adds keywords such as "example" to JSON Schema. Ajv handles nullable.
+const ajv = new Ajv({ strict: false, multipleOfPrecision: 9, allErrors: true });
+addFormats(ajv);
+let checkedExamples = 0;
+function checkExamples(media: JsonObject, label: string): JsonObject[] {
+  ensure(media?.schema, `${label}: missing JSON schema`);
+  const values = "example" in media ? [media.example] :
+    Object.values<JsonObject>(media.examples ?? {}).map(example => dereference(example).value);
+  ensure(values.length > 0, `${label}: missing example`);
+  const validate = ajv.compile({ components: { schemas }, ...media.schema });
+  for (const [index, value] of values.entries()) {
+    ensure(validate(value), `${label}, example ${index + 1}: ${ajv.errorsText(validate.errors)}`);
+    checkedExamples++;
+  }
+  return values;
+}
+
 const expectedOperations = {
-  "api-reference/create-search.mdx": "POST /v1/search",
-  "api-reference/get-search.mdx": "GET /v1/search/{id}",
-  "api-reference/cancel-search.mdx": "POST /v1/search/{id}/cancel",
-  "api-reference/list-calls.mdx": "GET /v1/calls",
-  "api-reference/get-call.mdx": "GET /v1/calls/{id}",
-  "api-reference/cancel-call.mdx": "POST /v1/calls/{id}/cancel",
-  "api-reference/authentication.mdx": "GET /v1/auth/me",
-  "api-reference/get-usage.mdx": "GET /v1/usage",
-  "api-reference/health.mdx": "GET /v1/health",
-};
-const expectedPaths = Object.values(expectedOperations).map(operation => operation.split(" ")[1]);
+  "api-reference/create-search.mdx": ["POST /v1/search", "Search", [202, 400, 401, 402, 403, 404, 409, 413, 429, 500, 503]],
+  "api-reference/get-search.mdx": ["GET /v1/search/{id}", "Search", [200, 400, 401, 404, 500, 503]],
+  "api-reference/cancel-search.mdx": ["POST /v1/search/{id}/cancel", "Search", [202, 401, 404, 413, 500, 503]],
+  "api-reference/list-calls.mdx": ["GET /v1/calls", "CallList", [200, 400, 401, 404, 500, 503]],
+  "api-reference/get-call.mdx": ["GET /v1/calls/{id}", "Call", [200, 401, 404, 500, 503]],
+  "api-reference/cancel-call.mdx": ["POST /v1/calls/{id}/cancel", "Call", [202, 401, 404, 413, 500, 503]],
+  "api-reference/authentication.mdx": ["GET /v1/auth/me", "ApiKeyIdentity", [200, 401, 500, 503]],
+  "api-reference/get-usage.mdx": ["GET /v1/usage", "Usage", [200, 400, 401, 500, 503]],
+  "api-reference/health.mdx": ["GET /v1/health", "Health", [200, 503]],
+} as const;
+const expectedRoutes = Object.values(expectedOperations).map(([route]) => route);
+const expectedPaths = expectedRoutes.map(route => route.split(" ")[1]);
 const httpMethods = new Set(["get", "put", "post", "delete", "options", "head", "patch", "trace"]);
 const operations = Object.entries(document.paths).flatMap(([path, methods]) =>
   Object.keys(methods as object).filter(method => httpMethods.has(method)).map(method => `${method.toUpperCase()} ${path}`),
 );
 ensure(same(Object.keys(document.paths), expectedPaths), "Exact nine versioned public paths");
-ensure(same(operations, Object.values(expectedOperations)), "Exact nine public method/path operations");
+ensure(same(operations, expectedRoutes), "Exact nine public method/path operations");
 ensure(document.servers.length === 1 && document.servers[0].url === "https://api.thred.dev", "Origin-only public API server");
+const auth = document.components.securitySchemes.bearerAuth;
+ensure(auth?.type === "http" && auth.scheme === "bearer", "Bearer token security scheme");
 
+function pageMetadata(path: string, source: string) {
+  const frontmatter = source.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  ensure(frontmatter, `${path}: missing frontmatter`);
+  const metadata = parseYaml(frontmatter[1]);
+  ensure(metadata?.title, `${path}: missing page title`);
+  return metadata;
+}
 const bindings: Record<string, string> = {};
 for (const name of readdirSync(resolve(root, "api-reference")).filter(name => name.endsWith(".mdx"))) {
   const path = `api-reference/${name}`;
-  const frontmatter = read(path).match(/^---\r?\n([\s\S]*?)\r?\n---/);
-  ensure(frontmatter, `${path}: missing frontmatter`);
-  const metadata = parseYaml(frontmatter[1]);
+  const metadata = pageMetadata(path, read(path));
   if (metadata.openapi !== undefined) bindings[path] = metadata.openapi;
 }
 ensure(same(Object.keys(bindings), Object.keys(expectedOperations)), "Exact nine MDX operation pages");
-for (const [path, operation] of Object.entries(expectedOperations)) {
+for (const [path, [operation]] of Object.entries(expectedOperations)) {
   ensure(bindings[path] === `api-reference/openapi.json ${operation}`, `${path}: canonical MDX operation binding`);
 }
-const isSearchPath = (path: string) => path === "/v1/search" || path.startsWith("/v1/search/");
-const isCallPath = (path: string) => path === "/v1/calls" || path.startsWith("/v1/calls/");
-const isJobPath = (path: string) => isSearchPath(path) || isCallPath(path);
+
+// Keep the field inventories independent of the examples. Both can drift together.
+function exactFields(schema: JsonObject, label: string, fields: string[]) {
+  const { properties, required, additionalProperties } = dereference(schema);
+  ensure(additionalProperties === false && same(Object.keys(properties), fields) && same(required ?? [], fields),
+    `${label}: expected exactly ${fields.join(", ")} as required fields`);
+  return properties;
+}
+
+const limits = [
+  "searches_per_minute", "max_active_live_searches", "max_active_instant_searches", "max_include_targets",
+  "max_concurrent_calls_per_search", "max_concurrent_calls_per_workspace", "max_live_dials_per_day", "max_unique_destinations_per_month",
+];
+const counters = [
+  "active_live_searches", "active_instant_searches", "active_live_calls", "day", "month",
+  "daily_live_dials", "monthly_unique_destinations", "monthly_live_dials",
+];
+const account = exactFields(schemas.ApiKeyIdentity, "Account", ["workspace_id", "key_id", "plan_id", "deep_mode_enabled", "limits", "usage"]);
+const accountLimits = exactFields(account.limits, "Account limits", limits);
+exactFields(account.usage, "Account usage", counters);
+const usage = exactFields(schemas.Usage, "Usage", [
+  "from", "to", "timezone", "call_outcome_policy", "call_outcomes_status", "attribution", "billing_status",
+  "billed_ms", "record_billing", "tier_limits", "quota_usage", "data",
+]);
+exactFields(usage.record_billing, "Record billing", ["enabled", "currency", "unit", "billable_records", "billed_minor", "attribution"]);
+const tierLimits = exactFields(usage.tier_limits, "Tier limits", ["plan_id", "deep_mode_enabled", ...limits]);
+for (const fields of [accountLimits, tierLimits]) {
+  ensure(fields.max_live_dials_per_day.nullable && fields.max_unique_destinations_per_month.nullable, "Nullable workspace quotas");
+}
+exactFields(usage.quota_usage, "Quota usage", counters);
+const daily = exactFields(usage.data.items, "Daily usage", [
+  "day", "searches", "attempted_calls", "answered_calls", "billable_records", "billed_minor", "requested",
+  "call_outcomes_status", "completed", "failed", "elapsed_job_ms",
+]);
+ensure(usage.data.minItems === 1 && usage.data.maxItems === 31, "Usage range of 1–31 days");
+ensure(daily.completed.nullable && daily.failed.nullable, "Unavailable daily outcomes can be null");
+exactFields(schemas.Health, "Health", ["service", "status", "environment", "releaseReady", "revision", "apiSourceRevision", "deploymentRevision"]);
+
+const callFields = [
+  "id", "job_id", "status", "to", "created_at", "started_at", "answered_at", "ended_at", "duration",
+  "cancellation_requested", "answered_by", "detected_menus", "content", "evidence", "error",
+];
+const list = exactFields(schemas.CallList, "Call list", ["calls"]);
+const summary = exactFields(list.calls.items, "Call summary", callFields);
+exactFields(schemas.Call, "Call detail", [...callFields, "transcript"]);
+ensure(summary.id.pattern === schemas.Call.properties.id.pattern, "Consistent call IDs in list and detail");
+const limit = document.paths["/v1/calls"].get.parameters.find((p: JsonObject) => p.name === "limit");
+ensure(limit?.schema.minimum === 1 && limit.schema.maximum === 50, "Call page size of 1–50");
+ensure(schemas.CallAnsweredBy.nullable && same(schemas.CallAnsweredBy.enum, ["human", "ivr", "ai_agent", "voicemail", "no_answer", "busy", "failed", null]), "Exact nullable CallAnsweredBy enum");
 
 for (const [scope, name] of [["request", "SearchRequestError"], ["search", "SearchOutcomeError"], ["source", "SourceError"]] as const) {
   const schema = schemas[name];
@@ -63,23 +148,32 @@ for (const [scope, name] of [["request", "SearchRequestError"], ["search", "Sear
 ensure(schemas.Search.properties.error.$ref === "#/components/schemas/SearchOutcomeError", "Search outcome error reference");
 ensure(!("error" in schemas.SearchRecord.properties) && schemas.SourceError.deprecated === true, "Source errors are legacy delivery metadata only");
 
-const searchRequestFields = ["query", "results", "mode", "max_age_hours", "include", "exclude", "min_score", "identity", "identityId", "webhook_id"];
+const searchRequestFields = ["query", "location", "results", "mode", "max_age_hours", "ignoreClosed", "include", "exclude", "min_score", "identity", "identityId", "webhook_id"];
 ensure(same(Object.keys(schemas.SearchRequest.properties), searchRequestFields) && schemas.SearchRequest.additionalProperties === false, "Exact SearchRequest properties");
 ensure(same(schemas.SearchRequest.required, ["query"]), "Required SearchRequest fields");
 ensure(!("sources" in schemas.SearchRequest.properties), "Legacy sources removed from SearchRequest");
 ensure(same(schemas.SearchRequest.properties.mode.enum, ["instant", "auto", "deep"]), "Exact 3 SearchRequest execution modes");
-ensure(schemas.SearchRequest.properties.results.maximum === 25 && !("records" in schemas.SearchRequest.properties), "Numeric request results max 25 with include");
-ensure(schemas.SearchRequest.properties.include.maxItems === 25 && schemas.SearchRequest.properties.exclude.maxItems === 50, "Include/exclude bounds");
+ensure(schemas.SearchRequest.properties.ignoreClosed.type === "boolean" && schemas.SearchRequest.properties.ignoreClosed.default === true, "SearchRequest ignoreClosed boolean default true");
+ensure(schemas.SearchRequest.properties.location.$ref === "#/components/schemas/SearchLocation" && schemas.SearchLocation.additionalProperties === false, "SearchLocation exact schema");
+const { country, city, region } = schemas.SearchLocation.properties;
+ensure(same(country.enum, ["US", "CA"]) && city.maxLength === 120 && region.maxLength === 100, "Search location bounds");
+const { query, results, include, exclude, max_age_hours, min_score } = schemas.SearchRequest.properties;
+ensure(query.minLength === 1 && query.maxLength === 8000, "Search query length");
+ensure(results.type === "integer" && results.minimum === 1 && results.maximum === 25, "Numeric request results range with include");
+ensure(include.minItems === 1 && include.maxItems === 25 && exclude.maxItems === 50, "Include/exclude bounds");
+const includeText = dereference(include.items).oneOf.find((entry: JsonObject) => entry.type === "string");
+ensure([includeText, exclude.items].every(item => item?.minLength === 1 && item.maxLength === 200), "Text targets must be 1–200 characters");
+ensure(max_age_hours.type === "integer" && max_age_hours.minimum === 0 && max_age_hours.maximum === 8760, "Freshness range");
+ensure(min_score.minimum === 0 && min_score.maximum === 1 && min_score.multipleOf === 0.001, "Minimum score range and precision");
 
 ensure(schemas.Search.properties.records.type === "array" && !("results" in schemas.Search.properties), "Response records has no results alias");
 ensure(same(Object.keys(schemas.Search.properties), ["id", "status", "timestamp", "duration", "records", "error"]), "Exact search snapshot fields");
 ensure(same(schemas.Search.required, ["id", "status", "timestamp", "duration", "records"]), "Required search timing fields");
-ensure(same(schemas.Search.properties.status.enum, ["running", "completed", "failed"]), "Execution-only search statuses");
+ensure(same(schemas.Search.properties.status.enum, ["running", "completed", "failed"]), "Three public search statuses");
 ensure(!codes("search").includes("no_usable_answer") && codes("source").includes("no_usable_answer"), "No usable answer is source-only");
 ensure(schemas.Search.properties.id.pattern === "^sch_[a-z0-9-]+$", "Canonical search ID prefix");
 ensure(schemas.SearchRecord.properties.id.pattern === "^rcd_[a-z0-9_-]+$", "Canonical record ID prefix");
 ensure(schemas.Call.properties.id.pattern === "^call_[a-z0-9-]+$", "Canonical call ID prefix");
-ensure(same(schemas.CallAnsweredBy.enum, ["human", "ivr", "ai_agent", "voicemail", "no_answer", "busy", "failed"]), "Exact CallAnsweredBy enum");
 ensure(schemas.Search.properties.timestamp.format === "date-time", "Acceptance timestamp format");
 ensure(schemas.Search.properties.duration.nullable && schemas.Search.properties.duration.minimum === 0, "Nullable elapsed search duration");
 ensure(same(Object.keys(schemas.SearchRecord.properties), ["id", "score", "cost_minor", "source", "content"]), "Exact five SearchRecord properties");
@@ -96,16 +190,19 @@ ensure(same(Object.keys(schemas.SearchCallMetadata.properties), ["duration", "pl
 ensure(schemas.SearchCallMetadata.properties.duration.nullable && schemas.SearchCallMetadata.properties.duration.minimum === 0, "Nullable connected duration");
 ensure(schemas.SearchCallMetadata.properties.placed_at.nullable && schemas.SearchCallMetadata.properties.placed_at.format === "date-time", "Nullable placement");
 ensure(!schemas.SearchCallMetadata.properties.picked_up_at.nullable && schemas.SearchCallMetadata.properties.picked_up_at.format === "date-time", "Optional nonnull pickup");
-for (const name of ["Search", "SearchRecord", "SearchSource", "SearchSourceDetails", "SearchSourceEvidence", "SearchCallMetadata", "Call", "CallList", "CallTranscriptSegment", "CallDetectedMenu", "CallDetectedMenuOption"]) {
+for (const name of ["Search", "SearchRecord", "SearchSource", "SearchSourceDetails", "SearchSourceEvidence", "SearchCallMetadata", "CallTranscriptSegment", "CallDetectedMenu", "CallDetectedMenuOption"]) {
   ensure(schemas[name].additionalProperties === false, `${name}: exact schema`);
 }
 
+const retryHeaders = document.components.responses.SearchHttp429.headers;
+ensure(retryHeaders["Retry-After"] && !("X-Thred-Overload-Reason" in retryHeaders), "Public rate limit headers");
 const statuses = [...new Set(codes("request").map(code => catalog[code].request!.status!))];
 for (const status of statuses) {
   const response = document.components.responses[`SearchHttp${status}`];
   const expected = codes("request").filter(code => catalog[code].request!.status === status);
   ensure(same(response["x-error-codes"], expected), `HTTP ${status}: code mapping`);
   ensure(response.content["application/json"].schema.$ref === "#/components/schemas/SearchRequestErrorResponse", `HTTP ${status}: request error schema`);
+  checkExamples(response.content["application/json"], `HTTP ${status} catalog`);
   for (const code of expected) {
     const error = response.content["application/json"].examples[code].value.error;
     ensure(error.code === code && error.message === catalog[code].request!.message, `HTTP ${status}: canonical example for ${code}`);
@@ -123,13 +220,11 @@ function walk(value: unknown) {
   if (Array.isArray(value)) { value.forEach(walk); return; }
   if (!value || typeof value !== "object") return;
   const object = value as Record<string, any>;
-  if (typeof object.query === "string" && typeof object.results === "number") {
+  if (typeof object.query === "string") {
     ensure(Object.keys(object).every(key => searchRequestFields.includes(key)), "Example exact Search request fields");
   }
-  if (typeof object.$ref === "string" && object.$ref.startsWith("#/")) {
-    let target: any = document;
-    for (const key of object.$ref.slice(2).split("/")) target = target?.[key.replaceAll("~1", "/").replaceAll("~0", "~")];
-    ensure(target !== undefined, `Broken OpenAPI reference: ${object.$ref}`);
+  if (typeof object.$ref === "string") {
+    dereference(object);
     refs++;
   }
   const snapshot = typeof object.id === "string" && (Array.isArray(object.records) || Array.isArray(object.results));
@@ -149,6 +244,9 @@ function walk(value: unknown) {
       ensure(!object.error, "Running/completed job must not include a job-level error");
     }
     if (object.status === "completed") ensure(object.records.length > 0, "Completed job requires records");
+    const records: JsonObject[] = object.records;
+    ensure(new Set(records.map(record => record.id)).size === records.length, "Duplicate record IDs in snapshot");
+    ensure(records.every((record, i) => i === 0 || (records[i - 1].score ?? -1) >= (record.score ?? -1)), "Records must be sorted by score, unscored last");
   }
   if (source) {
     ensure(new RegExp(schemas.SearchRecord.properties.id.pattern).test(object.id), "Example valid canonical record ID");
@@ -181,24 +279,63 @@ function walk(value: unknown) {
 }
 walk(document);
 
-for (const [path, methods] of Object.entries(document.paths) as [string, Record<string, any>][]) {
-  for (const operation of Object.values(methods)) {
-    if (isSearchPath(path)) for (const parameter of operation.parameters ?? []) {
-      if (parameter.in !== "path" || parameter.name !== "id") continue;
-      ensure(parameter.schema.pattern === "^(sch_|search_)[a-z0-9-]+$", `${path}: canonical ID and legacy alias input`);
-      ensure(typeof parameter.example === "string" && new RegExp(schemas.Search.properties.id.pattern).test(parameter.example), `${path}: canonical path example`);
-    }
-    if (isCallPath(path)) for (const parameter of operation.parameters ?? []) {
-      if (parameter.in !== "path" || parameter.name !== "id") continue;
-      ensure(parameter.schema.pattern === "^call_[a-z0-9-]+$", `${path}: canonical call_ ID input`);
-      ensure(typeof parameter.example === "string" && new RegExp(schemas.Call.properties.id.pattern).test(parameter.example), `${path}: canonical call_ path example`);
-    }
-    for (const [status, response] of Object.entries(operation.responses ?? {}) as [string, any][]) {
-      if (Number(status) < 400) continue;
-      if (isJobPath(path)) ensure(response.$ref === `#/components/responses/SearchHttp${status}`, `${path}: scoped HTTP ${status} response`);
-      else ensure(!String(response.$ref).includes("SearchHttp"), `${path}: unrelated error contract changed`);
+const create = document.paths["/v1/search"].post;
+const key = create.parameters?.find((p: JsonObject) => p.in === "header" && p.name === "Idempotency-Key");
+ensure(key && !key.required && key.schema.minLength === 1 && key.schema.maxLength === 200, "Optional Idempotency-Key of 1–200 characters");
+const request = create.requestBody.content["application/json"];
+ensure(request.schema.$ref === "#/components/schemas/SearchRequest", "POST search request schema");
+const [firstRequest] = checkExamples(request, "POST /v1/search request");
+const primary: Record<string, JsonObject> = {};
+for (const [route, schemaName, httpStatuses] of Object.values(expectedOperations)) {
+  const [method, path] = route.split(" ");
+  const operation = document.paths[path][method.toLowerCase()];
+  ensure(same(Object.keys(operation.responses), httpStatuses.map(String)), route + ": HTTP response statuses");
+  const security = operation.security ?? document.security;
+  ensure(isDeepStrictEqual(security, schemaName === "Health" ? [] : [{ bearerAuth: [] }]), `${route}: authentication`);
+  const success = method === "POST" ? 202 : 200;
+  ensure(operation.responses[success], `${route}: missing HTTP ${success} response`);
+  if (schemaName !== "Health") {
+    ensure(operation.responses[success].headers?.["X-Request-ID"], route + ": correlation ID header");
+  }
+  const media = dereference(operation.responses[success]).content["application/json"];
+  ensure(media.schema.$ref === `#/components/schemas/${schemaName}`, `${route}: expected HTTP ${success} ${schemaName}`);
+  primary[route] = checkExamples(media, `${route} HTTP ${success}`)[0];
+  if (path.includes("{id}")) {
+    const id = operation.parameters?.find((p: JsonObject) => p.in === "path" && p.name === "id");
+    const pattern = schemaName === "Search" ? "^(sch_|search_)[a-z0-9-]+$" : "^call_[a-z0-9-]+$";
+    ensure(id?.required && id.schema.pattern === pattern, `${route}: ID input pattern`);
+    ensure(id.example === primary[route].id, `${route}: path ID must match first response example`);
+  }
+  for (const [status, response] of Object.entries<JsonObject>(operation.responses)) {
+    if (Number(status) < 400) continue;
+    if (["Search", "Call", "CallList"].includes(schemaName)) {
+      if (status === "400" && !response.$ref) {
+        const errorMedia = response.content["application/json"];
+        ensure(errorMedia.schema.$ref === "#/components/schemas/SearchRequestErrorResponse", `${route}: HTTP 400 error envelope`);
+        for (const { error } of checkExamples(errorMedia, `${route} HTTP 400`)) {
+          ensure(catalog[error.code]?.request?.status === 400, `${route}: invalid HTTP 400 example code`);
+        }
+      } else {
+        ensure(response.$ref === `#/components/responses/SearchHttp${status}`, `${route}: scoped HTTP ${status} response`);
+      }
+    } else {
+      ensure(!String(response.$ref).includes("SearchHttp"), `${route}: unrelated error contract changed`);
+      checkExamples(dereference(response).content["application/json"], `${route} HTTP ${status}`);
     }
   }
+}
+
+const quickstart = read("quickstart.mdx");
+const body = quickstart.match(/(?:-d|--data(?:-raw)?)\s+'([^']+)'/)?.[1];
+ensure(body && isDeepStrictEqual(JSON.parse(body), firstRequest), "Quickstart POST must match the first request example");
+const snapshotsInGuide = [...quickstart.matchAll(/^[ \t]*```json[^\n]*\n([\s\S]*?)\r?\n[ \t]*```/gm)].map(match => JSON.parse(match[1]));
+const accepted = primary["POST /v1/search"];
+const completed = primary["GET /v1/search/{id}"];
+ensure(accepted.status === "running" && completed.status === "completed" && accepted.id === completed.id && accepted.timestamp === completed.timestamp,
+  "Quickstart must follow one search from acceptance to completion");
+ensure(quickstart.includes('THRED_SEARCH_ID="' + accepted.id + '"'), "Quickstart read must use the accepted ID");
+for (const expected of [accepted, completed]) {
+  ensure(snapshotsInGuide.some(value => isDeepStrictEqual(value, expected)), `Quickstart must match the full ${expected.status} snapshot`);
 }
 
 const guide = read("guides/errors.mdx");
@@ -211,38 +348,29 @@ for (const [scope, heading] of [["request", "## Request errors"], ["search", "##
     ensure(catalog[match[1]].request!.status === Number(match[2]), `${match[1]}: guide HTTP mapping`);
   }
 }
-const documents = [
-  "introduction.mdx",
-  "quickstart.mdx",
-  "guides/errors.mdx",
-  "guides/identities.mdx",
-  "guides/webhooks.mdx",
-  "guides/pricing-and-queues.mdx",
-  "guides/mcp-server.mdx",
-  "api-reference/create-search.mdx",
-  "api-reference/get-search.mdx",
-  "api-reference/cancel-search.mdx",
-  "api-reference/list-calls.mdx",
-  "api-reference/get-call.mdx",
-  "api-reference/cancel-call.mdx",
-];
+const groups: { pages: string[] }[] = JSON.parse(read("docs.json")).navigation.groups;
+const documents = groups.flatMap(group => group.pages.map(page => `${page}.mdx`));
+for (const page of [
+  "introduction.mdx", "quickstart.mdx", "guides/what-you-can-build.mdx", "guides/mcp-server.mdx",
+  "guides/errors.mdx", "guides/identities.mdx", "guides/webhooks.mdx", "guides/pricing-and-queues.mdx",
+  ...Object.keys(expectedOperations),
+]) {
+  ensure(documents.includes(page), `Navigation missing ${page}`);
+}
 let links = 0;
 for (const name of documents) {
   const source = read(name);
-  ensure(source.startsWith("---\n") && (source.match(/^```/gm)?.length ?? 0) % 2 === 0, `${name}: frontmatter/fences`);
-  for (const match of source.matchAll(/\]\((\/[^)#]+)(?:#[^)]*)?\)/g)) {
+  const metadata = pageMetadata(name, source);
+  const image = "images/og/" + name.replace(/\.mdx$/, ".png");
+  ensure(metadata["og:image"] === "https://www.thred.dev/" + image && existsSync(resolve(root, image)), name + ": missing page-specific preview");
+  for (const match of source.matchAll(/^```json[^\n]*\n([\s\S]*?)\r?\n```/gm)) {
+    JSON.parse(match[1]);
+  }
+  ensure((source.match(/^[ \t]*```/gm)?.length ?? 0) % 2 === 0, `${name}: unclosed code fence`);
+  for (const match of source.matchAll(/(?:\]\(|href=["'])(\/[^)#"'\s?]+)/g)) {
     const target = resolve(root, match[1].slice(1));
     ensure(existsSync(target) || existsSync(`${target}.mdx`), `${name}: broken local link ${match[1]}`);
     links++;
   }
 }
-const navigation = JSON.parse(read("docs.json")).navigation.groups.flatMap((group: any) => group.pages);
-for (const page of [
-  "guides/errors",
-  "api-reference/list-calls",
-  "api-reference/get-call",
-  "api-reference/cancel-call",
-]) {
-  ensure(navigation.includes(page), `Navigation missing ${page}`);
-}
-console.log(`PASS: ${operations.length} public operations/MDX bindings; ${Object.keys(catalog).length} canonical codes; Search + Calls schemas; ${statuses.length} HTTP mappings; ${refs} OpenAPI references; ${snapshots} snapshot and ${sourceResults} record examples; ${documents.length} MDX documents/${links} local links.`);
+console.log(`PASS: ${operations.length} public operations/MDX bindings; ${checkedExamples} schema-validated examples; quickstart parity; ${Object.keys(catalog).length} canonical codes; ${statuses.length} HTTP mappings; ${refs} OpenAPI references; ${snapshots} snapshot and ${sourceResults} record examples; ${documents.length} MDX documents/${links} local links.`);

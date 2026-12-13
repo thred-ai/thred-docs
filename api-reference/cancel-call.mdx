@@ -1,17 +1,17 @@
 ---
 title: "Cancel a call"
 openapi: "api-reference/openapi.json POST /v1/calls/{id}/cancel"
-"og:image": "https://www.thred.dev/images/og/api-reference/cancel-search.png"
+"og:image": "https://www.thred.dev/images/og/api-reference/cancel-call.png"
 "og:image:alt": "Thred documentation: Cancel a call"
 "twitter:image:alt": "Thred documentation: Cancel a call"
 ---
 
-Hang up an active call (`POST /v1/calls/{id}/cancel`) and **trigger the full post-processing pipeline** on all audio and transcript captured before disconnection. No request body is required.
+Send a `call_` ID with no request body to stop one call. Other calls continue. To stop them all, [cancel the search](/api-reference/cancel-search).
 
-When called on a live or dialing call:
+HTTP `202` returns the latest call details, including `transcript`. When Thred accepts a new stop request, `cancellation_requested` becomes `true`.
 
-1. Thred immediately requests hang-up on the active telephony leg and drains final transcript segments.
-2. Post-call extraction runs over the captured transcript and telephony telemetry (`answered_by`, `detected_menus`), preserving any verified facts already stated by the business.
-3. Call outcome assessment, parent search record publication, and Knowledge Index sync complete automatically.
+- **Queued calls** stop before dialing.
+- **Active calls** may still show `in_progress` or `processing` while Thred hangs up and checks the conversation so far for answers.
+- **Finished calls** return unchanged, so `cancellation_requested` can still be `false`.
 
-Calls that have not yet dialed (`queued`) finalize immediately without dialing. Repeating cancellation on an already closed or finalized call is safe and idempotent. Returns HTTP `202` with the latest call snapshot (`cancellation_requested: true`).
+[Read the call again](/api-reference/get-call) for its final `completed` or `failed` status. Use `job_id` to [check the search](/api-reference/get-search) for any answers Thred kept.

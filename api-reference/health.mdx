@@ -6,4 +6,6 @@ openapi: "api-reference/openapi.json GET /v1/health"
 "twitter:image:alt": "Thred documentation: Check API health"
 ---
 
-Check that the API responds. No API key is required. A successful response has `status: "ok"`.
+Use the HTTP status for availability checks. A `200` response includes `status: "ok"` and `releaseReady: true`. A `503` response can contain just `{"releaseReady": false}`.
+
+To verify your workspace credentials, use [Authentication](/api-reference/authentication).

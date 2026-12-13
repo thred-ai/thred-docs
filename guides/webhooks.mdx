@@ -1,30 +1,121 @@
 ---
 title: "Webhooks"
-description: "Receive search results in your app without polling."
+description: "Receive signed events as answers arrive and when a search finishes."
 "og:image": "https://www.thred.dev/images/og/guides/webhooks.png"
 "og:image:alt": "Thred documentation: Webhooks"
 "twitter:image:alt": "Thred documentation: Webhooks"
 ---
 
-Add an endpoint in [Dashboard](https://app.thred.ai) → **Settings → Webhooks**. Save its ID and signing secret, then include the ID as `webhook_id` when creating a [search](/api-reference/create-search) in the same workspace.
+## Set up a webhook
 
-Use a public HTTPS hostname on port 443 that resolves to public IPv4 addresses. Redirects are not followed.
+1. Add an endpoint in [Dashboard](https://app.thred.ai) → **Settings → Webhooks**. Use a public HTTPS hostname on port 443 that resolves only to public IPv4 addresses. Omit credentials and URL fragments. Thred does not follow redirects.
+2. Save the signing secret on your server. Copy the enabled endpoint's ID into `webhook_id` when you [create a search](/api-reference/create-search) in the same workspace.
 
-| Event | Data |
+```json
+{
+  "query": "Which Austin store has a Nintendo Switch 2 for pickup today?",
+  "results": 1,
+  "webhook_id": "YOUR_WEBHOOK_ID"
+}
+```
+
+## Read events
+
+Thred sends JSON by HTTP POST. Use `data.id` to look up the search and the outer `id` to deduplicate deliveries.
+
+| Event | What to read |
 | --- | --- |
-| `search.result` | `{ id, result }`. `id` is the search (`sch_…`) ID; `result` is one supported answer with `{ id, score, cost_minor, source, content }`. |
-| `search.completed` | `{ id, status, timestamp, duration, results_url, error? }`. Processing has settled, including searches that failed. |
+| `search.result` | `data.result` contains one record. Its ID is `data.result.id`. |
+| `search.completed` | Check `data.status` for `completed` or `failed`. On failure, read [`data.error.code`](/guides/errors). |
 
-Events contain `id`, `type`, `created_at` and `data`. Deduplicate deliveries using the outer event `id`. The search ID is `data.id` (`sch_…`); a result's record ID is `data.result.id` (`rcd_…`).
+<CodeGroup>
+```json search.completed
+{
+  "id": "search_6c479a30-cf06-4dba-8dc9-2d2893bbc64f:search.completed",
+  "type": "search.completed",
+  "created_at": "2026-12-12T16:00:48.100Z",
+  "data": {
+    "id": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f",
+    "status": "completed",
+    "timestamp": "2026-12-12T16:00:00.000Z",
+    "duration": 48000,
+    "results_url": "/v1/search/sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f"
+  }
+}
+```
 
-`search.completed` reports `completed` with no error when at least one supported record was retained; otherwise it reports `failed` with a [search error](/guides/errors). `data.timestamp` is acceptance time, while `created_at` is event creation time. Durations and evidence offsets use milliseconds; calendar timestamps use ISO strings. Unavailable timing can be `null`.
+```json search.result
+{
+  "id": "search_6c479a30-cf06-4dba-8dc9-2d2893bbc64f:search.result:1",
+  "type": "search.result",
+  "created_at": "2026-12-12T16:00:47.900Z",
+  "data": {
+    "id": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f",
+    "result": {
+      "id": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q",
+      "score": 0.933,
+      "cost_minor": 50,
+      "content": "Example Electronics has the Nintendo Switch 2 for pickup until 6 p.m. today.",
+      "source": {
+        "details": {
+          "name": "Example Electronics",
+          "phone": "+15125550123",
+          "address": "Austin, TX"
+        },
+        "evidence": [
+          {
+            "quote": "We have the Nintendo Switch 2 in stock. You can pick it up today until six p.m.",
+            "start": 18200,
+            "end": 23600
+          }
+        ],
+        "call_metadata": {
+          "placed_at": "2026-12-12T16:00:04.000Z",
+          "picked_up_at": "2026-12-12T16:00:10.000Z",
+          "duration": 30000
+        }
+      }
+    }
+  }
+}
+```
+</CodeGroup>
 
-Fetch `data.results_url` using your API key and the API origin that accepted the request. It is a relative path such as `/v1/search/sch_…`. The response contains the full `records` snapshot; the event field remains `result`.
+For either final status, send an authenticated `GET` to `data.results_url` to [read the full snapshot](/api-reference/get-search), including `records`. Resolve the relative path against the API origin that accepted the search.
 
-Queued deliveries retain their original format and may contain older IDs, statuses, second-based timing or retired result links. Fetch `/v1/search/{id}` to reconcile an older delivery; do not infer timing units from the numbers.
+`created_at` marks event creation. `data.timestamp` marks search acceptance. Durations and evidence offsets use milliseconds and can be `null` when unavailable.
 
-## Verify and acknowledge
+## Verify the signature
 
-`Thred-Signature` contains `t=<Unix seconds>,v1=<hex signature>`. Verify the signature using HMAC-SHA256 of `<timestamp>.<raw request body>` with the full signing secret, including its `whsec_` prefix. Compare signatures in constant time and reject stale timestamps before processing the JSON.
+Verify `Thred-Signature` before parsing JSON. Use the full signing secret, including `whsec_`, as the HMAC-SHA256 key. Sign the Unix timestamp from `t` in seconds, a period, and the exact request bytes. Compare the digest to `v1` in constant time.
 
-After saving the event, return a `2xx` response within 10 seconds. Deliveries may arrive out of order and are retried up to eight total attempts. You can always [read saved search results](/api-reference/get-search) through the API.
+Set `THRED_WEBHOOK_SECRET` to your endpoint’s signing secret. This Node.js example takes a Fetch `Request` and rejects timestamps more than five minutes from your server's clock. Adjust that tolerance for your application.
+
+```js
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+export async function readEvent(request) {
+  const header = request.headers.get("Thred-Signature") ?? "";
+  const match = /^t=(\d+),v1=([a-f0-9]{64})$/.exec(header);
+  if (!match || Math.abs(Date.now() / 1000 - Number(match[1])) > 300) {
+    throw new Error("Invalid or stale webhook timestamp");
+  }
+
+  const raw = Buffer.from(await request.arrayBuffer());
+  const expected = createHmac("sha256", process.env.THRED_WEBHOOK_SECRET)
+    .update(match[1] + ".")
+    .update(raw)
+    .digest();
+
+  if (!timingSafeEqual(expected, Buffer.from(match[2], "hex"))) {
+    throw new Error("Invalid webhook signature");
+  }
+  return JSON.parse(raw.toString("utf8"));
+}
+```
+
+## Acknowledge delivery
+
+Save each verified event once using its outer `id`, which matches `Thred-Event-Id`. Treat this ID as opaque. Return a `2xx` response within 10 seconds, including for duplicates you've already saved.
+
+A timeout or non-`2xx` response triggers retries, up to eight attempts in total. Each attempt carries the same event ID and a fresh signature timestamp. Events can arrive out of order, so use the final snapshot to reconcile answers.

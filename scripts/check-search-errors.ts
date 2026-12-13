@@ -6,7 +6,17 @@ import { resolve } from "node:path";
 import Ajv from "ajv";
 import addFormats from "ajv-formats";
 import { parse as parseYaml } from "yaml";
-import { SEARCH_ERROR_CATALOG } from "../../thred-search/apps/backend/src/search-errors";
+import { parseSearchRequest } from "../../thred-search/apps/backend/src/search-contracts";
+import {
+  SEARCH_ERROR_CATALOG,
+  SEARCH_REQUEST_ERROR_ALIASES,
+  isSearchRequestErrorCode,
+  parsePublicSearchRequestError,
+  requestErrorStatus,
+  safeSearchValidationMessage,
+  searchRequestError,
+} from "../../thred-search/apps/backend/src/search-errors";
+import { PUBLIC_SEARCH_STATUSES } from "../../thred-search/apps/backend/src/search-response";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (path: string) => readFileSync(resolve(root, path), "utf8");
@@ -169,7 +179,56 @@ ensure(min_score.minimum === 0 && min_score.maximum === 1 && min_score.multipleO
 ensure(schemas.Search.properties.records.type === "array" && !("results" in schemas.Search.properties), "Response records has no results alias");
 ensure(same(Object.keys(schemas.Search.properties), ["id", "status", "timestamp", "duration", "records", "error"]), "Exact search snapshot fields");
 ensure(same(schemas.Search.required, ["id", "status", "timestamp", "duration", "records"]), "Required search timing fields");
-ensure(same(schemas.Search.properties.status.enum, ["running", "completed", "failed"]), "Three public search statuses");
+ensure(same(schemas.Search.properties.status.enum, [...PUBLIC_SEARCH_STATUSES]), "Canonical 3-state search statuses");
+for (const [alias, target] of Object.entries(SEARCH_REQUEST_ERROR_ALIASES)) {
+  ensure(isSearchRequestErrorCode(target), `SEARCH_REQUEST_ERROR_ALIASES.${alias}: invalid request code target`);
+}
+const representativeInvalidBodies: unknown[] = [
+  { query: "Test", results: 1, location: { country: "GB" } },
+  { query: "Test", results: 1, location: { country: "US", zip: "78701" } },
+  { query: "Test", results: 1, location: { country: "US", city: "https://example.com" } },
+  { query: "Test", results: 1, include: ["Acme", "Beta"] },
+  { query: "Test", results: 12, include: ["Acme"] },
+  { query: "Test", include: [""] },
+  { query: "Test", results: 1, exclude: [123] },
+  { query: "Test", results: 1, include: ["+15125550123"], exclude: ["+15125550123"] },
+  { query: "Test", results: 1, identity: { unknownField: true } },
+  { query: "Test", results: 1, identity: { phoneNumber: "not-a-phone" } },
+  { query: "Test", results: 1, identity: { voice: "BAD VOICE!" } },
+  { query: "Test", results: 1, identity: { behalfOf: { bad: 1 } } },
+  { query: "Test", results: 1, identityId: "" },
+  { query: "Test", results: 1, mode: "instant", max_age_hours: 0 },
+  { query: "Test", results: 1, ignoreClosed: "yes" },
+];
+for (const payload of representativeInvalidBodies) {
+  let thrown: unknown;
+  try { parseSearchRequest(payload); } catch (error) { thrown = error; }
+  ensure(thrown instanceof Error, `Expected parseSearchRequest to reject ${JSON.stringify(payload)}`);
+  const message = thrown.message;
+  ensure(safeSearchValidationMessage(message) === message, `Swallowed validation message: ${message}`);
+  const formatted = searchRequestError("invalid_request", { trustedValidation: true, validationMessage: message });
+  ensure(formatted.status === 400 && parsePublicSearchRequestError(formatted.error)?.message === message, `Validation round-trip failed: ${message}`);
+}
+for (const [alias, expectedCode, sampleMessage] of [
+  ["deep_mode_required", "forbidden", "Deep mode and uncached live-only queries require the Pro plan."],
+  ["knowledge_index_disabled", "forbidden", "Knowledge index reads are disabled for this workspace."],
+  ["include_limit_exceeded", "forbidden", "include exceeds the 10-target limit for this plan."],
+  ["active_search_limit", "rate_limited", "Active live search limit (2) reached for this plan."],
+  ["daily_dial_limit_exceeded", "rate_limited", "Daily live dial limit (100/day) reached for this plan."],
+  ["monthly_destination_limit_exceeded", "rate_limited", "Monthly unique live destination limit (100/month) reached for this plan."],
+  ["temporarily_unavailable", "service_unavailable", undefined],
+] as const) {
+  const formatted = searchRequestError(alias, {
+    trustedValidation: sampleMessage !== undefined,
+    ...(sampleMessage !== undefined ? { validationMessage: sampleMessage } : {}),
+  });
+  ensure(
+    formatted.error.code === expectedCode &&
+      formatted.status === requestErrorStatus(expectedCode) &&
+      parsePublicSearchRequestError(formatted.error)?.message === formatted.error.message,
+    `Alias round-trip failed for ${alias}`,
+  );
+}
 ensure(!codes("search").includes("no_usable_answer") && codes("source").includes("no_usable_answer"), "No usable answer is source-only");
 ensure(schemas.Search.properties.id.pattern === "^sch_[a-z0-9-]+$", "Canonical search ID prefix");
 ensure(schemas.SearchRecord.properties.id.pattern === "^rcd_[a-z0-9_-]+$", "Canonical record ID prefix");

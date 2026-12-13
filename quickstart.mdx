@@ -1,48 +1,101 @@
 ---
 title: "Quickstart"
-description: "Send your first search request and read the answers."
+description: "Check local stock, read the answer and verify what the store said."
 "og:image": "https://www.thred.dev/images/og/quickstart.png"
 "og:image:alt": "Thred documentation: Quickstart"
 "twitter:image:alt": "Thred documentation: Quickstart"
 ---
 
-## 1. Get your API key
+## 1. Set your API key
 
-Create a workspace API key (`thr_...`) in [Dashboard](https://app.thred.ai) → **Settings → Developer**, then set it in your terminal:
+In the [dashboard](https://app.thred.ai), go to **Settings → Developer** and create a workspace API key. Keep it on your server. For this example, set it in your terminal.
 
 ```bash
-export THRED_API_KEY="YOUR_API_KEY"
+export THRED_API_KEY="YOUR_KEY"
 ```
 
-Using Cursor, Claude, or ChatGPT? You can also connect directly via the [hosted MCP server](/guides/mcp-server) at `https://mcp.thred.dev/mcp` using the same API key.
+## 2. Ask for one answer
 
-## 2. Create a search
+This request can place real calls and [use credits](/guides/pricing-and-queues). To search previous calls only, add `"mode": "instant"` to the JSON body.
 
 ```bash
-curl https://api.thred.dev/v1/search \
+curl -sS https://api.thred.dev/v1/search \
   -H "Authorization: Bearer $THRED_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "query": "Where can I buy a Nintendo Switch 2 in Austin today?",
-    "results": 2
+    "query": "Which Austin store has a Nintendo Switch 2 for pickup today?",
+    "results": 1
   }'
 ```
 
-`results` accepts `1`–`10` and sets the target record count (or pass `include` with 1–25 specific targets and optional `exclude` entries to steer discovery). Optional `mode` defaults to `"auto"` (`"instant"`, `"auto"`, or `"deep"`), and `max_age_hours` (`0`–`8760`) controls freshness. Returned records cost **20 credits ($0.20)** from the verified knowledge index or **50 credits ($0.50)** for a live phone call; unanswered or filtered slots cost **$0.00**. The API returns HTTP `202` with a search `id` beginning with `sch_`. Copy that ID below.
+HTTP `202` means Thred accepted the search. Save the `id`. The IDs and business details below are fictional.
 
-## 3. Read the answers
+```json
+{
+  "id": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f",
+  "status": "running",
+  "timestamp": "2026-12-12T16:00:00.000Z",
+  "duration": 100,
+  "records": []
+}
+```
+
+## 3. Read the answer
+
+Replace the example ID with yours. Repeat this GET while `status` is `running`. Each response replaces the previous one.
 
 ```bash
-export THRED_SEARCH_ID="SEARCH_ID_FROM_CREATE_RESPONSE"
-
-curl "https://api.thred.dev/v1/search/$THRED_SEARCH_ID" \
+THRED_SEARCH_ID="sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f"
+curl -sS "https://api.thred.dev/v1/search/$THRED_SEARCH_ID" \
   -H "Authorization: Bearer $THRED_API_KEY"
 ```
 
-Read answers from `records[].content`, alongside their sources and supporting evidence. For example:
+When `status` is `completed`, read `records[0].content`. Here’s the answer for this search.
 
-> Example Electronics has the Nintendo Switch 2 in stock for pickup today until 6 p.m. Central Time.
+> Example Electronics has the Nintendo Switch 2 for pickup until 6 p.m. today.
 
-Repeat the GET while `status` is `running`. Stop when it becomes `completed` or `failed`. Each response contains the full current set of records, so replace the previous snapshot instead of appending it.
+The store’s own words appear in `source.evidence`. The record’s `cost_minor` is `50`, or $0.50 for a new call.
 
-See [Create a search](/api-reference/create-search), [Get a search](/api-reference/get-search), and [List calls](/api-reference/list-calls) for all options and response fields. All examples use fictional sources.
+<Accordion title="Full response · HTTP 200">
+
+```json
+{
+  "id": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f",
+  "status": "completed",
+  "timestamp": "2026-12-12T16:00:00.000Z",
+  "duration": 48000,
+  "records": [
+    {
+      "id": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q",
+      "score": 0.933,
+      "cost_minor": 50,
+      "content": "Example Electronics has the Nintendo Switch 2 for pickup until 6 p.m. today.",
+      "source": {
+        "details": {
+          "name": "Example Electronics",
+          "phone": "+15125550123",
+          "address": "Austin, TX"
+        },
+        "evidence": [
+          {
+            "quote": "We have the Nintendo Switch 2 in stock. You can pick it up today until six p.m.",
+            "start": 18200,
+            "end": 23600
+          }
+        ],
+        "call_metadata": {
+          "placed_at": "2026-12-12T16:00:04.000Z",
+          "picked_up_at": "2026-12-12T16:00:10.000Z",
+          "duration": 30000
+        }
+      }
+    }
+  ]
+}
+```
+
+</Accordion>
+
+If `status` is `failed`, stop polling and check [`error.code`](/guides/errors).
+
+See [Create a search](/api-reference/create-search) for more options or [use webhooks](/guides/webhooks) to get answers as they arrive.

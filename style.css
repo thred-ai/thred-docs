@@ -1097,9 +1097,9 @@ img.nav-logo {
   border-bottom-color: var(--thred-brand) !important;
 }
 
-#content-container [data-fade-overlay] {
-  --fade-color-light: var(--thred-code-bg) !important;
-  --fade-color-dark: var(--thred-code-bg) !important;
+/* The copy button has its own space beside wrapped examples. */
+.code-block:has([data-floating-buttons]) [data-fade-overlay] {
+  display: none;
 }
 
 pre,
@@ -1114,6 +1114,18 @@ pre code {
   font-size: 12.5px;
   line-height: 1.7;
   color: var(--thred-code-fg);
+}
+
+/* Keep long queries, quotes and IDs readable in narrow example panels. */
+.code-block-background pre.shiki > code {
+  max-width: 100%;
+  padding-right: 0 !important;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.code-block:has([data-floating-buttons]) .code-block-background {
+  padding-right: 3.25rem;
 }
 
 :is(#content, #api-playground-2-operation-page) :not(pre) > code {

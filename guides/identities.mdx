@@ -1,44 +1,34 @@
 ---
 title: "Identities"
 sidebarTitle: "Identities"
-description: "Thred's automatic rotating identity proxy for higher pickup rates and zero setup, plus optional custom caller overrides."
+description: "Choose how Thred introduces itself on calls and which number appears on caller ID."
 "og:image": "https://www.thred.dev/images/og/guides/identities.png"
 "og:image:alt": "Thred documentation: Identities"
 "twitter:image:alt": "Thred documentation: Identities"
 ---
 
-## Rotating identity proxy (default)
+Omit both `identity` and `identityId` to let Thred choose a name, caller number, and voice for each call. These can vary across calls in the same search.
 
-**Omit `identity` and `identityId` on your requests** to use Thred's managed **rotating identity proxy** automatically—no caller setup required.
+## Customize a caller
 
-On every search, Thred's rotating identity proxy handles caller identity for you:
+Use one of these options in a [search request](/api-reference/create-search) or the [MCP `search` tool](/guides/mcp-server). Providing both fails validation. REST returns HTTP `400` with `invalid_request`.
 
-- **Local caller ID matching:** Automatically selects an enabled caller number matched to the destination's geographic area or country for higher pickup rates.
-- **Managed number rotation:** Rotates across Thred's shared caller pool to protect caller reputation without provisioning or warming phone numbers yourself.
-- **Natural caller personas:** Automatically generates a natural caller name and uses a realistic default voice preset so calls sound like ordinary customer inquiries.
+- **Saved identity** — Create one in [Dashboard](https://app.thred.ai) → **Settings → Custom Identities**. Replace `YOUR_IDENTITY_ID` with its `identityId` from the same workspace (up to 200 characters).
+- **Inline identity** — Set `identity` for this search only. In the example, Alex calls on behalf of Jordan.
 
-Most searches should stay on the rotating identity proxy. Only override it with a custom `identityId` or inline `identity` if a specific workflow requires identifying a fixed caller, company, or beneficiary (`behalfOf`). Supplying both `identityId` and `identity` returns `400 invalid_request`.
-
-## Optional: saved custom identity
-
-If you need a reusable custom persona, create one in [Dashboard](https://app.thred.ai) → **Settings → Custom Identities** and pass its ID as `identityId`:
-
-```json
+<CodeGroup>
+```json Saved identity
 {
-  "query": "Where can I buy a Nintendo Switch 2 in Austin today?",
-  "results": 2,
+  "query": "Which Austin store has a Nintendo Switch 2 for pickup today?",
+  "results": 1,
   "identityId": "YOUR_IDENTITY_ID"
 }
 ```
 
-## Optional: inline custom identity
-
-For a one-off custom caller override, pass an inline `identity` object. It applies only to that search and does not create a saved identity.
-
-```json
+```json Inline identity
 {
-  "query": "Where can I buy a Nintendo Switch 2 in Austin today?",
-  "results": 2,
+  "query": "Which Austin store has a Nintendo Switch 2 for pickup today?",
+  "results": 1,
   "identity": {
     "name": "Alex",
     "behalfOf": {
@@ -48,17 +38,21 @@ For a one-off custom caller override, pass an inline `identity` object. It appli
   }
 }
 ```
+</CodeGroup>
 
-| Field | Accepted value | When omitted |
-| --- | --- | --- |
-| `phoneNumber` | `"auto"` or an enabled E.164 caller number in your workspace | `"auto"` (rotating proxy) |
-| `name` | `"auto"` or a non-empty name, up to 100 characters | `"auto"` (generated) |
-| `behalfOf` | An object with required `name` and optional `relationship` | No beneficiary |
-| `voice` | An active voice key from the dashboard catalog | Current default preset |
-| `description` | Non-empty caller context, up to 1,000 characters | No description |
+Your explicit choices stay fixed during the search. Thred can vary an omitted voice or a name or number set to `"auto"`. Edits to a saved identity apply to future searches.
 
-`behalfOf.name` accepts up to 100 characters; `relationship` accepts up to 200 and defaults to `"my colleague"`. Text limits apply after trimming. Omit optional fields instead of sending null or empty values; unknown fields are rejected.
+## Inline fields
 
-For `voice`, use **Copy voice key** in the dashboard's Voice selector. Display names and raw provider voice IDs are not accepted. Accepted searches retain their identity configuration and voice; edits apply to future searches.
+All fields are optional. Omit unused fields instead of sending empty strings or `null`.
 
-Older `callAgent` and `callAgentId` fields are rejected.
+| Field | Accepted value |
+| --- | --- |
+| `name` | Caller name up to 100 characters, or `"auto"` (default). |
+| `phoneNumber` | An enabled E.164 number from Thred's shared outbound pool, or `"auto"` (default). |
+| `voice` | An active catalog key up to 100 characters. Use **Copy voice key** in the dashboard voice selector. |
+| `behalfOf.name` | Person or organization the caller represents. Required if you send `behalfOf`, up to 100 characters. |
+| `behalfOf.relationship` | Defaults to `"my colleague"`. Up to 200 characters in REST or 100 in MCP. |
+| `description` | Context about the caller's role, up to 1,000 characters. |
+
+Put the **destination** phone number in `include`. The `identity.phoneNumber` field controls the **outgoing caller ID**. An `instant` search places no calls but still validates any identity you supply.

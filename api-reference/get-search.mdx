@@ -6,20 +6,25 @@ openapi: "api-reference/openapi.json GET /v1/search/{id}"
 "twitter:image:alt": "Thred documentation: Get a search"
 ---
 
-Read the current status and all supported answers using the search `id` returned at creation.
+Use the `sch_` ID from [Create a search](/api-reference/create-search). Poll only while `status` is `running`. Each read returns the full snapshot, so replace the previous one or update records by their `rcd_` IDs. Omit `cursor` and `limit`.
 
-Answers are in `records[].content`, alongside source details, evidence and call timing. Each record has a `score` from 0 to 1 for how well it answers the search, and records are sorted by score, highest first. `cost_minor` is what that record cost in USD cents (1 credit = 1 cent): `20` for an indexed record or `50` for a phone call record (see [Pricing and limits](/guides/pricing-and-queues)). Each GET returns the full current snapshot; replace the previous snapshot or reconcile by record ID. Results are not paginated.
-
-`content` summarizes the confirmed answer and any useful alternatives from that source. For example: "The library has no study room available at 9am, but a room is available at 4pm that day." Both facts are supported by the call's evidence and appear in one record. An alternative does not mean the original request was satisfied.
-
-| Status | Meaning |
+| Status | What to do |
 | --- | --- |
-| `running` | The search is still working. Continue polling. |
-| `completed` | The search finished with at least one supported answer. |
-| `failed` | The search finished without a supported answer. Check `error`. |
+| `running` | Read any answers already in `records` and check again later. |
+| `completed` | Use the returned records. At least one requested fact has a supported answer. |
+| `failed` | Stop polling and check [`error.code`](/guides/errors). The read still returns HTTP `200`. |
 
-Completion means an answer was found, even if some requested facts remain unknown. A deadline or cancellation with retained answers also returns `completed`, without an error.
+## Read the answers
 
-A successful read returns HTTP `200`, including when the saved search has `status: "failed"`. See [Search errors](/guides/errors) for error codes.
+Start with `records[].content`. A confirmed “out of stock” counts as an answer. If a store confirms stock but cannot give a price, the search can also finish as `completed`.
 
-Search IDs begin with `sch_`. Older `search_` IDs remain accepted in search lookup and cancellation routes; responses return the canonical `sch_` ID.
+Use `source.details` to identify the business and `source.evidence` to check the quotes behind the answer. A partial answer from a previous call and a live follow-up can produce separate records for the same business.
+
+- `score` ranges from 0 to 1. Higher scores appear first, ties follow relevance order and unscored records (`null`) come last.
+- `cost_minor` is the [record charge](/guides/pricing-and-queues) in US cents, or `null` when unavailable.
+
+## Interpret timing
+
+`timestamp` marks acceptance. Search `duration` is elapsed time in milliseconds, including time in the queue. A previous call's `source.call_metadata.placed_at` can predate the search. Unknown call times can be `null`, and `picked_up_at` may be absent. Evidence `start` and `end` are transcript offsets in milliseconds, or `null` when unknown.
+
+Older `search_` IDs also work for reads and [cancellation](/api-reference/cancel-search). Responses use `sch_`.

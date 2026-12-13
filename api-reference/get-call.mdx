@@ -1,13 +1,17 @@
 ---
 title: "Get a call"
 openapi: "api-reference/openapi.json GET /v1/calls/{id}"
-"og:image": "https://www.thred.dev/images/og/api-reference/get-search.png"
+"og:image": "https://www.thred.dev/images/og/api-reference/get-call.png"
 "og:image:alt": "Thred documentation: Get a call"
 "twitter:image:alt": "Thred documentation: Get a call"
 ---
 
-Fetch an active or settled call by its `call_` identifier (`GET /v1/calls/{id}`).
+Use a `call_` ID from [List calls](/api-reference/list-calls). The response always includes `transcript`, which can be empty while the call is starting.
 
-The response includes live status (`queued`, `dialing`, `in_progress`, `processing`, `completed`, or `failed`), parent `job_id`, destination number, connected `duration` in milliseconds, `answered_by`, `detected_menus`, the live finalized `transcript`, and the extracted `content` and `evidence` once post-processing completes.
+- `transcript` includes finalized speech from the first 200 stored segments. Each entry identifies the speaker and text. `start` and `end` are offsets in milliseconds. An unknown `end` is `null`.
+- `duration` measures milliseconds from pickup to hang-up. It is `0` for a confirmed unanswered call and `null` when unknown.
+- `answered_by` can be `null` when Thred cannot identify who answered. `detected_menus` lists phone menus encountered on the call.
 
-To stop an active call early and still extract answers from everything heard so far, call [Cancel a call](/api-reference/cancel-call).
+After processing, check `content` and `evidence` for answers. A `completed` call means Thred verified a human connection. The person may still have been unable to answer your question.
+
+Use `job_id` to [read the parent search](/api-reference/get-search) for billable records. You can also [stop a call](/api-reference/cancel-call) while it is active.

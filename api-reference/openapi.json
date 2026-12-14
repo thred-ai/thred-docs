@@ -315,16 +315,16 @@
               },
               "examples": {
                 "stock": {
-                  "summary": "Pickup today",
+                  "summary": "Dealership availability",
                   "value": {
-                    "query": "Which Austin store has a Nintendo Switch 2 for pickup today?",
+                    "query": "Which Ford dealerships in Austin have a Ford Transit cargo van on the lot today, and what is the price?",
                     "results": 1
                   }
                 },
                 "history": {
                   "summary": "Index only",
                   "value": {
-                    "query": "Which Austin bike shops offer same-day tune-ups?",
+                    "query": "Which equipment rental yards in Austin rent 19-foot scissor lifts, and what are their daily and weekly rates?",
                     "results": 3,
                     "mode": "instant",
                     "max_age_hours": 168
@@ -333,7 +333,7 @@
                 "targets": {
                   "summary": "Direct number and discovery",
                   "value": {
-                    "query": "Which stores can deliver and install a dishwasher by Friday?",
+                    "query": "Which local print shops can print 500 tri-fold brochures by Friday, and what is the total quote?",
                     "location": {
                       "country": "US",
                       "city": "Austin",
@@ -342,11 +342,11 @@
                     "include": [
                       {
                         "phone": "+15125550123",
-                        "name": "Example Electronics"
+                        "name": "Example Print & Graphics"
                       }
                     ],
                     "exclude": [
-                      "Example Outlet"
+                      "Example Copy Center"
                     ],
                     "results": 2,
                     "max_age_hours": 24,
@@ -356,12 +356,12 @@
                 "direct": {
                   "summary": "Only these locations",
                   "value": {
-                    "query": "Can I pick up a Nintendo Switch 2 today?",
+                    "query": "Do you have a Ford Transit cargo van on the lot today, and what is the price?",
                     "include": [
                       "+15125550123",
                       {
                         "phone": "+15125550124",
-                        "name": "Example Games"
+                        "name": "Example Auto Group"
                       }
                     ]
                   }
@@ -369,7 +369,7 @@
                 "deep": {
                   "summary": "Live calls with follow-ups",
                   "value": {
-                    "query": "Which Austin auto glass shops can replace a 2023 Model 3 windshield this week? Ask about recalibration and total price.",
+                    "query": "Which HVAC companies in Austin can service a commercial rooftop unit this week? Ask about their diagnostic fee, hourly rate, and earliest availability.",
                     "results": 2,
                     "mode": "deep"
                   }
@@ -409,16 +409,16 @@
                           "id": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q",
                           "score": 0.933,
                           "cost_minor": 50,
-                          "content": "Example Electronics has the Nintendo Switch 2 for pickup until 6 p.m. today.",
+                          "content": "Example Ford Commercial has two Ford Transit cargo vans on the lot today starting at $49,800.",
                           "source": {
                             "details": {
-                              "name": "Example Electronics",
+                              "name": "Example Ford Commercial",
                               "phone": "+15125550123",
                               "address": "Austin, TX"
                             },
                             "evidence": [
                               {
-                                "quote": "We have the Nintendo Switch 2 in stock. You can pick it up today until six p.m.",
+                                "quote": "We have two Transit cargo vans on the lot right now starting at forty-nine eight.",
                                 "start": 18200,
                                 "end": 23600
                               }
@@ -545,7 +545,7 @@
                 },
                 "examples": {
                   "completed": {
-                    "summary": "Pickup confirmed",
+                    "summary": "Availability confirmed",
                     "value": {
                       "id": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f",
                       "status": "completed",
@@ -556,16 +556,16 @@
                           "id": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q",
                           "score": 0.933,
                           "cost_minor": 50,
-                          "content": "Example Electronics has the Nintendo Switch 2 for pickup until 6 p.m. today.",
+                          "content": "Example Ford Commercial has two Ford Transit cargo vans on the lot today starting at $49,800.",
                           "source": {
                             "details": {
-                              "name": "Example Electronics",
+                              "name": "Example Ford Commercial",
                               "phone": "+15125550123",
                               "address": "Austin, TX"
                             },
                             "evidence": [
                               {
-                                "quote": "We have the Nintendo Switch 2 in stock. You can pick it up today until six p.m.",
+                                "quote": "We have two Transit cargo vans on the lot right now starting at forty-nine eight.",
                                 "start": 18200,
                                 "end": 23600
                               }
@@ -592,16 +592,16 @@
                           "id": "rcd_h482ab71731c817eaab53ecca4fd541b",
                           "score": 0.933,
                           "cost_minor": 50,
-                          "content": "Example Electronics has a Nintendo Switch 2 available for pickup today.",
+                          "content": "Example Ford Commercial has two Ford Transit cargo vans on the lot today starting at $49,800.",
                           "source": {
                             "details": {
-                              "name": "Example Electronics",
+                              "name": "Example Ford Commercial",
                               "phone": "+15125550123",
                               "address": "Austin, TX"
                             },
                             "evidence": [
                               {
-                                "quote": "We have a Nintendo Switch 2 here for pickup today.",
+                                "quote": "We have two Transit cargo vans on the lot right now starting at forty-nine eight.",
                                 "start": 16300,
                                 "end": 19800
                               }
@@ -617,7 +617,7 @@
                     }
                   },
                   "availability": {
-                    "summary": "In stock and sold out",
+                    "summary": "In stock and out of stock",
                     "value": {
                       "id": "sch_41a5c332-b892-45a8-a2c2-99ee30969d43",
                       "status": "completed",
@@ -628,16 +628,16 @@
                           "id": "rcd_h482ab71731c817eaab53ecca4fd541b",
                           "score": 0.933,
                           "cost_minor": 50,
-                          "content": "Example Electronics has a Nintendo Switch 2 available for pickup today.",
+                          "content": "Example Ford Commercial has two Ford Transit cargo vans on the lot today starting at $49,800.",
                           "source": {
                             "details": {
-                              "name": "Example Electronics",
+                              "name": "Example Ford Commercial",
                               "phone": "+15125550123",
                               "address": "Austin, TX"
                             },
                             "evidence": [
                               {
-                                "quote": "We have a Nintendo Switch 2 here for pickup today.",
+                                "quote": "We have two Transit cargo vans on the lot right now starting at forty-nine eight.",
                                 "start": 16300,
                                 "end": 19800
                               }
@@ -653,15 +653,15 @@
                           "id": "rcd_j7333fa3ec991f79b233aa19b44142b2",
                           "score": 0.933,
                           "cost_minor": 50,
-                          "content": "Example Games is out of Nintendo Switch 2 consoles today.",
+                          "content": "Example Auto Group has no Ford Transit cargo vans on the lot today, with new units arriving next week.",
                           "source": {
                             "details": {
-                              "name": "Example Games",
+                              "name": "Example Auto Group",
                               "phone": "+15125550124"
                             },
                             "evidence": [
                               {
-                                "quote": "We are sold out of Nintendo Switch 2 consoles today.",
+                                "quote": "We are out of Transit cargo vans on the lot today, but we have three coming in next week.",
                                 "start": 22100,
                                 "end": 25300
                               }
@@ -688,16 +688,16 @@
                           "id": "rcd_f83a2gb5bb092c69ae45e5c06b622ffe",
                           "score": 0.9,
                           "cost_minor": 20,
-                          "content": "Example Cycles offers same-day tune-ups for bikes dropped off before 10 a.m.",
+                          "content": "Example Equipment Rentals rents 19-foot scissor lifts for $115 per day or $295 per week.",
                           "source": {
                             "details": {
-                              "name": "Example Cycles",
+                              "name": "Example Equipment Rentals",
                               "phone": "+15125550125",
                               "address": "Austin, TX"
                             },
                             "evidence": [
                               {
-                                "quote": "Drop your bike off before ten in the morning and we can do the tune-up that day.",
+                                "quote": "A nineteen-foot scissor lift is one fifteen a day or two ninety-five for the week.",
                                 "start": null,
                                 "end": null
                               }
@@ -740,12 +740,12 @@
                           "cost_minor": null,
                           "source": {
                             "details": {
-                              "name": "Example Historic Shop",
+                              "name": "Example Equipment Rentals",
                               "phone": "+15125550125"
                             },
                             "evidence": [
                               {
-                                "quote": "We close at six.",
+                                "quote": "The yard closes at five.",
                                 "start": 21750,
                                 "end": null
                               }
@@ -755,7 +755,7 @@
                               "placed_at": null
                             }
                           },
-                          "content": "The shop closes at 6 p.m.. Parking availability was not confirmed."
+                          "content": "The yard closes at 5 p.m. Weekend delivery availability was not confirmed."
                         }
                       ]
                     }
@@ -856,16 +856,16 @@
                           "id": "rcd_b1b2e0594e944ea383971edac31385da",
                           "score": 0.933,
                           "cost_minor": 50,
-                          "content": "Example Electronics has the Nintendo Switch 2 for pickup until 6 p.m. today.",
+                          "content": "Example Ford Commercial has two Ford Transit cargo vans on the lot today starting at $49,800.",
                           "source": {
                             "details": {
-                              "name": "Example Electronics",
+                              "name": "Example Ford Commercial",
                               "phone": "+15125550123",
                               "address": "Austin, TX"
                             },
                             "evidence": [
                               {
-                                "quote": "We have the Nintendo Switch 2 in stock. You can pick it up today until six p.m.",
+                                "quote": "We have two Transit cargo vans on the lot right now starting at forty-nine eight.",
                                 "start": 18200,
                                 "end": 23600
                               }
@@ -1109,15 +1109,15 @@
                   "transcript": [
                     {
                       "speaker": "contact",
-                      "text": "We have the Nintendo Switch 2 in stock. You can pick it up today until six p.m.",
+                      "text": "We have two Transit cargo vans on the lot right now starting at forty-nine eight.",
                       "start": 18200,
                       "end": 23600
                     }
                   ],
-                  "content": "Example Electronics has the Nintendo Switch 2 for pickup until 6 p.m. today.",
+                  "content": "Example Ford Commercial has two Ford Transit cargo vans on the lot today starting at $49,800.",
                   "evidence": [
                     {
-                      "quote": "We have the Nintendo Switch 2 in stock. You can pick it up today until six p.m.",
+                      "quote": "We have two Transit cargo vans on the lot right now starting at forty-nine eight.",
                       "start": 18200,
                       "end": 23600
                     }
@@ -1196,7 +1196,7 @@
                   "transcript": [
                     {
                       "speaker": "contact",
-                      "text": "We have the Nintendo Switch 2 in stock. You can pick it up today until six p.m.",
+                      "text": "We have two Transit cargo vans on the lot right now starting at forty-nine eight.",
                       "start": 18200,
                       "end": 23600
                     }
@@ -1569,7 +1569,7 @@
             "maxLength": 500,
             "pattern": "\\S",
             "description": "Optional source or business name, 1–500 characters.",
-            "example": "Example Electronics"
+            "example": "Example Ford Commercial"
           },
           "address": {
             "type": "string",
@@ -1585,7 +1585,7 @@
             "minLength": 1,
             "maxLength": 2000,
             "description": "Public HTTPS URL on the default port without embedded credentials.",
-            "example": "https://example.com/electronics",
+            "example": "https://example.com/ford-commercial",
             "pattern": "^[Hh][Tt][Tt][Pp][Ss]://"
           }
         }
@@ -1599,7 +1599,7 @@
             "maxLength": 200,
             "pattern": "\\S",
             "description": "Business name, domain, or US/Canada phone number.",
-            "example": "Example Electronics Austin"
+            "example": "Example Ford Commercial Austin"
           },
           {
             "$ref": "#/components/schemas/SuppliedSource"
@@ -1646,7 +1646,7 @@
             "minLength": 1,
             "maxLength": 8000,
             "description": "Ask for specific facts. Include dates, hard limits and a location when relevant.",
-            "example": "Which Austin store has a Nintendo Switch 2 for pickup today?",
+            "example": "Which Ford dealerships in Austin have a Ford Transit cargo van on the lot today, and what is the price?",
             "pattern": "\\S"
           },
           "location": {
@@ -1727,7 +1727,7 @@
           }
         },
         "example": {
-          "query": "Which Austin store has a Nintendo Switch 2 for pickup today?",
+          "query": "Which Ford dealerships in Austin have a Ford Transit cargo van on the lot today, and what is the price?",
           "results": 1
         },
         "not": {

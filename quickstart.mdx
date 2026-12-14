@@ -1,6 +1,6 @@
 ---
 title: "Quickstart"
-description: "Check local stock, read the answer and verify what the store said."
+description: "Check dealer availability, collect a live quote and verify what the business said."
 "og:image": "https://www.thred.dev/images/og/quickstart.png"
 "og:image:alt": "Thred documentation: Quickstart"
 "twitter:image:alt": "Thred documentation: Quickstart"
@@ -23,7 +23,7 @@ curl -sS https://api.thred.dev/v1/search \
   -H "Authorization: Bearer $THRED_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "query": "Which Austin store has a Nintendo Switch 2 for pickup today?",
+    "query": "Which Ford dealerships in Austin have a Ford Transit cargo van on the lot today, and what is the price?",
     "results": 1
   }'
 ```
@@ -52,9 +52,9 @@ curl -sS "https://api.thred.dev/v1/search/$THRED_SEARCH_ID" \
 
 When `status` is `completed`, read `records[0].content`. Here’s the answer for this search.
 
-> Example Electronics has the Nintendo Switch 2 for pickup until 6 p.m. today.
+> Example Ford Commercial has two Ford Transit cargo vans on the lot today starting at $49,800.
 
-The store’s own words appear in `source.evidence`. The record’s `cost_minor` is `50`, or $0.50 for a new call.
+The dealership’s own words appear in `source.evidence`. The record’s `cost_minor` is `50`, or $0.50 for a new call.
 
 <Accordion title="Full response · HTTP 200">
 
@@ -69,16 +69,16 @@ The store’s own words appear in `source.evidence`. The record’s `cost_minor`
       "id": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q",
       "score": 0.933,
       "cost_minor": 50,
-      "content": "Example Electronics has the Nintendo Switch 2 for pickup until 6 p.m. today.",
+      "content": "Example Ford Commercial has two Ford Transit cargo vans on the lot today starting at $49,800.",
       "source": {
         "details": {
-          "name": "Example Electronics",
+          "name": "Example Ford Commercial",
           "phone": "+15125550123",
           "address": "Austin, TX"
         },
         "evidence": [
           {
-            "quote": "We have the Nintendo Switch 2 in stock. You can pick it up today until six p.m.",
+            "quote": "We have two Transit cargo vans on the lot right now starting at forty-nine eight.",
             "start": 18200,
             "end": 23600
           }

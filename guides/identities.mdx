@@ -14,12 +14,12 @@ Omit both `identity` and `identityId` to let Thred choose a name, caller number,
 Use one of these options in a [search request](/api-reference/create-search) or the [MCP `search` tool](/guides/mcp-server). Providing both fails validation. REST returns HTTP `400` with `invalid_request`.
 
 - **Saved identity** — Create one in [Dashboard](https://app.thred.ai) → **Settings → Custom Identities**. Replace `YOUR_IDENTITY_ID` with its `identityId` from the same workspace (up to 200 characters).
-- **Inline identity** — Set `identity` for this search only. In the example, Alex calls on behalf of Jordan.
+- **Inline identity** — Set `identity` for this search only. In the example, Alex calls on behalf of Apex Fleet Operations.
 
 <CodeGroup>
 ```json Saved identity
 {
-  "query": "Which Austin store has a Nintendo Switch 2 for pickup today?",
+  "query": "Which Ford dealerships in Austin have a Ford Transit cargo van on the lot today, and what is the price?",
   "results": 1,
   "identityId": "YOUR_IDENTITY_ID"
 }
@@ -27,13 +27,13 @@ Use one of these options in a [search request](/api-reference/create-search) or 
 
 ```json Inline identity
 {
-  "query": "Which Austin store has a Nintendo Switch 2 for pickup today?",
+  "query": "Which Ford dealerships in Austin have a Ford Transit cargo van on the lot today, and what is the price?",
   "results": 1,
   "identity": {
     "name": "Alex",
     "behalfOf": {
-      "name": "Jordan",
-      "relationship": "my colleague"
+      "name": "Apex Fleet Operations",
+      "relationship": "our fleet team"
     }
   }
 }

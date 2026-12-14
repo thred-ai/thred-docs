@@ -53,9 +53,9 @@ Pass these arguments to `search`. The default `auto` mode checks indexed answers
 
 ```json
 {
-  "query": "Which Austin store has a Nintendo Switch 2 for pickup today?",
+  "query": "Which Ford dealerships in Austin have a Ford Transit cargo van on the lot today, and what is the price?",
   "results": 2,
-  "idempotency_key": "austin-stock-20261212-001"
+  "idempotency_key": "austin-transit-20261212-001"
 }
 ```
 
@@ -86,11 +86,11 @@ Pass these arguments to `search`. The default `auto` mode checks indexed answers
   "total_results": 2,
   "new_results": [
     {
-      "name": "Example Games",
+      "name": "Example Auto Group",
       "phone": "+15125550124",
       "placed_at": "2026-12-12T16:05:20.000Z",
-      "content": "Example Games is out of Nintendo Switch 2 consoles today.",
-      "evidence": ["We are sold out of Nintendo Switch 2 consoles today."]
+      "content": "Example Auto Group has no Ford Transit cargo vans on the lot today, with new units arriving next week.",
+      "evidence": ["We are out of Transit cargo vans on the lot today, but we have three coming in next week."]
     }
   ]
 }

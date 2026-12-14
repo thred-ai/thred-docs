@@ -13,7 +13,7 @@ description: "Receive signed events as answers arrive and when a search finishes
 
 ```json
 {
-  "query": "Which Austin store has a Nintendo Switch 2 for pickup today?",
+  "query": "Which Ford dealerships in Austin have a Ford Transit cargo van on the lot today, and what is the price?",
   "results": 1,
   "webhook_id": "YOUR_WEBHOOK_ID"
 }
@@ -55,16 +55,16 @@ Thred sends JSON by HTTP POST. Use `data.id` to look up the search and the outer
       "id": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q",
       "score": 0.933,
       "cost_minor": 50,
-      "content": "Example Electronics has the Nintendo Switch 2 for pickup until 6 p.m. today.",
+      "content": "Example Ford Commercial has two Ford Transit cargo vans on the lot today starting at $49,800.",
       "source": {
         "details": {
-          "name": "Example Electronics",
+          "name": "Example Ford Commercial",
           "phone": "+15125550123",
           "address": "Austin, TX"
         },
         "evidence": [
           {
-            "quote": "We have the Nintendo Switch 2 in stock. You can pick it up today until six p.m.",
+            "quote": "We have two Transit cargo vans on the lot right now starting at forty-nine eight.",
             "start": 18200,
             "end": 23600
           }

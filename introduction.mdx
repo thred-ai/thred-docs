@@ -11,20 +11,20 @@ Ask a question in plain language. Thred checks answers from previous calls and c
 
 <CardGroup cols={2}>
   <Card title="Run your first search" icon="code" href="/quickstart">
-    Use the REST API to check stock and read the result.
+    Use the REST API to check dealer inventory and quotes.
   </Card>
   <Card title="Connect an AI assistant" icon="plug" href="/guides/mcp-server">
     Give your assistant access to Thred through MCP.
   </Card>
 </CardGroup>
 
-## Check local stock
+## Check local availability and quotes
 
-**Which Austin store has a Nintendo Switch 2 for pickup today?**
+**Which Ford dealerships in Austin have a Ford Transit cargo van on the lot today, and what is the price?**
 
-A [search record](/api-reference/get-search) might show that Example Electronics offers pickup until 6 p.m. It includes the store’s phone number and the quote that confirms the pickup window.
+A [search record](/api-reference/get-search) might show that Example Ford Commercial has two vans on the lot starting at $49,800. It includes the dealership’s phone number and the quote that confirms availability and price.
 
-> We have the Nintendo Switch 2 in stock. You can pick it up today until six p.m.
+> We have two Transit cargo vans on the lot right now starting at forty-nine eight.
 
 You can [follow individual calls](/api-reference/list-calls) or [receive each answer by webhook](/guides/webhooks).
 

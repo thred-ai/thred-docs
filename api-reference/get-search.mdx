@@ -20,6 +20,7 @@ Start with `records[].content`. A confirmed “out of stock” counts as an answ
 
 Use `source.details` to identify the business and `source.evidence` to check the quotes behind the answer. A partial answer from a previous call and a live follow-up can produce separate records for the same business.
 
+- `source.details.phone` shows the number dialed. If the business lists a direct department line, Thred can call it for this search without replacing the branch’s main number.
 - `score` ranges from 0 to 1. Higher scores appear first, ties follow relevance order and unscored records (`null`) come last. A new answer can move to the front, so an array offset can miss it.
 - `cost_minor` is the [record charge](/guides/pricing-and-queues) in US cents, or `null` when unavailable.
 

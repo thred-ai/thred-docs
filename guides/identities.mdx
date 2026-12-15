@@ -9,6 +9,10 @@ description: "Choose how Thred introduces itself on calls and which number appea
 
 Omit both `identity` and `identityId` to let Thred choose a name, caller number, and voice for each call. These can vary across calls in the same search.
 
+When a person answers, the caller leads with your question and gives their name if asked. The caller mentions who they’re calling for when it’s relevant or requested.
+
+An automated screener gets the caller’s name and purpose, including `behalfOf.name` when supplied, even if Thred chose the caller’s name automatically. Each prepared screening response is used at most once across holds and transfers.
+
 ## Customize a caller
 
 Use one of these options in a [search request](/api-reference/create-search) or the [MCP `search` tool](/guides/mcp-server). Providing both fails validation. REST returns HTTP `400` with `invalid_request`.

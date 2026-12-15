@@ -172,7 +172,14 @@ const { query, results, include, exclude, max_age_hours, min_score } = schemas.S
 ensure(query.minLength === 1 && query.maxLength === 8000, "Search query length");
 ensure(results.type === "integer" && results.minimum === 1 && results.maximum === 25, "Numeric request results range with include");
 ensure(include.minItems === 1 && include.maxItems === 25 && exclude.maxItems === 50, "Include/exclude bounds");
-const includeText = dereference(include.items).oneOf.find((entry: JsonObject) => entry.type === "string");
+const targetShapes = dereference(include.items).oneOf;
+const includeText = targetShapes.find((entry: JsonObject) => entry.type === "string");
+ensure(targetShapes.length === 2 && targetShapes.some((entry: JsonObject) => entry.$ref === "#/components/schemas/SuppliedSource"),
+  "Direct numbers can use a string or a supplied source object");
+const supplied = schemas.SuppliedSource;
+ensure(same(supplied.required, ["phone"]) && supplied.additionalProperties === false &&
+  same(Object.keys(supplied.properties), ["phone", "name", "address", "url"]) && supplied.properties.phone.type === "string",
+  "Direct source requires only phone and permits optional business details");
 ensure([includeText, exclude.items].every(item => item?.minLength === 1 && item.maxLength === 200), "Text targets must be 1–200 characters");
 ensure(max_age_hours.type === "integer" && max_age_hours.minimum === 0 && max_age_hours.maximum === 8760, "Freshness range");
 ensure(min_score.minimum === 0 && min_score.maximum === 1 && min_score.multipleOf === 0.001, "Minimum score range and precision");
@@ -242,6 +249,7 @@ ensure(same(schemas.SearchRecord.required, ["id", "score", "cost_minor", "source
 ensure(schemas.SearchRecord.properties.source.$ref === "#/components/schemas/SearchSource", "Nested source reference");
 ensure(same(Object.keys(schemas.SearchSource.properties), ["details", "evidence", "call_metadata"]) && same(schemas.SearchSource.required, ["details", "evidence", "call_metadata"]), "Exact source shape");
 ensure(schemas.SearchSource.properties.details.$ref === "#/components/schemas/SearchSourceDetails", "Source details reference");
+ensure(same(Object.keys(schemas.SearchSourceDetails.properties), ["name", "url", "phone", "address"]), "Only the dialed number appears in public source details");
 ensure(schemas.SearchSource.properties.evidence.items.$ref === "#/components/schemas/SearchSourceEvidence", "Source evidence reference");
 ensure(schemas.SearchSource.properties.call_metadata.$ref === "#/components/schemas/SearchCallMetadata", "Source call metadata reference");
 ensure(same(Object.keys(schemas.SearchSourceEvidence.properties), ["quote", "start", "end"]) && same(schemas.SearchSourceEvidence.required, ["quote", "start", "end"]), "Exact short quote bounds");
@@ -254,6 +262,8 @@ for (const name of ["Search", "SearchRecord", "SearchSource", "SearchSourceDetai
   ensure(schemas[name].additionalProperties === false, `${name}: exact schema`);
 }
 
+ensure(SEARCH_REQUEST_ERROR_ALIASES.backend_unavailable === "service_unavailable" &&
+  catalog.service_unavailable.request?.status === 503, "Unavailable upstreams use HTTP 503");
 const retryHeaders = document.components.responses.SearchHttp429.headers;
 ensure(retryHeaders["Retry-After"] && !("X-Thred-Overload-Reason" in retryHeaders), "Public rate limit headers");
 const statuses = [...new Set(codes("request").map(code => catalog[code].request!.status!))];

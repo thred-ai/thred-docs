@@ -31,6 +31,11 @@ Give a `location` with country (`US` or `CA`) and an optional city and region. P
 - `ignoreClosed` defaults to `true`. Thred skips businesses that appear closed or about to close during discovery and replacements. Explicit targets and phone-line checks are exceptions. Set it to `false` to allow closed businesses, with open ones first. It has no effect in `instant`.
 
 <AccordionGroup>
+  <Accordion title="How does Thred find open businesses?">
+    Thred validates the search plan before using its queries to find businesses. If the plan needs a correction, Thred checks the revision first. Include essential constraints in your query. Thred may shorten optional website notes to fit a call, while preserving the prepared questions and constraints.
+
+    With `ignoreClosed` on, Thred checks live opening hours when available on US and Canadian public holidays. If no eligible open businesses remain, it continues with other listings. Published hours can differ from holiday hours, so ask for confirmation if timing matters.
+  </Accordion>
   <Accordion title="How many results can I request?">
     Omit `results` with `include` to target only the distinct entries. A count must cover every distinct entry. Ask for more to discover additional businesses.
 
@@ -38,6 +43,8 @@ Give a `location` with country (`US` or `CA`) and an optional city and region. P
   </Accordion>
   <Accordion title="How do I specify a branch or caller?">
     Text entries allow up to 200 characters after trimming. To reach a specific branch, supply an object with `phone` and optional `name`, `address` and `url`. Names and addresses allow up to 500 characters each.
+
+    Both `"(512) 555-0123"` and `{"phone": "(512) 555-0123"}` resolve to `+15125550123`. Thred uses the US as the default region when the country code is missing. Both forms require an eligible US or Canadian number.
 
     Thred chooses the caller automatically. To [customize the caller](/guides/identities), supply either `identity` or `identityId`, never both.
   </Accordion>

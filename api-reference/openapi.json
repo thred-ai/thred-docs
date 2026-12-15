@@ -354,13 +354,13 @@
                   }
                 },
                 "direct": {
-                  "summary": "Only these locations",
+                  "summary": "Two direct numbers in national format",
                   "value": {
                     "query": "Do you have a Ford Transit cargo van on the lot today, and what is the price?",
                     "include": [
-                      "+15125550123",
+                      "(512) 555-0123",
                       {
-                        "phone": "+15125550124",
+                        "phone": "(512) 555-0124",
                         "name": "Example Auto Group"
                       }
                     ]
@@ -1562,7 +1562,7 @@
         "properties": {
           "phone": {
             "type": "string",
-            "description": "Eligible US or Canadian phone number. Use international format beginning with +1.",
+            "description": "Eligible US or Canadian phone number. Without a country code, Thred uses the US as the default region and normalizes the number to E.164.",
             "example": "+15125550123",
             "minLength": 1
           },
@@ -1601,7 +1601,7 @@
             "minLength": 1,
             "maxLength": 200,
             "pattern": "\\S",
-            "description": "Business name, domain, or US/Canada phone number.",
+            "description": "Business name, domain or eligible US or Canadian phone number. Thred uses the US as the default region for both phone strings and objects.",
             "example": "Example Ford Commercial Austin"
           },
           {
@@ -1681,7 +1681,7 @@
           "ignoreClosed": {
             "type": "boolean",
             "default": true,
-            "description": "Skip businesses that appear closed or about to close during discovery and replacements. Exceptions include explicit targets and phone-line checks. Ignored in instant mode."
+            "description": "Skip businesses that appear closed or about to close during discovery and replacements. If a holiday hours check finds no eligible open businesses, discovery continues with other listings. Exceptions include explicit targets and phone-line checks. Ignored in instant mode."
           },
           "include": {
             "type": "array",
@@ -2273,7 +2273,7 @@
           },
           "phone": {
             "type": "string",
-            "description": "Phone number in E.164 format."
+            "description": "Number dialed for this answer, in E.164 format. It may be a direct department line."
           },
           "address": {
             "type": "string"
@@ -2395,7 +2395,7 @@
             "required": [
               "name"
             ],
-            "description": "Who the caller represents. Omit the object when there is no beneficiary.",
+            "description": "Person or organization the caller represents. This applies to automated screening and live conversations, even with an automatically selected caller name.",
             "properties": {
               "name": {
                 "type": "string",
@@ -3141,7 +3141,7 @@
         }
       },
       "SearchHttp503": {
-        "description": "Service unavailable. Retry later.",
+        "description": "Service unavailable, including when an upstream service returns an unexpected redirect. Retry the original request later.",
         "x-error-codes": [
           "service_unavailable"
         ],

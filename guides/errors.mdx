@@ -33,7 +33,7 @@ For Search and Calls requests, use `error.code` to decide what to do and `error.
 | `request_too_large` | 413 | Reduce the request body to 64 KiB or less. |
 | `rate_limited` | 429 | Check [workspace limits](/guides/pricing-and-queues). Wait for an active search to finish, capacity to open or a quota to reset. Follow `Retry-After` when present. |
 | `internal_error` | 500 | Retry after a short delay. |
-| `service_unavailable` | 503 | Wait for service to recover before retrying. |
+| `service_unavailable` | 503 | Retry the original request after a delay. This also covers an unexpected redirect from an upstream service. |
 
 For safe retries, send an `Idempotency-Key` when you first [create a search](/api-reference/create-search). If the response is lost, repeat the same request with the same key. Keep the `X-Request-ID` response header when available for troubleshooting.
 

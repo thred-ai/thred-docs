@@ -66,6 +66,7 @@ Pass these arguments to `search`. The default `auto` mode checks indexed answers
 ```
 
 - Without `include`, MCP defaults to two results. REST requires an explicit count. With `include`, the default is the number of distinct targets.
+- For a direct target, pass a phone string or an object with `phone` in `include`. Both forms accept eligible US and Canadian numbers and use the US as the default region.
 - Narrow the search with `location`, `include`, or `exclude`. By default, `ignoreClosed: true` skips businesses listed as closed during live discovery and replacements. `instant` ignores this setting. See [all search options](/api-reference/create-search).
 - Choose a unique `idempotency_key` on the first call and reuse it only to retry that same request. To check progress, call `get_search`.
 

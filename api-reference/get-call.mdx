@@ -12,6 +12,8 @@ Use a `call_` ID from [List calls](/api-reference/list-calls). The response alwa
 - `duration` measures milliseconds from pickup to hang-up. It is `0` for a confirmed unanswered call and `null` when unknown.
 - `answered_by` can be `null` when Thred cannot identify who answered. `detected_menus` lists phone menus encountered on the call.
 
+If a business offers to check another option, Thred can accept one extra check per objective. Holds and transfers preserve that limit. Thred waits for the result before treating the option as confirmed.
+
 After processing, check `content` and `evidence` for answers. A `completed` call means Thred verified a human connection. The person may still have been unable to answer your question. Thred can use speech beyond the transcript preview to verify a connection. If the evidence conflicts or verification still fails after automatic retries, the settled call is `failed`.
 
 Use `job_id` to [read the parent search](/api-reference/get-search) for billable records. You can also [stop a call](/api-reference/cancel-call) while it is active.

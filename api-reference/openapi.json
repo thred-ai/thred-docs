@@ -1158,7 +1158,7 @@
         ],
         "operationId": "cancelCall",
         "summary": "Cancel a call",
-        "description": "Stop one call and keep any answers already collected. Other calls in the search continue.",
+        "description": "Stop a queued call before dialing or hang up an active call and process its captured conversation for supported answers. Other calls in the search continue.",
         "parameters": [
           {
             "name": "id",
@@ -2041,7 +2041,7 @@
           "duration",
           "records"
         ],
-        "description": "The complete set of supported answers so far, sorted by score.",
+        "description": "The complete set of supported answers so far, sorted by score. Match records by ID across reads because a new answer can change their order.",
         "properties": {
           "id": {
             "type": "string",

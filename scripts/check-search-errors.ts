@@ -397,6 +397,9 @@ for (const expected of [accepted, completed]) {
   ensure(snapshotsInGuide.some(value => isDeepStrictEqual(value, expected)), `Quickstart must match the full ${expected.status} snapshot`);
 }
 
+const mcpGuide = read("guides/mcp-server.mdx");
+ensure(mcpGuide.includes("seen_records") && /publication order/i.test(mcpGuide), "MCP delta cursor must describe publication order");
+ensure(/score/i.test(read("api-reference/get-search.mdx")), "REST snapshots must describe score ordering");
 const guide = read("guides/errors.mdx");
 for (const [scope, heading] of [["request", "## Request errors"], ["search", "## Errors inside an accepted search"]] as const) {
   const section = guide.split(heading)[1]?.split(/\n## /)[0];

@@ -34,6 +34,12 @@ For headless clients, use a [workspace API key](/api-reference/authentication). 
   ```
 </Accordion>
 
+### Refresh and revoke access
+
+Refresh a connection once at a time and store the new access and refresh tokens together. If two refreshes race, the second request gets `invalid_grant`. For five seconds after rotation, a duplicate using the immediately preceding token leaves its current replacement valid. Reusing that token later or replaying an older token revokes the connection. Reconnect through OAuth to restore access.
+
+Removing a workspace member revokes their OAuth connections. If they rejoin, they must connect again. OAuth connections cannot be rotated into workspace API keys.
+
 ## Available tools
 
 | Tool | What it does |
@@ -97,4 +103,6 @@ Pass these arguments to `search`. The default `auto` mode checks indexed answers
 ```
 </CodeGroup>
 
-Read `new_results` when present. While the search is running, use `total_results` as the next `seen_records`. Thred sorts answers by score before skipping that many entries, so a new answer can move ahead of one you've seen. For the complete final list, call `get_search` once more with the saved ID and `seen_records: 0`.
+Read `new_results` in publication order. While the search is running, use `total_results` as the next `seen_records`. Progress notifications follow the same order. Even if the newest answer scores highest, the next poll returns it once. To get the complete list sorted by score, call `get_search` with the saved ID and `seen_records: 0`.
+
+Disconnecting from the stream stops polling. The search and its calls continue. If polling fails after a search starts, use the `search_id` in the tool error to resume with `get_search`. Use `cancel_search` to stop unfinished work.

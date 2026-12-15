@@ -42,7 +42,7 @@ HTTP `202` means Thred accepted the search. Save the `id`. The IDs and business 
 
 ## 3. Read the answer
 
-Replace the example ID with yours. Repeat this GET while `status` is `running`. Each response replaces the previous one.
+Replace the example ID with yours. Repeat this GET while `status` is `running`. Each response replaces the previous one. If you keep answers across reads, match them by record ID because their order can change.
 
 ```bash
 THRED_SEARCH_ID="sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f"

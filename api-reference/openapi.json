@@ -223,7 +223,7 @@
                   "call_outcome_policy": "call-outcome-v1",
                   "call_outcomes_status": "ready",
                   "attribution": "search_created_date_for_search_metrics_call_created_date_for_call_metrics",
-                  "billing_status": "unreconciled",
+                  "billing_status": "settled",
                   "billed_ms": null,
                   "record_billing": {
                     "enabled": true,
@@ -1474,9 +1474,12 @@
           "billing_status": {
             "type": "string",
             "enum": [
-              "unreconciled"
+              "unreconciled",
+              "reserved",
+              "settled",
+              "disabled"
             ],
-            "description": "Usage totals do not indicate invoice payment."
+            "description": "Record charge status for the selected UTC dates. Holds needing reconciliation take priority over open reservations. Settled usage does not confirm invoice payment."
           },
           "billed_ms": {
             "type": "number",
@@ -1932,7 +1935,8 @@
               "processing",
               "completed",
               "failed"
-            ]
+            ],
+            "description": "Completion requires verified human speech from the destination. A settled call fails if automatic recovery ends without verification."
           },
           "to": {
             "type": "string",
@@ -2704,7 +2708,8 @@
               "processing",
               "completed",
               "failed"
-            ]
+            ],
+            "description": "Completion requires verified human speech from the destination. A settled call fails if automatic recovery ends without verification."
           },
           "to": {
             "type": "string",

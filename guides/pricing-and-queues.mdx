@@ -38,6 +38,8 @@ All API keys in a workspace share these limits. The table shows plan defaults. [
 | Unique numbers per UTC month | 100 | No cap | 2,000 |
 | Deep mode | No | No | Yes |
 
+If a call fails before dialing, Thred releases the daily and monthly dial reservations. The number also leaves the monthly unique count if no other dial used it that month. An indexed answer uses no live dial capacity.
+
 ## Waiting for capacity
 
 An accepted search returns HTTP `202` and stays `running` while waiting to start or place calls. The **two-hour deadline** starts at acceptance and includes time in the queue. At the deadline, Thred keeps the answers already collected.

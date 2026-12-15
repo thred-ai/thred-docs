@@ -25,6 +25,6 @@ Use `source.details` to identify the business and `source.evidence` to check the
 
 ## Interpret timing
 
-`timestamp` marks acceptance. Search `duration` is elapsed time in milliseconds, including time in the queue. A previous call's `source.call_metadata.placed_at` can predate the search. Unknown call times can be `null`, and `picked_up_at` may be absent. Evidence `start` and `end` are transcript offsets in milliseconds, or `null` when unknown.
+`timestamp` marks acceptance. Search `duration` is elapsed time in milliseconds, including time in the queue. A previous call's `source.call_metadata.placed_at` can predate the search. Unknown call times can be `null`, and `picked_up_at` may be absent. Evidence `start` and `end` are transcript offsets in milliseconds, or `null` when unknown. A later read can show more precise quote timing after audio alignment. The answer and its charge stay the same.
 
 Older `search_` IDs also work for reads and [cancellation](/api-reference/cancel-search). Responses use `sch_`.

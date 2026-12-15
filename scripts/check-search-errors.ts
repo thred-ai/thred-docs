@@ -122,6 +122,7 @@ const usage = exactFields(schemas.Usage, "Usage", [
   "from", "to", "timezone", "call_outcome_policy", "call_outcomes_status", "attribution", "billing_status",
   "billed_ms", "record_billing", "tier_limits", "quota_usage", "data",
 ]);
+ensure(same(usage.billing_status.enum, ["unreconciled", "reserved", "settled", "disabled"]), "Exact range billing states");
 exactFields(usage.record_billing, "Record billing", ["enabled", "currency", "unit", "billable_records", "billed_minor", "attribution"]);
 const tierLimits = exactFields(usage.tier_limits, "Tier limits", ["plan_id", "deep_mode_enabled", ...limits]);
 for (const fields of [accountLimits, tierLimits]) {

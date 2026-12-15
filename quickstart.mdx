@@ -40,6 +40,8 @@ HTTP `202` means Thred accepted the search. Save the `id`. The IDs and business 
 }
 ```
 
+During maintenance a new search can return HTTP `503`. If you already have a search ID, keep reading that search.
+
 ## 3. Read the answer
 
 Replace the example ID with yours. Repeat this GET while `status` is `running`. Each response replaces the previous one. If you keep answers across reads, match them by record ID because their order can change.

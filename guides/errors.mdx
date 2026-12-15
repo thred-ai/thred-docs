@@ -43,6 +43,7 @@ For safe retries, send an `Idempotency-Key` when you first [create a search](/ap
 
 | Search code | Meaning |
 | --- | --- |
+| `payment_required` | The search could not start because the workspace had insufficient credit. |
 | `preparation_failed` | Thred could not prepare the questions. |
 | `discovery_failed` | Thred could not finish finding businesses to contact. |
 | `deadline_exceeded` | The search reached its deadline without a supported answer. |

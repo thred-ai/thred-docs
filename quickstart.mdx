@@ -16,15 +16,11 @@ export THRED_API_KEY="YOUR_KEY"
 
 ## 2. Ask for one answer
 
-This request can place real calls and [use credits](/guides/pricing-and-queues). To search previous calls only, add `"mode": "instant"` to the JSON body.
+In production and staging, discovery and replacements use only the US and Canadian directory version selected at acceptance. Thred never uses live web search to select businesses for that request. `auto` and `deep` can place real calls to eligible main numbers. Calls can [use credits](/guides/pricing-and-queues). To search previous calls only, add `"mode": "instant"` to the JSON body.
 
-The example uses production. In [staging](/api-reference/create-search#choose-businesses), discovery and replacements use only the directory version selected when the search starts. Staging can call eligible numbers you supply and return records even when the numbers are unlisted. Indexing evidence from those calls requires an exact phone match in the active directory. Supplying a number never creates a listing.
+You can supply a number even if it is unlisted. Thred can call it and return a record. Indexing evidence from that call requires an exact phone match in the active directory. Supplying a number never creates a listing.
 
-If you supply all numbers, staging `auto` and `instant` searches can reuse confirmed answers from your workspace only for the exact target and a currently listed number. Permission and freshness rules apply.
-
-In staging, `auto` can order similarly qualified suppliers using reachability and topic-specific answers or refusals from real, finalized calls in your workspace. Missing history is neutral. Explicit targets, `deep`, `instant` and `max_age_hours: 0` skip this ranking.
-
-In staging, a search can find too few eligible suppliers. A quote search can also finish with zero usable prices after live calls. Either gap can trigger a background Exa Places lookup by city, state or province, country and industry. The lookup omits your query and supplied targets. Verified additions help future searches only.
+See [how Thred chooses businesses](/api-reference/create-search#choose-businesses) for details about previous answers, supplier ranking and how coverage grows for future searches.
 
 ```bash
 curl -sS https://api.thred.dev/v1/search \
@@ -64,7 +60,7 @@ When `status` is `completed`, read `records[0].content`. Here’s the answer for
 
 > Example Ford Commercial has two Ford Transit cargo vans on the lot today starting at $49,800.
 
-The dealership’s own words appear in `source.evidence`. The number Thred called appears in `source.details.phone`, which can be a direct department line. The record’s `cost_minor` is `50`, or $0.50 for a new call.
+The dealership’s own words appear in `source.evidence`. The number Thred called appears in `source.details.phone`. The record’s `cost_minor` is `50`, or $0.50 for a new call.
 
 <Accordion title="Full response · HTTP 200">
 

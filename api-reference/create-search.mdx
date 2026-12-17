@@ -27,34 +27,42 @@ Check [`deep_mode_enabled`](/api-reference/authentication) before using `deep` o
 Give a `location` with country (`US` or `CA`) and an optional city and region. Put constraints like “pickup today only” in the question.
 
 - `include` targets 1–25 names, domains or eligible US or Canadian phone numbers, subject to [workspace limits](/api-reference/authentication).
-- `exclude` skips 1–50 names, domains or numbers in previous calls and live discovery. A direct number cannot appear in both lists.
+- `exclude` skips 1–50 names, domains or numbers in previous answers, discovery and replacements. A direct number cannot appear in both lists.
 - `ignoreClosed` defaults to `true`. Thred skips businesses that appear closed or about to close during discovery and replacements. Explicit targets and phone-line checks are exceptions. Set it to `false` to allow closed businesses, with open ones first. It has no effect in `instant`.
 
-**Staging only.** Discovery and replacements use only the directory version selected when your search starts. `auto` and `deep` can place real calls to eligible main numbers. A missing name or domain leaves its slot empty. Thred never switches to live business discovery to fill a gap.
+In production and staging, discovery and replacements use only the US and Canadian directory version selected at acceptance. Thred never uses live web search to select businesses for that request. `auto` and `deep` can place real calls to eligible main numbers.
 
-In staging, Thred can call an eligible number you supply in `include` and return a record even if the number is unlisted. Indexing evidence from that call requires an exact phone match in the active directory. Supplying a number never creates a listing.
+Names and domains must resolve in that directory. An unresolved target leaves its slot empty. Only general discovery slots allow replacements. Thred keeps normalized listings across refreshes and retains their observation dates. Each search checks current eligibility. Call evidence has its own freshness rules.
 
-For searches limited to supplied numbers, `auto` and `instant` skip legacy profiles. Reuse requires a currently listed number and confirmed evidence from your workspace for the exact target. Permission and freshness rules still apply. A phone match or historical business ID alone is insufficient.
-
-Staging keeps normalized business listings across refreshes. A listing retains its observation date. Each search still checks whether the number is eligible, and previously collected answers keep their own freshness rules.
-
-In staging, `auto` checks supplier fit first. Among similarly qualified businesses, Thred can use permitted outcomes from real, finalized staging calls in your workspace to decide which to try first. Reachability matters. A clear “out of stock” helps on availability questions, while declining to give prices affects pricing questions. Missing history is neutral. Explicit targets, `deep`, `instant` and `max_age_hours: 0` skip this ranking. Production ranking is unchanged.
-
-Staging can flag a coverage gap when a general search runs out of eligible businesses. A quote search can also flag a gap if it makes live calls and finishes with **zero usable prices**, even when it fills every slot. One usable price rules out this second trigger. “Out of stock” still helps answer availability questions and carries no pricing penalty.
-
-A background job looks for more businesses through Exa Places using only the city, state or province, country and industry. It omits your query and supplied targets. It never places calls or changes the original results. Verified additions help future searches only.
-
-Use city, state or province, and country together for an exact location. In staging, Toronto can include branches in Etobicoke, while choosing Etobicoke limits results to that district. To search nearby, include the center and distance in the query. Staging checks branch coordinates against the requested area. An explicit city still limits results, including replacements.
-
-A listing alone provides no answer or charge. In staging, `auto` and `instant` can reuse permitted call evidence for a matched branch or supplied number. `instant` never dials. Limited coverage can mean fewer answers or `no_results`. If the directory is unavailable, you may see [HTTP `503` or a discovery error](/guides/errors).
+Use the city, state or province, and country together to distinguish namesakes such as Vancouver, WA and Vancouver, BC. A Toronto search can include mapped districts such as Etobicoke. Choosing Etobicoke limits the search to that district. For a radius search, include the center and distance in the query. Thred checks branch coordinates and keeps explicit city restrictions, including for replacements.
 
 For example, “Who sells 6061 aluminum sheets in Houston?” can reach a local metals distributor even if its listing omits the grade. Add “authorized distributors only” if authorization is a requirement. A listing cannot establish stock or price.
+
+### Direct numbers and previous answers
+
+You can supply an eligible US or Canadian phone number in `include`. Thred can call it and return a record even if the number is unlisted. A request limited to phone numbers skips discovery. Supplying a number never creates a listing. Indexing evidence from a supplied call requires an exact phone match in the active directory.
+
+For searches limited to supplied numbers, `auto` and `instant` can reuse confirmed evidence from your workspace only for the exact target and a currently listed number. A phone match or historical business ID alone is insufficient. Permission and freshness rules still apply.
+
+A listing alone provides no answer or charge. `auto` and `instant` can reuse permitted call evidence for the selected branch or supplied target. `instant` never dials. `deep` always requires fresh answers. Set `max_age_hours: 0` in `auto` to require them too. Limited coverage can mean fewer answers or `no_results`. If the directory is unavailable, you may see [HTTP `503` or a discovery error](/guides/errors).
+
+### Which businesses get called first?
+
+`auto` checks supplier fit first. Among similarly qualified suppliers, Thred can use permitted outcomes from real, finalized calls in your workspace and environment to decide which to try first. Reachability and responses on the same topic matter. Missing history is neutral. Explicit targets, `deep`, `instant` and `max_age_hours: 0` skip this ranking. A clear “out of stock” helps on availability questions without a pricing penalty. Declining to give prices affects pricing questions.
+
+### How coverage grows
+
+A general search can flag a gap if it finds too few eligible businesses. A quote search can also flag a gap if it places real calls and finishes with zero usable prices, even when every slot fills. One usable price rules out that second trigger.
+
+When the industry and location are clear, a background job can look for more businesses through Exa Places using only the city, state or province, country and industry. It omits your query and supplied targets. It places no calls and leaves the original results unchanged. Verified additions help future searches only.
+
+### More targeting options
 
 <AccordionGroup>
   <Accordion title="How does Thred find open businesses?">
     Thred validates the search plan before using its queries to find businesses. If the plan needs a correction, Thred checks the revision first. Include essential constraints in your query. Thred may shorten optional website notes to fit a call, while preserving the prepared questions and constraints.
 
-    With `ignoreClosed` on, production searches check live opening hours when available on US and Canadian public holidays. If no eligible open businesses remain, discovery continues with other listings. Staging uses stored local schedules and treats missing or unconfirmed holiday hours as unknown. A temporary or permanent closure always rules out a listing. Ask for confirmation if timing matters.
+    Thred uses stored local schedules. Missing hours and unconfirmed holiday hours remain unknown. A temporary or permanent closure disqualifies a listing. Ask for confirmation if timing matters.
   </Accordion>
   <Accordion title="How many results can I request?">
     Omit `results` with `include` to target only the distinct entries. A count must cover every distinct entry. Ask for more to discover additional businesses.

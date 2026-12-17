@@ -1670,7 +1670,7 @@
               "deep"
             ],
             "default": "auto",
-            "description": "auto checks verified history and may place calls. instant uses history only. deep makes fresh calls with follow-up questions and requires deep_mode_enabled."
+            "description": "auto checks verified history and may place calls. instant uses history only. deep makes fresh calls with follow-up questions and requires deep_mode_enabled. In staging only, discovery and replacements use a limited pilot directory of US and Canadian businesses. Both auto and deep can place real calls there."
           },
           "max_age_hours": {
             "type": "integer",

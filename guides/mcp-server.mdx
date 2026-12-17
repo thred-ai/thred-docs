@@ -57,6 +57,8 @@ Removing a workspace member revokes their OAuth connections. If they rejoin, the
 
 Pass these arguments to `search`. The default `auto` mode checks indexed answers first and can place billable calls. Use `instant` for an index-only search.
 
+**Staging only.** Discovery and replacements use only the [pilot directory of US and Canadian businesses](/api-reference/create-search#choose-businesses). `auto` and `deep` can place real calls. When discovery is required, `instant` returns `no_results` and never dials.
+
 ```json
 {
   "query": "Which Ford dealerships in Austin have a Ford Transit cargo van on the lot today, and what is the price?",

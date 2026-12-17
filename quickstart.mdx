@@ -18,6 +18,8 @@ export THRED_API_KEY="YOUR_KEY"
 
 This request can place real calls and [use credits](/guides/pricing-and-queues). To search previous calls only, add `"mode": "instant"` to the JSON body.
 
+The example uses production. [Staging discovery](/api-reference/create-search#choose-businesses) uses a limited pilot directory and can also lead to real calls.
+
 ```bash
 curl -sS https://api.thred.dev/v1/search \
   -H "Authorization: Bearer $THRED_API_KEY" \

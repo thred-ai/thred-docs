@@ -409,6 +409,16 @@ for (const expected of [accepted, completed]) {
 }
 
 const mcpGuide = read("guides/mcp-server.mdx");
+for (const [page, text] of [
+  ["OpenAPI mode", schemas.SearchRequest.properties.mode.description],
+  ["Create a search", read("api-reference/create-search.mdx")],
+  ["MCP guide", mcpGuide],
+  ["Quickstart", quickstart],
+] as const) {
+  const note = text.split(/\r?\n\s*\r?\n/).find((paragraph: string) => /\bpilot\s+directory\b/i.test(paragraph));
+  ensure(note && /\bstaging\b/i.test(note) && /\breal\s+calls\b/i.test(note),
+    `${page}: scope pilot discovery to staging and flag real calls`);
+}
 ensure(mcpGuide.includes("seen_records") && /publication order/i.test(mcpGuide), "MCP delta cursor must describe publication order");
 ensure(/score/i.test(read("api-reference/get-search.mdx")), "REST snapshots must describe score ordering");
 const guide = read("guides/errors.mdx");

@@ -30,11 +30,15 @@ Give a `location` with country (`US` or `CA`) and an optional city and region. P
 - `exclude` skips 1–50 names, domains or numbers in previous calls and live discovery. A direct number cannot appear in both lists.
 - `ignoreClosed` defaults to `true`. Thred skips businesses that appear closed or about to close during discovery and replacements. Explicit targets and phone-line checks are exceptions. Set it to `false` to allow closed businesses, with open ones first. It has no effect in `instant`.
 
+**Staging only.** New searches use a limited pilot directory of US and Canadian businesses for names, domains, additional businesses and replacements. Discovery stays within that directory even when no businesses match. Staging does not check live opening hours. `auto` and `deep` can place real calls to selected main numbers. Direct phone targets keep their usual rules.
+
+A directory match alone yields no answer or charge. Staging searches that require discovery skip historical answers for the entire request, including mixed targets. In that case, `instant` returns `no_results` and never dials.
+
 <AccordionGroup>
   <Accordion title="How does Thred find open businesses?">
     Thred validates the search plan before using its queries to find businesses. If the plan needs a correction, Thred checks the revision first. Include essential constraints in your query. Thred may shorten optional website notes to fit a call, while preserving the prepared questions and constraints.
 
-    With `ignoreClosed` on, Thred checks live opening hours when available on US and Canadian public holidays. If no eligible open businesses remain, it continues with other listings. Published hours can differ from holiday hours, so ask for confirmation if timing matters.
+    With `ignoreClosed` on, production searches check live opening hours when available on US and Canadian public holidays. If no eligible open businesses remain, discovery continues with other listings. Published hours can differ from holiday hours, so ask for confirmation if timing matters.
   </Accordion>
   <Accordion title="How many results can I request?">
     Omit `results` with `include` to target only the distinct entries. A count must cover every distinct entry. Ask for more to discover additional businesses.

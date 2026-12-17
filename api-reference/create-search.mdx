@@ -36,9 +36,13 @@ In staging, Thred can call an eligible number you supply in `include` and return
 
 Staging keeps normalized business listings across refreshes. A listing retains its observation date. Each search still checks whether the number is eligible, and previously collected answers keep their own freshness rules.
 
+In staging, `auto` checks supplier fit first. Among similarly qualified businesses, Thred can use permitted outcomes from real, finalized staging calls in your workspace to decide which to try first. Reachability matters. A clear “out of stock” helps on availability questions, while declining to give prices affects pricing questions. Missing history is neutral. Explicit targets, `deep`, `instant` and `max_age_hours: 0` skip this ranking. Production ranking is unchanged.
+
+When a general search runs out of eligible businesses, Thred may count the shortage by city, state or province, country and industry. A background job uses these categories to find additional listings through Exa Places. It sends no customer query text or supplied targets to Exa. Only future searches can use verified additions.
+
 Use city, state or province, and country together for an exact location. In staging, Toronto can include branches in Etobicoke, while choosing Etobicoke limits results to that district. To search nearby, include the center and distance in the query. Staging checks branch coordinates against the requested area. An explicit city still limits results, including replacements.
 
-A listing alone provides no answer or charge. After the directory built from Exa Places is activated, `auto` and `instant` can reuse permitted call evidence for a matched branch or supplied number. `instant` never dials. Limited coverage can mean fewer answers or `no_results`. If the directory is unavailable, you may see [HTTP `503` or a discovery error](/guides/errors).
+A listing alone provides no answer or charge. In staging, `auto` and `instant` can reuse permitted call evidence for a matched branch or supplied number. `instant` never dials. Limited coverage can mean fewer answers or `no_results`. If the directory is unavailable, you may see [HTTP `503` or a discovery error](/guides/errors).
 
 For example, “Who sells 6061 aluminum sheets in Houston?” can reach a local metals distributor even if its listing omits the grade. Add “authorized distributors only” if authorization is a requirement. A listing cannot establish stock or price.
 

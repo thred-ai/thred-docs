@@ -63,6 +63,10 @@ In staging, Thred can call an eligible number you supply in `include` and return
 
 Staging keeps normalized business listings across refreshes. A listing retains its observation date. Each search still checks whether the number is eligible, and previously collected answers keep their own freshness rules.
 
+In staging, `auto` can use permitted outcomes from real, finalized staging calls in your workspace to order similarly qualified suppliers. Reachability, useful answers and refusals on the same topic can affect the order. Missing history is neutral. Explicit targets, `deep`, `instant` and `max_age_hours: 0` skip this ranking. Production ranking is unchanged.
+
+If general discovery falls short, a background job may look for more suppliers through Exa Places using only the city, state or province, country and industry. Customer questions and supplied targets stay out of those lookups. Verified additions are available to future searches only.
+
 On staging, set `location` to `{"country": "US", "region": "WA", "city": "Vancouver"}` for Vancouver, Washington. City searches include mapped districts. Choosing a specific district limits discovery and replacements to that district. Include the center and distance in your query to request a radius. Any explicit city restriction still applies. Honolulu business hours use Hawaii local time.
 
 The example below uses production.

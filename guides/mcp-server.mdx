@@ -59,7 +59,7 @@ Pass these arguments to `search`. The default `auto` mode checks indexed answers
 
 **Staging only.** Discovery and replacements use only the [directory version selected when the search starts](/api-reference/create-search#choose-businesses). `auto` and `deep` can place real calls. Listings alone provide no answers or charges. `instant` never dials. Limited coverage can yield fewer answers or `no_results`.
 
-Staging recognizes more US and Canadian cities. For example, setting `location` to `{"country": "CA", "region": "ON", "city": "Ottawa"}` keeps discovery and replacements within Ottawa, even if the directory has fewer matches than you requested. Staging evaluates Honolulu business hours in Hawaii local time.
+On staging, set `location` to `{"country": "US", "region": "WA", "city": "Vancouver"}` for Vancouver, Washington. City searches include mapped districts. Choosing a specific district limits discovery and replacements to that district. Include the center and distance in your query to request a radius. Any explicit city restriction still applies. Honolulu business hours use Hawaii local time.
 
 The example below uses production.
 

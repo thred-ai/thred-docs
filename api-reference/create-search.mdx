@@ -32,6 +32,8 @@ Give a `location` with country (`US` or `CA`) and an optional city and region. P
 
 **Staging only.** Discovery and replacements use only the directory version selected when your search starts. `auto` and `deep` can place real calls to eligible main numbers. Direct phone targets keep their usual rules. A missing name or domain leaves its slot empty. Thred never switches to live business discovery to fill a gap.
 
+Use city, state or province, and country together for an exact location. In staging, Toronto can include branches in Etobicoke, while choosing Etobicoke limits results to that district. To search nearby, include the center and distance in the query. Staging checks branch coordinates against the requested area. An explicit city still limits results, including replacements.
+
 A listing alone provides no answer or charge. After the directory built from Exa Places is activated, `auto` and `instant` can reuse permitted call evidence for a matched branch or supplied number. `instant` never dials. Limited coverage can mean fewer answers or `no_results`. If the directory is unavailable, you may see [HTTP `503` or a discovery error](/guides/errors).
 
 For example, “Who sells 6061 aluminum sheets in Houston?” can reach a local metals distributor even if its listing omits the grade. Add “authorized distributors only” if authorization is a requirement. A listing cannot establish stock or price.

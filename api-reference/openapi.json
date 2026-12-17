@@ -1986,7 +1986,7 @@
               "$ref": "#/components/schemas/CallTranscriptSegment"
             },
             "maxItems": 200,
-            "description": "Final speech from the live call, in order, up to 200 stored segments. Offsets are in milliseconds. Can be empty. Thred captures the transcript independently of the recording and skips carrier speaker isolation on recorded calls."
+            "description": "Final speech from the first 200 stored segments, in order. Offsets are in milliseconds. Can be empty."
           },
           "content": {
             "type": "string",

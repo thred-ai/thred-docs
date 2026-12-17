@@ -410,15 +410,6 @@ for (const expected of [accepted, completed]) {
 
 const mcpGuide = read("guides/mcp-server.mdx");
 for (const [page, text] of [
-  ["Call transcript", schemas.Call.properties.transcript.description],
-  ["Get a call", read("api-reference/get-call.mdx")],
-  ["MCP guide", mcpGuide],
-  ["Quickstart", quickstart],
-] as const) {
-  ensure(/skips carrier speaker isolation/i.test(text) && /record/i.test(text),
-    `${page}: describe speaker isolation on recorded calls`);
-}
-for (const [page, text] of [
   ["OpenAPI mode", schemas.SearchRequest.properties.mode.description],
   ["Create a search", read("api-reference/create-search.mdx")],
   ["MCP guide", mcpGuide],

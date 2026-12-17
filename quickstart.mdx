@@ -22,7 +22,7 @@ The example uses production. In [staging](/api-reference/create-search#choose-bu
 
 In staging, `auto` can order similarly qualified suppliers using reachability and topic-specific answers or refusals from real, finalized calls in your workspace. Missing history is neutral. Explicit targets, `deep`, `instant` and `max_age_hours: 0` skip this ranking.
 
-Coverage gaps can trigger background Exa Places lookups by city, state or province, country and industry. These lookups omit your query and supplied targets. Verified additions help future searches only.
+In staging, a search can find too few eligible suppliers. A quote search can also finish with zero usable prices after live calls. Either gap can trigger a background Exa Places lookup by city, state or province, country and industry. The lookup omits your query and supplied targets. Verified additions help future searches only.
 
 ```bash
 curl -sS https://api.thred.dev/v1/search \

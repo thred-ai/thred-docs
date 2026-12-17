@@ -415,9 +415,10 @@ for (const [page, text] of [
   ["MCP guide", mcpGuide],
   ["Quickstart", quickstart],
 ] as const) {
-  const note = text.split(/\r?\n\s*\r?\n/).find((paragraph: string) => /\bpilot\s+directory\b/i.test(paragraph));
-  ensure(note && /\bstaging\b/i.test(note) && /\breal\s+calls\b/i.test(note),
-    `${page}: scope pilot discovery to staging and flag real calls`);
+  const note = text.split(/\r?\n\s*\r?\n/).find((paragraph: string) => /\bdirectory\s+version\b/i.test(paragraph));
+  ensure(note && /\bstaging\b/i.test(note) && /\breal\s+calls\b/i.test(note) &&
+    /\bdiscovery and replacements use only\b/i.test(note),
+    `${page}: scope directory-only discovery and replacements to staging and flag real calls`);
 }
 ensure(mcpGuide.includes("seen_records") && /publication order/i.test(mcpGuide), "MCP delta cursor must describe publication order");
 ensure(/score/i.test(read("api-reference/get-search.mdx")), "REST snapshots must describe score ordering");

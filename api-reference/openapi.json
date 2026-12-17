@@ -1670,7 +1670,7 @@
               "deep"
             ],
             "default": "auto",
-            "description": "auto checks verified history and may place calls. instant uses history only. deep makes fresh calls with follow-up questions and requires deep_mode_enabled. In staging only, discovery and replacements use a limited pilot directory of US and Canadian businesses. Both auto and deep can place real calls there."
+            "description": "auto checks verified history and may place calls. instant uses history only. deep makes fresh calls with follow-up questions and requires deep_mode_enabled. In staging, discovery and replacements use only the directory version selected when the search starts. Both auto and deep can place real calls there. A listing alone yields no answer or charge. Limited coverage can produce fewer answers or no_results."
           },
           "max_age_hours": {
             "type": "integer",
@@ -1681,7 +1681,7 @@
           "ignoreClosed": {
             "type": "boolean",
             "default": true,
-            "description": "Skip businesses that appear closed or about to close during discovery and replacements. If a holiday hours check finds no eligible open businesses, discovery continues with other listings. Exceptions include explicit targets and phone-line checks. Ignored in instant mode."
+            "description": "Skip businesses that appear closed or about to close during discovery and replacements. Production can check live holiday hours. Staging uses stored local schedules and treats unconfirmed holiday hours as unknown. Exceptions include explicit targets and phone-line checks. Ignored in instant mode."
           },
           "include": {
             "type": "array",

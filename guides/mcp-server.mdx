@@ -59,6 +59,8 @@ Pass these arguments to `search`. The default `auto` mode checks indexed answers
 
 **Staging only.** Discovery and replacements use only the [directory version selected when the search starts](/api-reference/create-search#choose-businesses). `auto` and `deep` can place real calls. Listings alone provide no answers or charges. `instant` never dials. Limited coverage can yield fewer answers or `no_results`.
 
+In staging, Thred can call an eligible number you supply in `include` and return a record even if the number is unlisted. Call evidence can enter the knowledge index only if the number exactly matches an existing business in the active directory. Supplying a number never creates a listing.
+
 Staging keeps normalized business listings across refreshes. A listing retains its observation date. Each search still checks whether the number is eligible, and previously collected answers keep their own freshness rules.
 
 On staging, set `location` to `{"country": "US", "region": "WA", "city": "Vancouver"}` for Vancouver, Washington. City searches include mapped districts. Choosing a specific district limits discovery and replacements to that district. Include the center and distance in your query to request a radius. Any explicit city restriction still applies. Honolulu business hours use Hawaii local time.

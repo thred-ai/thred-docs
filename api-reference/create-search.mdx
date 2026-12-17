@@ -30,7 +30,9 @@ Give a `location` with country (`US` or `CA`) and an optional city and region. P
 - `exclude` skips 1–50 names, domains or numbers in previous calls and live discovery. A direct number cannot appear in both lists.
 - `ignoreClosed` defaults to `true`. Thred skips businesses that appear closed or about to close during discovery and replacements. Explicit targets and phone-line checks are exceptions. Set it to `false` to allow closed businesses, with open ones first. It has no effect in `instant`.
 
-**Staging only.** Discovery and replacements use only the directory version selected when your search starts. `auto` and `deep` can place real calls to eligible main numbers. Direct phone targets keep their usual rules. A missing name or domain leaves its slot empty. Thred never switches to live business discovery to fill a gap.
+**Staging only.** Discovery and replacements use only the directory version selected when your search starts. `auto` and `deep` can place real calls to eligible main numbers. A missing name or domain leaves its slot empty. Thred never switches to live business discovery to fill a gap.
+
+In staging, Thred can call an eligible number you supply in `include` and return a record even if the number is unlisted. Call evidence can enter the knowledge index only if the number exactly matches an existing business in the active directory. Supplying a number never creates a listing.
 
 Staging keeps normalized business listings across refreshes. A listing retains its observation date. Each search still checks whether the number is eligible, and previously collected answers keep their own freshness rules.
 

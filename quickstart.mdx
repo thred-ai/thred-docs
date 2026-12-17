@@ -64,6 +64,8 @@ When `status` is `completed`, read `records[0].content`. Here’s the answer for
 
 The dealership’s own words appear in `source.evidence`. The number Thred called appears in `source.details.phone`, which can be a direct department line. The record’s `cost_minor` is `50`, or $0.50 for a new call.
 
+Thred skips carrier speaker isolation on recorded calls to keep different voices audible. You can also [read the transcript](/api-reference/get-call) if a reply is hard to hear.
+
 <Accordion title="Full response · HTTP 200">
 
 ```json

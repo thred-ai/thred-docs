@@ -90,6 +90,8 @@ The example below uses production.
 
 **Full response.** Every search response includes `status` (`"running"`, `"completed"`, or `"failed"`). While `status` is `"running"`, save `search_id`, read `results`, and poll `get_search` with that ID. Stop polling when `status` is `"completed"` (read `results`) or `"failed"` (read `error`). MCP puts source fields such as `name` and `phone` directly on each result and returns `evidence` as quote strings. The [REST snapshot](/api-reference/get-search) uses `records`.
 
+Thred skips carrier speaker isolation on recorded calls to preserve different voices. If a reply is hard to hear in playback, check the transcript with `get_call` and use the returned evidence to verify the answer.
+
 **Incremental response.** After the first answer, pass `results.length` as `seen_records` (1–25). For example, a two-result search can finish on this poll.
 
 <CodeGroup>

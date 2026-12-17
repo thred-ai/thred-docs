@@ -32,7 +32,9 @@ Give a `location` with country (`US` or `CA`) and an optional city and region. P
 
 **Staging only.** Discovery and replacements use only the directory version selected when your search starts. `auto` and `deep` can place real calls to eligible main numbers. A missing name or domain leaves its slot empty. Thred never switches to live business discovery to fill a gap.
 
-In staging, Thred can call an eligible number you supply in `include` and return a record even if the number is unlisted. Call evidence can enter the knowledge index only if the number exactly matches an existing business in the active directory. Supplying a number never creates a listing.
+In staging, Thred can call an eligible number you supply in `include` and return a record even if the number is unlisted. Indexing evidence from that call requires an exact phone match in the active directory. Supplying a number never creates a listing.
+
+For searches limited to supplied numbers, `auto` and `instant` skip legacy profiles. Reuse requires a currently listed number and confirmed evidence from your workspace for the exact target. Permission and freshness rules still apply. A phone match or historical business ID alone is insufficient.
 
 Staging keeps normalized business listings across refreshes. A listing retains its observation date. Each search still checks whether the number is eligible, and previously collected answers keep their own freshness rules.
 

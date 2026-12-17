@@ -18,7 +18,9 @@ export THRED_API_KEY="YOUR_KEY"
 
 This request can place real calls and [use credits](/guides/pricing-and-queues). To search previous calls only, add `"mode": "instant"` to the JSON body.
 
-The example uses production. In [staging](/api-reference/create-search#choose-businesses), discovery and replacements use only the directory version selected when the search starts. Staging can place real calls to eligible numbers you supply and return records. Thred can index evidence from those calls only when the number exactly matches a business in the active directory. Supplying a number never creates a listing.
+The example uses production. In [staging](/api-reference/create-search#choose-businesses), discovery and replacements use only the directory version selected when the search starts. Staging can call eligible numbers you supply and return records even when the numbers are unlisted. Indexing evidence from those calls requires an exact phone match in the active directory. Supplying a number never creates a listing.
+
+If you supply all numbers, staging `auto` and `instant` searches can reuse confirmed answers from your workspace only for the exact target and a currently listed number. Permission and freshness rules apply.
 
 In staging, `auto` can order similarly qualified suppliers using reachability and topic-specific answers or refusals from real, finalized calls in your workspace. Missing history is neutral. Explicit targets, `deep`, `instant` and `max_age_hours: 0` skip this ranking.
 

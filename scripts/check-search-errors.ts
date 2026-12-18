@@ -409,9 +409,10 @@ for (const expected of [accepted, completed]) {
 }
 
 const mcpGuide = read("guides/mcp-server.mdx");
+const createGuide = read("api-reference/create-search.mdx");
 for (const [page, text] of [
   ["OpenAPI mode", schemas.SearchRequest.properties.mode.description],
-  ["Create a search", read("api-reference/create-search.mdx")],
+  ["Create a search", createGuide],
   ["MCP guide", mcpGuide],
   ["Quickstart", quickstart],
 ] as const) {
@@ -421,6 +422,21 @@ for (const [page, text] of [
     /\bnever uses live web search\b/i.test(note),
     `${page}: document the directory selected at acceptance, no live web discovery and real calls in both environments`);
 }
+for (const [page, text] of [
+  ["OpenAPI ignoreClosed", schemas.SearchRequest.properties.ignoreClosed.description],
+  ["Create a search", createGuide],
+  ["MCP guide", mcpGuide],
+  ["Quickstart", quickstart],
+] as const) {
+  ensure(/\bbefore dialing\b/i.test(text) && /\breuse\b[^.]*\bclosed\b/i.test(text),
+    `${page}: distinguish opening hours before dialing from reusing verified answers`);
+  if (page !== "Quickstart") {
+    ensure(/\b15 minutes\b/i.test(text) && /\bunknown hours\b/i.test(text),
+      `${page}: describe the closing window and behavior for unknown hours`);
+  }
+}
+ensure(/Exa Places.*Exa Contents.*stored local schedule/i.test(createGuide),
+  "Create a search must describe the order of hours checks");
 ensure(mcpGuide.includes("seen_records") && /publication order/i.test(mcpGuide), "MCP delta cursor must describe publication order");
 ensure(/score/i.test(read("api-reference/get-search.mdx")), "REST snapshots must describe score ordering");
 const guide = read("guides/errors.mdx");

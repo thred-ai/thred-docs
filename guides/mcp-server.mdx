@@ -57,9 +57,9 @@ Removing a workspace member revokes their OAuth connections. If they rejoin, the
 
 Pass these arguments to `search`. The default `auto` mode checks for previous answers at each selected business and can place billable calls. Use `instant` to search previous calls only.
 
-In production and staging, discovery and replacements use only the US and Canadian [directory version selected at acceptance](/api-reference/create-search#choose-businesses). Thred never uses live web search to select businesses for that request. `auto` and `deep` can place real calls to eligible main numbers.
+In production and staging, discovery and replacements use only the US and Canadian [directory version selected at acceptance](/api-reference/create-search#choose-businesses). Thred never uses live web search to add businesses to that request. `auto` and `deep` can place real calls to eligible main numbers.
 
-Names and domains must resolve in that directory. An unresolved target leaves its slot empty. Only general discovery slots allow replacements. A listing alone provides no answer or charge. `auto` and `instant` can reuse permitted call evidence for the selected branch or supplied target. `instant` never dials. `deep` always requires fresh answers. Set `max_age_hours: 0` in `auto` to require them too. Limited coverage can yield fewer answers or `no_results`.
+Names and domains must resolve in that directory. An unresolved target leaves its slot empty. Only general discovery slots allow replacements. A listing alone provides no answer or charge. `auto` and `instant` can reuse verified answers even when a branch is closed for the day. Explicit query constraints, permissions and freshness limits still apply. `instant` never dials. `deep` always requires fresh answers. Set `max_age_hours: 0` in `auto` to require them too. Limited coverage can yield fewer answers or `no_results`.
 
 You can supply an eligible US or Canadian phone number in `include`. Thred can call it and return a record even if the number is unlisted. A request limited to phone numbers skips discovery. Supplying a number never creates a listing. Indexing evidence from a supplied call requires an exact phone match in the active directory.
 
@@ -83,7 +83,8 @@ The example below uses production.
 
 - Without `include`, MCP defaults to two results. REST requires an explicit count. With `include`, the default is the number of distinct targets.
 - For a direct target, pass a phone string or an object with `phone` in `include`. Both forms accept eligible US and Canadian numbers and use the US as the default region.
-- Narrow the search with `location`, `include`, or `exclude`. By default, `ignoreClosed: true` uses stored local hours to skip closed and closing-soon businesses during general discovery and replacements. `instant` ignores this setting. See [all search options](/api-reference/create-search).
+- Narrow the search with `location`, `include`, or `exclude`. See [all search options](/api-reference/create-search).
+- By default, `ignoreClosed: true` checks hours before dialing a general match or replacement. Thred skips branches listed as closed or closing within 15 minutes. Unknown hours still allow a call. Supplied numbers, named or domain targets and phone-line checks are exempt.
 - Choose a unique `idempotency_key` on the first call and reuse it only to retry that same request. To check progress, call `get_search`.
 
 ## Read answers as they arrive

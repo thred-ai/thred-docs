@@ -1670,7 +1670,7 @@
               "deep"
             ],
             "default": "auto",
-            "description": "In production and staging, discovery and replacements use only the US and Canadian directory version selected at acceptance. Thred never uses live web search to select businesses for that request. auto and deep can place real calls to eligible main numbers. auto checks verified history for selected targets. instant returns previous answers only and never dials. deep makes fresh calls with follow-up questions and requires deep_mode_enabled. A listing alone yields no answer or charge. Limited coverage can produce fewer answers or no_results."
+            "description": "In production and staging, discovery and replacements use only the US and Canadian directory version selected at acceptance. Thred never uses live web search to add businesses to that request. auto and deep can place real calls to eligible main numbers. auto checks verified history for selected targets. instant returns previous answers only and never dials. deep makes fresh calls with follow-up questions and requires deep_mode_enabled. A listing alone yields no answer or charge. Limited coverage can produce fewer answers or no_results."
           },
           "max_age_hours": {
             "type": "integer",
@@ -1681,7 +1681,7 @@
           "ignoreClosed": {
             "type": "boolean",
             "default": true,
-            "description": "Skip closed and closing-soon businesses during general discovery and replacements using stored local schedules. Unconfirmed holiday hours remain unknown. Exceptions include explicit targets and phone-line checks. Ignored in instant mode."
+            "description": "Check hours before dialing a general match or replacement. Skip branches listed as closed or closing within 15 minutes. Unknown hours still allow a call. Supplied numbers, named or domain targets and phone-line checks are exempt. Set false to skip this check. Both auto and instant can reuse verified answers even when a branch is closed for the day."
           },
           "include": {
             "type": "array",

@@ -16,11 +16,11 @@ export THRED_API_KEY="YOUR_KEY"
 
 ## 2. Ask for one answer
 
-In production and staging, discovery and replacements use only the US and Canadian directory version selected at acceptance. Thred never uses live web search to select businesses for that request. `auto` and `deep` can place real calls to eligible main numbers. Calls can [use credits](/guides/pricing-and-queues). To search previous calls only, add `"mode": "instant"` to the JSON body.
+In production and staging, discovery and replacements use only the US and Canadian directory version selected at acceptance. Thred never uses live web search to add businesses to that request. `auto` and `deep` can place real calls to eligible main numbers. Calls can [use credits](/guides/pricing-and-queues). To search previous calls only, add `"mode": "instant"` to the JSON body.
 
 You can supply a number even if it is unlisted. Thred can call it and return a record. Indexing evidence from that call requires an exact phone match in the active directory. Supplying a number never creates a listing.
 
-See [how Thred chooses businesses](/api-reference/create-search#choose-businesses) for details about previous answers, supplier ranking and how coverage grows for future searches.
+`auto` and `instant` can reuse verified answers even when a branch is closed for the day. By default, Thred checks hours before dialing a general match or replacement. See [how Thred chooses businesses](/api-reference/create-search#choose-businesses) for details about previous answers, supplier ranking and how coverage grows for future searches.
 
 ```bash
 curl -sS https://api.thred.dev/v1/search \

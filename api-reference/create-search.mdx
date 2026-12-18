@@ -28,9 +28,9 @@ Give a `location` with country (`US` or `CA`) and an optional city and region. P
 
 - `include` targets 1–25 names, domains or eligible US or Canadian phone numbers, subject to [workspace limits](/api-reference/authentication).
 - `exclude` skips 1–50 names, domains or numbers in previous answers, discovery and replacements. A direct number cannot appear in both lists.
-- `ignoreClosed` defaults to `true`. Thred skips businesses that appear closed or about to close during discovery and replacements. Explicit targets and phone-line checks are exceptions. Set it to `false` to allow closed businesses, with open ones first. It has no effect in `instant`.
+- `ignoreClosed` defaults to `true`. Before dialing a general match or replacement, Thred skips branches listed as closed or closing within 15 minutes. Set it to `false` to skip the hours check. It has no effect in `instant`.
 
-In production and staging, discovery and replacements use only the US and Canadian directory version selected at acceptance. Thred never uses live web search to select businesses for that request. `auto` and `deep` can place real calls to eligible main numbers.
+In production and staging, discovery and replacements use only the US and Canadian directory version selected at acceptance. Thred never uses live web search to add businesses to that request. `auto` and `deep` can place real calls to eligible main numbers.
 
 Names and domains must resolve in that directory. An unresolved target leaves its slot empty. Only general discovery slots allow replacements. Thred keeps normalized listings across refreshes and retains their observation dates. Each search checks current eligibility. Call evidence has its own freshness rules.
 
@@ -44,7 +44,7 @@ You can supply an eligible US or Canadian phone number in `include`. Thred can c
 
 For searches limited to supplied numbers, `auto` and `instant` can reuse confirmed evidence from your workspace only for the exact target and a currently listed number. A phone match or historical business ID alone is insufficient. Permission and freshness rules still apply.
 
-A listing alone provides no answer or charge. `auto` and `instant` can reuse permitted call evidence for the selected branch or supplied target. `instant` never dials. `deep` always requires fresh answers. Set `max_age_hours: 0` in `auto` to require them too. Limited coverage can mean fewer answers or `no_results`. If the directory is unavailable, you may see [HTTP `503` or a discovery error](/guides/errors).
+A listing alone provides no answer or charge. `auto` and `instant` can reuse verified answers even when a branch is closed for the day. Explicit query constraints, permissions and freshness limits still apply. `instant` never dials. `deep` always requires fresh answers. Set `max_age_hours: 0` in `auto` to require them too. Limited coverage can mean fewer answers or `no_results`. If the directory is unavailable, you may see [HTTP `503` or a discovery error](/guides/errors).
 
 ### Which businesses get called first?
 
@@ -59,10 +59,15 @@ When the industry and location are clear, a background job can look for more bus
 ### More targeting options
 
 <AccordionGroup>
-  <Accordion title="How does Thred find open businesses?">
-    Thred validates the search plan before using its queries to find businesses. If the plan needs a correction, Thred checks the revision first. Include essential constraints in your query. Thred may shorten optional website notes to fit a call, while preserving the prepared questions and constraints.
+  <Accordion title="When does Thred check opening hours?">
+    For example, if a print shop has closed for the day, `auto` can still return a recent quote that meets your requirements. Thred checks hours only if it needs to call.
 
-    Thred uses stored local schedules. Missing hours and unconfirmed holiday hours remain unknown. A temporary or permanent closure disqualifies a listing. Ask for confirmation if timing matters.
+    Thred checks the selected branch in Exa Places. If the hours are unclear, Thred checks the official website through Exa Contents, then uses the stored local schedule if available. Unknown hours, including unconfirmed holiday hours, still allow a call. These checks cannot add businesses or change the number to dial.
+
+    Supplied numbers, named or domain targets and phone-line checks bypass the hours check. Other calling safeguards still apply. A temporary or permanent closure disqualifies a listing.
+  </Accordion>
+  <Accordion title="How does Thred use my search instructions?">
+    Thred validates the search plan before using its queries to find businesses. If the plan needs a correction, Thred checks the revision first. Include essential constraints in your query. Thred may shorten optional website notes to fit a call, while preserving the prepared questions and constraints.
   </Accordion>
   <Accordion title="How many results can I request?">
     Omit `results` with `include` to target only the distinct entries. A count must cover every distinct entry. Ask for more to discover additional businesses.

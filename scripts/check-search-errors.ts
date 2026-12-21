@@ -6,6 +6,9 @@ import { resolve } from "node:path";
 import Ajv from "ajv";
 import addFormats from "ajv-formats";
 import { parse as parseYaml } from "yaml";
+import { SEARCH_CATEGORIES } from "../../thred-search/apps/backend/src/search-category";
+import { CATEGORY_ITEM_SCHEMAS, categorizedDataSchema } from "../../thred-search/apps/backend/src/categorized-records";
+import { SUPPLIER_ID_PATTERN, publicSupplierId } from "../../thred-search/apps/backend/src/search-ids";
 import { parseSearchRequest } from "../../thred-search/apps/backend/src/search-contracts";
 import {
   SEARCH_ERROR_CATALOG,
@@ -159,7 +162,7 @@ for (const [scope, name] of [["request", "SearchRequestError"], ["search", "Sear
 ensure(schemas.Search.properties.error.$ref === "#/components/schemas/SearchOutcomeError", "Search outcome error reference");
 ensure(!("error" in schemas.SearchRecord.properties) && schemas.SourceError.deprecated === true, "Source errors are legacy delivery metadata only");
 
-const searchRequestFields = ["query", "location", "results", "mode", "max_age_hours", "ignoreClosed", "include", "exclude", "min_score", "identity", "identityId", "webhook_id"];
+const searchRequestFields = ["query", "category", "location", "results", "mode", "max_age_hours", "ignoreClosed", "include", "exclude", "min_score", "identity", "identityId", "webhook_id"];
 ensure(same(Object.keys(schemas.SearchRequest.properties), searchRequestFields) && schemas.SearchRequest.additionalProperties === false, "Exact SearchRequest properties");
 ensure(same(schemas.SearchRequest.required, ["query"]), "Required SearchRequest fields");
 ensure(!("sources" in schemas.SearchRequest.properties), "Legacy sources removed from SearchRequest");
@@ -172,15 +175,34 @@ const { query, results, include, exclude, max_age_hours, min_score } = schemas.S
 ensure(query.minLength === 1 && query.maxLength === 8000, "Search query length");
 ensure(results.type === "integer" && results.minimum === 1 && results.maximum === 25, "Numeric request results range with include");
 ensure(include.minItems === 1 && include.maxItems === 25 && exclude.maxItems === 50, "Include/exclude bounds");
-const targetShapes = dereference(include.items).oneOf;
-const includeText = targetShapes.find((entry: JsonObject) => entry.type === "string");
-ensure(targetShapes.length === 2 && targetShapes.some((entry: JsonObject) => entry.$ref === "#/components/schemas/SuppliedSource"),
-  "Direct numbers can use a string or a supplied source object");
-const supplied = schemas.SuppliedSource;
-ensure(same(supplied.required, ["phone"]) && supplied.additionalProperties === false &&
-  same(Object.keys(supplied.properties), ["phone", "name", "address", "url"]) && supplied.properties.phone.type === "string",
-  "Direct source requires only phone and permits optional business details");
-ensure([includeText, exclude.items].every(item => item?.minLength === 1 && item.maxLength === 200), "Text targets must be 1–200 characters");
+const supplier = dereference(include.items);
+ensure(supplier.type === "string" && supplier.pattern === SUPPLIER_ID_PATTERN.source && !supplier.oneOf,
+  "Search targets one indexed branch per supplier ID");
+ensure(exclude.items.minLength === 1 && exclude.items.maxLength === 200, "Exclusion entries still accept text");
+ensure(same(dereference(schemas.SearchRequest.properties.category).enum, [...SEARCH_CATEGORIES]), "Search category enum");
+const exampleId = publicSupplierId("a".repeat(64));
+const otherId = publicSupplierId("b".repeat(64));
+const mixed = parseSearchRequest({ query: "Lift", category: "rental", include: [exampleId, otherId, exampleId] });
+ensure(mixed.results === 2 && isDeepStrictEqual(mixed.include, [exampleId, otherId]), "Distinct ordered supplier IDs");
+const dataUnion = dereference(schemas.SearchRecord.properties.data);
+ensure(dataUnion.discriminator.propertyName === "category" && dataUnion.oneOf.length === SEARCH_CATEGORIES.length,
+  "One data shape per category");
+for (const category of SEARCH_CATEGORIES) {
+  const ref = dataUnion.discriminator.mapping[category];
+  ensure(dataUnion.oneOf.some((entry: JsonObject) => entry.$ref === ref), category + " discriminator");
+  const schema = dereference({ $ref: ref });
+  const fields = ["category", "observed_at", "items"];
+  ensure(same(Object.keys(schema.properties), fields) && same(schema.required, fields) && schema.additionalProperties === false &&
+    same(schema.properties.category.enum, [category]) && schema.properties.observed_at.nullable &&
+    schema.properties.observed_at.format === "date-time", category + " exact envelope");
+  const items = schema.properties.items;
+  ensure(items.minItems === 1 && items.maxItems === 32, category + " item count");
+  const item = dereference(items.items), keys = Object.keys(CATEGORY_ITEM_SCHEMAS[category].shape);
+  ensure(same(Object.keys(item.properties), keys) && same(item.required, keys) && item.additionalProperties === false,
+    category + " exact closed item dictionary");
+  for (const prop of Object.values<JsonObject>(item.properties))
+    ensure(dereference(prop).nullable === true, category + " nullable facts");
+}
 ensure(max_age_hours.type === "integer" && max_age_hours.minimum === 0 && max_age_hours.maximum === 8760, "Freshness range");
 ensure(min_score.minimum === 0 && min_score.maximum === 1 && min_score.multipleOf === 0.001, "Minimum score range and precision");
 
@@ -192,6 +214,15 @@ for (const [alias, target] of Object.entries(SEARCH_REQUEST_ERROR_ALIASES)) {
   ensure(isSearchRequestErrorCode(target), `SEARCH_REQUEST_ERROR_ALIASES.${alias}: invalid request code target`);
 }
 const representativeInvalidBodies: unknown[] = [
+  ...["example.com", "Acme", "https://example.com", "rcd_example", "+15125550123", { phone: "+15125550123" },
+    exampleId.slice(4), exampleId.toUpperCase(), exampleId.slice(0, -1)].map(value => ({ query: "Lift", include: [exampleId, value] })),
+  { query: "Lift", include: [exampleId, otherId], results: 1 },
+  { query: "Lift", include: [exampleId], results: 12 },
+  { query: "Lift", include: Array(26).fill(exampleId) },
+  { query: "Lift", category: "supplier", results: 1 },
+  { query: "Lift", category: null, results: 1 },
+  { query: "Lift", category: "product", fields: ["pricing"], results: 1 },
+  { query: "Lift", output: {}, results: 1 },
   { query: "Test", results: 1, location: { country: "GB" } },
   { query: "Test", results: 1, location: { country: "US", zip: "78701" } },
   { query: "Test", results: 1, location: { country: "US", city: "https://example.com" } },
@@ -232,6 +263,7 @@ for (const [alias, expectedCode, sampleMessage] of [
   });
   ensure(
     formatted.error.code === expectedCode &&
+      (alias !== "include_limit_exceeded" || formatted.status === 403) &&
       formatted.status === requestErrorStatus(expectedCode) &&
       parsePublicSearchRequestError(formatted.error)?.message === formatted.error.message,
     `Alias round-trip failed for ${alias}`,
@@ -243,13 +275,13 @@ ensure(schemas.SearchRecord.properties.id.pattern === "^rcd_[a-z0-9_-]+$", "Cano
 ensure(schemas.Call.properties.id.pattern === "^call_[a-z0-9-]+$", "Canonical call ID prefix");
 ensure(schemas.Search.properties.timestamp.format === "date-time", "Acceptance timestamp format");
 ensure(schemas.Search.properties.duration.nullable && schemas.Search.properties.duration.minimum === 0, "Nullable elapsed search duration");
-ensure(same(Object.keys(schemas.SearchRecord.properties), ["id", "score", "cost_minor", "source", "content"]), "Exact five SearchRecord properties");
+ensure(same(Object.keys(schemas.SearchRecord.properties), ["id", "score", "cost_minor", "source", "content", "data"]), "Base SearchRecord with optional categorized data");
 ensure(schemas.SearchRecord.properties.content.type === "string" && schemas.SearchRecord.properties.content.minLength === 1 && !schemas.SearchRecord.properties.content.nullable, "Returned content is nonempty");
 ensure(same(schemas.SearchRecord.required, ["id", "score", "cost_minor", "source", "content"]), "Required SearchRecord fields");
 ensure(schemas.SearchRecord.properties.source.$ref === "#/components/schemas/SearchSource", "Nested source reference");
 ensure(same(Object.keys(schemas.SearchSource.properties), ["details", "evidence", "call_metadata"]) && same(schemas.SearchSource.required, ["details", "evidence", "call_metadata"]), "Exact source shape");
 ensure(schemas.SearchSource.properties.details.$ref === "#/components/schemas/SearchSourceDetails", "Source details reference");
-ensure(same(Object.keys(schemas.SearchSourceDetails.properties), ["name", "url", "phone", "address"]), "Only the dialed number appears in public source details");
+ensure(same(Object.keys(schemas.SearchSourceDetails.properties), ["supplier_id", "name", "url", "phone", "address"]), "Stable indexed supplier ID alongside public details");
 ensure(schemas.SearchSource.properties.evidence.items.$ref === "#/components/schemas/SearchSourceEvidence", "Source evidence reference");
 ensure(schemas.SearchSource.properties.call_metadata.$ref === "#/components/schemas/SearchCallMetadata", "Source call metadata reference");
 ensure(same(Object.keys(schemas.SearchSourceEvidence.properties), ["quote", "start", "end"]) && same(schemas.SearchSourceEvidence.required, ["quote", "start", "end"]), "Exact short quote bounds");
@@ -320,9 +352,11 @@ function walk(value: unknown) {
   }
   if (source) {
     ensure(new RegExp(schemas.SearchRecord.properties.id.pattern).test(object.id), "Example valid canonical record ID");
-    ensure(same(Object.keys(object), ["id", "score", "cost_minor", "source", "content"]), "Example exact SearchRecord fields");
+    ensure(same(Object.keys(object), ["id", "score", "cost_minor", "source", "content", ...("data" in object ? ["data"] : [])]), "Example exact SearchRecord fields");
+    ensure(SUPPLIER_ID_PATTERN.test(object.source.details.supplier_id), "Missing valid supplier ID on a new Search record");
+    if ("data" in object) ensure(categorizedDataSchema.safeParse(object.data).success, "Example conforms to the backend category contract");
     ensure(same(Object.keys(object.source), ["details", "evidence", "call_metadata"]) && Array.isArray(object.source.evidence), "Example nested source shape");
-    ensure(Object.keys(object.source.details).every(key => ["name", "url", "phone", "address"].includes(key)), "Example source details");
+    ensure(Object.keys(object.source.details).every(key => ["supplier_id", "name", "url", "phone", "address"].includes(key)), "Example source details");
     for (const evidence of object.source.evidence) {
       ensure(same(Object.keys(evidence), ["quote", "start", "end"]) && typeof evidence.quote === "string" && evidence.quote.trim(), "Example timestamped quote shape");
       for (const field of ["start", "end"]) ensure(milliseconds(evidence[field]), `Example ${field}`);
@@ -354,7 +388,15 @@ const key = create.parameters?.find((p: JsonObject) => p.in === "header" && p.na
 ensure(key && !key.required && key.schema.minLength === 1 && key.schema.maxLength === 200, "Optional Idempotency-Key of 1–200 characters");
 const request = create.requestBody.content["application/json"];
 ensure(request.schema.$ref === "#/components/schemas/SearchRequest", "POST search request schema");
-const [firstRequest] = checkExamples(request, "POST /v1/search request");
+const requestExamples = checkExamples(request, "POST /v1/search request");
+const [firstRequest] = requestExamples;
+for (const example of requestExamples) parseSearchRequest(example);
+const getExamples = document.paths["/v1/search/{id}"].get.responses["200"].content["application/json"].examples;
+ensure(!("data" in getExamples.completed.value.records[0]), "General search omits data");
+for (const category of SEARCH_CATEGORIES) {
+  ensure(requestExamples.some(ex => ex.category === category) && getExamples[category]?.value.records[0]?.data?.category === category,
+    category + " request and response examples");
+}
 const primary: Record<string, JsonObject> = {};
 for (const [route, schemaName, httpStatuses] of Object.values(expectedOperations)) {
   const [method, path] = route.split(" ");
@@ -408,7 +450,10 @@ for (const expected of [accepted, completed]) {
   ensure(snapshotsInGuide.some(value => isDeepStrictEqual(value, expected)), `Quickstart must match the full ${expected.status} snapshot`);
 }
 
+const webhookExample = read("guides/webhooks.mdx").match(/```json search\.result\s*\n([\s\S]*?)\n```/)?.[1];
+ensure(webhookExample && isDeepStrictEqual(JSON.parse(webhookExample).data.result, completed.records[0]), "Webhook preserves the REST record");
 const mcpGuide = read("guides/mcp-server.mdx");
+ensure(mcpGuide.includes("supplier_id") && mcpGuide.includes("data.items"), "MCP record fields");
 const createGuide = read("api-reference/create-search.mdx");
 for (const [page, text] of [
   ["OpenAPI mode", schemas.SearchRequest.properties.mode.description],
@@ -465,7 +510,11 @@ for (const name of documents) {
   const image = "images/og/" + name.replace(/\.mdx$/, ".png");
   ensure(metadata["og:image"] === "https://www.thred.dev/" + image && existsSync(resolve(root, image)), name + ": missing page-specific preview");
   for (const match of source.matchAll(/^```json[^\n]*\n([\s\S]*?)\r?\n```/gm)) {
-    JSON.parse(match[1]);
+    const example = JSON.parse(match[1]);
+    if (name === "api-reference/get-search.mdx" && example.category) {
+      ensure(isDeepStrictEqual(example, getExamples[example.category].value.records[0].data), "Category guide and OpenAPI agree");
+    }
+    if (example.query && Array.isArray(example.include)) parseSearchRequest(example);
   }
   ensure((source.match(/^[ \t]*```/gm)?.length ?? 0) % 2 === 0, `${name}: unclosed code fence`);
   for (const match of source.matchAll(/(?:\]\(|href=["'])(\/[^)#"'\s?]+)/g)) {

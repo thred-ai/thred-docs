@@ -58,6 +58,7 @@ Thred sends JSON by HTTP POST. Use `data.id` to look up the search and the outer
       "content": "Example Ford Commercial has two Ford Transit cargo vans on the lot today starting at $49,800.",
       "source": {
         "details": {
+          "supplier_id": "sup_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "name": "Example Ford Commercial",
           "phone": "+15125550123",
           "address": "Austin, TX"
@@ -80,6 +81,8 @@ Thred sends JSON by HTTP POST. Use `data.id` to look up the search and the outer
 }
 ```
 </CodeGroup>
+
+In `search.result`, `data.result.source.details.supplier_id` identifies the branch. A categorized event includes the same [structured answer](/api-reference/get-search#compare-items) at `data.result.data` as the corresponding REST record. Deliveries queued before this change keep their original payload.
 
 For either final status, send an authenticated `GET` to `data.results_url` to [read the full snapshot](/api-reference/get-search), including `records`. Resolve the relative path against the API origin that accepted the search.
 

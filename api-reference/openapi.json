@@ -327,11 +327,12 @@
                     "query": "Which equipment rental yards in Austin rent 19-foot scissor lifts, and what are their daily and weekly rates?",
                     "results": 3,
                     "mode": "instant",
-                    "max_age_hours": 168
+                    "max_age_hours": 168,
+                    "category": "rental"
                   }
                 },
                 "targets": {
-                  "summary": "Direct number and discovery",
+                  "summary": "One indexed branch plus a discovery slot",
                   "value": {
                     "query": "Which local print shops can print 500 tri-fold brochures by Friday, and what is the total quote?",
                     "location": {
@@ -340,30 +341,15 @@
                       "region": "TX"
                     },
                     "include": [
-                      {
-                        "phone": "+15125550123",
-                        "name": "Example Print & Graphics"
-                      }
+                      "sup_dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
                     ],
                     "exclude": [
                       "Example Copy Center"
                     ],
                     "results": 2,
                     "max_age_hours": 24,
-                    "min_score": 0.75
-                  }
-                },
-                "direct": {
-                  "summary": "Two direct numbers in national format",
-                  "value": {
-                    "query": "Do you have a Ford Transit cargo van on the lot today, and what is the price?",
-                    "include": [
-                      "(512) 555-0123",
-                      {
-                        "phone": "(512) 555-0124",
-                        "name": "Example Auto Group"
-                      }
-                    ]
+                    "min_score": 0.75,
+                    "category": "service"
                   }
                 },
                 "deep": {
@@ -371,7 +357,19 @@
                   "value": {
                     "query": "Which HVAC companies in Austin can service a commercial rooftop unit this week? Ask about their diagnostic fee, hourly rate, and earliest availability.",
                     "results": 2,
-                    "mode": "deep"
+                    "mode": "deep",
+                    "category": "service"
+                  }
+                },
+                "suppliers": {
+                  "summary": "Two dealer locations by supplier ID",
+                  "value": {
+                    "query": "Do you have a Ford Transit cargo van on the lot today, and what is the price?",
+                    "include": [
+                      "sup_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "sup_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                    ],
+                    "category": "product"
                   }
                 }
               }
@@ -414,7 +412,8 @@
                             "details": {
                               "name": "Example Ford Commercial",
                               "phone": "+15125550123",
-                              "address": "Austin, TX"
+                              "address": "Austin, TX",
+                              "supplier_id": "sup_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
                             },
                             "evidence": [
                               {
@@ -561,7 +560,8 @@
                             "details": {
                               "name": "Example Ford Commercial",
                               "phone": "+15125550123",
-                              "address": "Austin, TX"
+                              "address": "Austin, TX",
+                              "supplier_id": "sup_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
                             },
                             "evidence": [
                               {
@@ -597,7 +597,8 @@
                             "details": {
                               "name": "Example Ford Commercial",
                               "phone": "+15125550123",
-                              "address": "Austin, TX"
+                              "address": "Austin, TX",
+                              "supplier_id": "sup_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
                             },
                             "evidence": [
                               {
@@ -633,7 +634,8 @@
                             "details": {
                               "name": "Example Ford Commercial",
                               "phone": "+15125550123",
-                              "address": "Austin, TX"
+                              "address": "Austin, TX",
+                              "supplier_id": "sup_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
                             },
                             "evidence": [
                               {
@@ -657,7 +659,8 @@
                           "source": {
                             "details": {
                               "name": "Example Auto Group",
-                              "phone": "+15125550124"
+                              "phone": "+15125550124",
+                              "supplier_id": "sup_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
                             },
                             "evidence": [
                               {
@@ -693,7 +696,8 @@
                             "details": {
                               "name": "Example Equipment Rentals",
                               "phone": "+15125550125",
-                              "address": "Austin, TX"
+                              "address": "Austin, TX",
+                              "supplier_id": "sup_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
                             },
                             "evidence": [
                               {
@@ -741,7 +745,8 @@
                           "source": {
                             "details": {
                               "name": "Example Equipment Rentals",
-                              "phone": "+15125550125"
+                              "phone": "+15125550125",
+                              "supplier_id": "sup_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
                             },
                             "evidence": [
                               {
@@ -756,6 +761,203 @@
                             }
                           },
                           "content": "The yard closes at 5 p.m. Weekend delivery availability was not confirmed."
+                        }
+                      ]
+                    }
+                  },
+                  "product": {
+                    "summary": "Carried but unavailable",
+                    "value": {
+                      "id": "sch_example-product",
+                      "status": "completed",
+                      "timestamp": "2026-12-12T16:00:00.000Z",
+                      "duration": 48000,
+                      "records": [
+                        {
+                          "id": "rcd_example-product",
+                          "score": 0.933,
+                          "cost_minor": 50,
+                          "content": "We sell Ford Transit cargo vans but they are out of stock.",
+                          "source": {
+                            "details": {
+                              "supplier_id": "sup_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                              "name": "Example Ford Commercial",
+                              "address": "Austin, TX"
+                            },
+                            "evidence": [
+                              {
+                                "quote": "We sell Ford Transit cargo vans but they are out of stock.",
+                                "start": 18200,
+                                "end": 23600
+                              }
+                            ],
+                            "call_metadata": {
+                              "placed_at": "2026-12-12T16:00:04.000Z",
+                              "picked_up_at": "2026-12-12T16:00:10.000Z",
+                              "duration": 30000
+                            }
+                          },
+                          "data": {
+                            "category": "product",
+                            "observed_at": "2026-12-12T16:00:40.000Z",
+                            "items": [
+                              {
+                                "name": "Ford Transit cargo vans",
+                                "match": "exact",
+                                "brand": null,
+                                "model": null,
+                                "specifications": null,
+                                "quantity_available": null,
+                                "delivery_available": null,
+                                "delivery_fee": null,
+                                "sku": null,
+                                "carried": true,
+                                "pickup_available": null,
+                                "availability": "out_of_stock",
+                                "minimum_order_quantity": null,
+                                "pricing": null,
+                                "lead_time_days": null,
+                                "condition": null
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "service": {
+                    "summary": "Visit fee without a total estimate",
+                    "value": {
+                      "id": "sch_example-service",
+                      "status": "completed",
+                      "timestamp": "2026-12-12T16:00:00.000Z",
+                      "duration": 48000,
+                      "records": [
+                        {
+                          "id": "rcd_example-service",
+                          "score": 0.933,
+                          "cost_minor": 50,
+                          "content": "We offer rooftop AC repair. The diagnostic visit costs $135. We need an inspection before quoting repairs.",
+                          "source": {
+                            "details": {
+                              "supplier_id": "sup_dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                              "name": "Example Mechanical",
+                              "address": "Austin, TX"
+                            },
+                            "evidence": [
+                              {
+                                "quote": "We offer rooftop AC repair. The diagnostic visit costs $135. We need an inspection before quoting repairs.",
+                                "start": 18200,
+                                "end": 23600
+                              }
+                            ],
+                            "call_metadata": {
+                              "placed_at": "2026-12-12T16:00:04.000Z",
+                              "picked_up_at": "2026-12-12T16:00:10.000Z",
+                              "duration": 30000
+                            }
+                          },
+                          "data": {
+                            "category": "service",
+                            "observed_at": "2026-12-12T16:00:40.000Z",
+                            "items": [
+                              {
+                                "name": "rooftop AC repair",
+                                "match": "exact",
+                                "availability": null,
+                                "offered": true,
+                                "on_site": null,
+                                "emergency_service": null,
+                                "earliest_availability": null,
+                                "pricing": null,
+                                "service_fee": {
+                                  "amount": 135,
+                                  "currency": null
+                                },
+                                "estimate": null,
+                                "turnaround": null,
+                                "warranty": null,
+                                "service_area": null,
+                                "requirements": [
+                                  "inspection before quoting repairs"
+                                ],
+                                "capabilities": null,
+                                "certifications": null
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "rental": {
+                    "summary": "Daily rate and confirmed free delivery",
+                    "value": {
+                      "id": "sch_example-rental",
+                      "status": "completed",
+                      "timestamp": "2026-12-12T16:00:00.000Z",
+                      "duration": 48000,
+                      "records": [
+                        {
+                          "id": "rcd_example-rental",
+                          "score": 0.933,
+                          "cost_minor": 50,
+                          "content": "We rent 19-foot scissor lifts for $150 daily. Delivery is free. There are no additional fees.",
+                          "source": {
+                            "details": {
+                              "supplier_id": "sup_cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                              "name": "Example Equipment",
+                              "address": "Austin, TX"
+                            },
+                            "evidence": [
+                              {
+                                "quote": "We rent 19-foot scissor lifts for $150 daily. Delivery is free. There are no additional fees.",
+                                "start": 18200,
+                                "end": 23600
+                              }
+                            ],
+                            "call_metadata": {
+                              "placed_at": "2026-12-12T16:00:04.000Z",
+                              "picked_up_at": "2026-12-12T16:00:10.000Z",
+                              "duration": 30000
+                            }
+                          },
+                          "data": {
+                            "category": "rental",
+                            "observed_at": "2026-12-12T16:00:40.000Z",
+                            "items": [
+                              {
+                                "name": "19-foot scissor lifts",
+                                "match": "exact",
+                                "brand": null,
+                                "model": null,
+                                "specifications": null,
+                                "quantity_available": null,
+                                "delivery_available": null,
+                                "delivery_fee": {
+                                  "amount": 0,
+                                  "currency": null
+                                },
+                                "availability": null,
+                                "available_period": null,
+                                "pricing": {
+                                  "hourly": null,
+                                  "daily": 150,
+                                  "weekly": null,
+                                  "monthly": null,
+                                  "currency": null
+                                },
+                                "quoted_total": null,
+                                "minimum_rental": null,
+                                "deposit": null,
+                                "return_pickup_fee": null,
+                                "additional_fees": [],
+                                "requirements": null,
+                                "allowances": null,
+                                "cancellation": null
+                              }
+                            ]
+                          }
                         }
                       ]
                     }
@@ -861,7 +1063,8 @@
                             "details": {
                               "name": "Example Ford Commercial",
                               "phone": "+15125550123",
-                              "address": "Austin, TX"
+                              "address": "Austin, TX",
+                              "supplier_id": "sup_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
                             },
                             "evidence": [
                               {
@@ -1552,63 +1755,6 @@
           }
         }
       },
-      "SuppliedSource": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "phone"
-        ],
-        "description": "A specific phone destination with optional business details.",
-        "properties": {
-          "phone": {
-            "type": "string",
-            "description": "Eligible US or Canadian phone number. Without a country code, Thred uses the US as the default region and normalizes the number to E.164.",
-            "example": "+15125550123",
-            "minLength": 1
-          },
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 500,
-            "pattern": "\\S",
-            "description": "Optional source or business name, 1–500 characters.",
-            "example": "Example Ford Commercial"
-          },
-          "address": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 500,
-            "pattern": "\\S",
-            "description": "Optional location or address context, 1–500 characters.",
-            "example": "Austin, TX"
-          },
-          "url": {
-            "type": "string",
-            "format": "uri",
-            "minLength": 1,
-            "maxLength": 2000,
-            "description": "Public HTTPS URL on the default port without embedded credentials.",
-            "example": "https://example.com/ford-commercial",
-            "pattern": "^[Hh][Tt][Tt][Pp][Ss]://"
-          }
-        }
-      },
-      "TargetEntry": {
-        "description": "A business name, domain, US or Canadian phone number, or object with a direct number.",
-        "oneOf": [
-          {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 200,
-            "pattern": "\\S",
-            "description": "Business name, domain or eligible US or Canadian phone number. Thred uses the US as the default region for both phone strings and objects.",
-            "example": "Example Ford Commercial Austin"
-          },
-          {
-            "$ref": "#/components/schemas/SuppliedSource"
-          }
-        ]
-      },
       "SearchRequest": {
         "type": "object",
         "required": [
@@ -1652,6 +1798,9 @@
             "example": "Which Ford dealerships in Austin have a Ford Transit cargo van on the lot today, and what is the price?",
             "pattern": "\\S"
           },
+          "category": {
+            "$ref": "#/components/schemas/SearchCategory"
+          },
           "location": {
             "$ref": "#/components/schemas/SearchLocation"
           },
@@ -1670,7 +1819,7 @@
               "deep"
             ],
             "default": "auto",
-            "description": "In production and staging, discovery and replacements use only the US and Canadian directory version selected at acceptance. Thred never uses live web search to add businesses to that request. auto and deep can place real calls to eligible main numbers. auto checks verified history for selected targets. instant returns previous answers only and never dials. deep makes fresh calls with follow-up questions and requires deep_mode_enabled. A listing alone yields no answer or charge. Limited coverage can produce fewer answers or no_results."
+            "description": "In production and staging, discovery and replacements use only the US and Canadian directory version selected at acceptance. Thred never uses live web search to add businesses to that request. auto and deep can place real calls to eligible main numbers. auto checks verified history for selected targets. instant returns previous answers only and never dials. deep makes fresh calls with follow-up questions and requires deep_mode_enabled. A listing alone yields no answer or charge. Limited coverage can produce fewer answers or no_results. For categorized auto searches only a verified complete answer scoring at least 0.75 can replace the call. Weak or partial history is not returned or charged alongside that call."
           },
           "max_age_hours": {
             "type": "integer",
@@ -1681,16 +1830,16 @@
           "ignoreClosed": {
             "type": "boolean",
             "default": true,
-            "description": "Check hours before dialing a general match or replacement. Skip branches listed as closed or closing within 15 minutes. Unknown hours still allow a call. Supplied numbers, named or domain targets and phone-line checks are exempt. Set false to skip this check. Both auto and instant can reuse verified answers even when a branch is closed for the day."
+            "description": "Check hours before dialing a general match or replacement. Skip branches listed as closed or closing within 15 minutes. Unknown hours still allow a call. Exact supplier targets and phone-line checks are exempt. Set false to skip this check. Both auto and instant can reuse verified answers even when a branch is closed for the day."
           },
           "include": {
             "type": "array",
             "minItems": 1,
             "maxItems": 25,
             "items": {
-              "$ref": "#/components/schemas/TargetEntry"
+              "$ref": "#/components/schemas/SupplierId"
             },
-            "description": "Target specific businesses. Include 1–25 entries within your workspace limit. Duplicate numbers and repeated names count once. Set results higher to discover additional businesses. Unresolved names or domains leave slots empty. Thred can call an eligible unlisted number directly. Supplying a number never creates a listing. Indexing evidence requires an exact phone match in the active directory."
+            "description": "1–25 indexed supplier IDs. Duplicate IDs count once in order of first appearance. An unknown, excluded or category-mismatched ID leaves its slot empty. No phone numbers, names, domains or objects. Your plan caps distinct IDs."
           },
           "exclude": {
             "type": "array",
@@ -1702,7 +1851,7 @@
               "maxLength": 200,
               "pattern": "\\S"
             },
-            "description": "Skip matching names, domains or phone numbers in indexed answers, discovery and replacements. A direct phone number cannot be in both lists."
+            "description": "Skip matching names, domains or phone numbers in indexed answers, discovery and replacements. Exclusions also apply to included suppliers."
           },
           "identity": {
             "$ref": "#/components/schemas/Identity"
@@ -1763,7 +1912,7 @@
             }
           ]
         },
-        "description": "Send query and either results or include. You can supply both. The JSON body may be up to 64 KiB."
+        "description": "Send query and either results or include. You can supply both. Choose an optional category for structured answers. Custom fields and output schemas are unsupported. The JSON body may be up to 64 KiB."
       },
       "SearchLocation": {
         "type": "object",
@@ -2091,7 +2240,7 @@
       "SearchRecord": {
         "type": "object",
         "additionalProperties": false,
-        "description": "An evidence-backed answer to one or more requested facts. No per-record status, error or completion timestamp is exposed.",
+        "description": "One evidence-backed answer. Only product, service and rental records add data. General records omit it. A branch can contribute at most one categorized record and charge.",
         "required": [
           "id",
           "score",
@@ -2128,6 +2277,9 @@
             "type": "string",
             "minLength": 1,
             "description": "Nonempty supported answer content. Sources without supported content and evidence are omitted from records."
+          },
+          "data": {
+            "$ref": "#/components/schemas/CategorizedSearchData"
           }
         }
       },
@@ -2263,8 +2415,11 @@
       "SearchSourceDetails": {
         "type": "object",
         "additionalProperties": false,
-        "description": "Known source identity. Unknown properties are omitted.",
+        "description": "New Search records always include supplier_id. Older records may omit it. Other unknown details are omitted.",
         "properties": {
+          "supplier_id": {
+            "$ref": "#/components/schemas/SupplierId"
+          },
           "name": {
             "type": "string"
           },
@@ -2274,7 +2429,7 @@
           },
           "phone": {
             "type": "string",
-            "description": "Number dialed for this answer, in E.164 format. New calls use the selected business’s main number or a number you supply. Previous answers retain the original dialed number."
+            "description": "E.164 number used for this observation. To target a branch use its supplier_id."
           },
           "address": {
             "type": "string"
@@ -2381,7 +2536,7 @@
             "type": "string",
             "default": "auto",
             "pattern": "^(auto|\\+[1-9]\\d{6,14})$",
-            "description": "Use auto or an enabled outbound number from the Thred caller pool. Set the destination in include."
+            "description": "Use auto or an enabled outbound number from the Thred caller pool. To select an indexed destination, pass its supplier ID in include."
           },
           "name": {
             "type": "string",
@@ -2784,6 +2939,833 @@
           }
         },
         "description": "Call summary without transcript."
+      },
+      "SupplierId": {
+        "type": "string",
+        "pattern": "^sup_[a-f0-9]{64}$",
+        "minLength": 68,
+        "maxLength": 68,
+        "example": "sup_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "description": "Stable ID for one indexed location. Use the supplier_id from an authorized Search response. IDs alone never grant access."
+      },
+      "SearchCategory": {
+        "type": "string",
+        "enum": [
+          "product",
+          "service",
+          "rental"
+        ],
+        "description": "Optionally filter by offering and return typed items. Use product for goods for sale, service for work and rental for temporary use. Omit for a general search."
+      },
+      "SearchMoney": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "amount",
+          "currency"
+        ],
+        "properties": {
+          "amount": {
+            "type": "number",
+            "minimum": 0,
+            "nullable": true,
+            "description": "Quoted major units. A confirmed free charge is zero."
+          },
+          "currency": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[A-Z]{3}$",
+            "description": "ISO 4217 when established. A dollar sign alone leaves the currency unknown."
+          }
+        },
+        "nullable": true
+      },
+      "SearchPrice": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "amount",
+          "currency",
+          "unit",
+          "type"
+        ],
+        "properties": {
+          "amount": {
+            "type": "number",
+            "minimum": 0,
+            "nullable": true,
+            "description": "Quoted major units. A confirmed free charge is zero."
+          },
+          "currency": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[A-Z]{3}$",
+            "description": "ISO 4217 when established. A dollar sign alone leaves the currency unknown."
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "nullable": true
+          },
+          "type": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "exact",
+              "estimate",
+              "starting_at",
+              null
+            ]
+          }
+        },
+        "nullable": true
+      },
+      "SearchFee": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "amount",
+          "currency",
+          "name",
+          "unit"
+        ],
+        "properties": {
+          "amount": {
+            "type": "number",
+            "minimum": 0,
+            "nullable": true,
+            "description": "Quoted major units. A confirmed free charge is zero."
+          },
+          "currency": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[A-Z]{3}$",
+            "description": "ISO 4217 when established. A dollar sign alone leaves the currency unknown."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "nullable": true
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "nullable": true
+          }
+        }
+      },
+      "SearchEstimate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "minimum",
+          "maximum",
+          "currency"
+        ],
+        "properties": {
+          "minimum": {
+            "type": "number",
+            "minimum": 0,
+            "nullable": true
+          },
+          "maximum": {
+            "type": "number",
+            "minimum": 0,
+            "nullable": true
+          },
+          "currency": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[A-Z]{3}$",
+            "description": "ISO 4217 when established. A dollar sign alone leaves the currency unknown."
+          }
+        },
+        "nullable": true
+      },
+      "SearchWindow": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "date",
+          "start_time",
+          "end_time",
+          "timezone"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "nullable": true,
+            "format": "date"
+          },
+          "start_time": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+          },
+          "end_time": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+          },
+          "timezone": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 100,
+            "description": "IANA timezone for the stated local window."
+          }
+        },
+        "nullable": true
+      },
+      "SearchPeriod": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "start_date",
+          "end_date"
+        ],
+        "properties": {
+          "start_date": {
+            "type": "string",
+            "nullable": true,
+            "format": "date"
+          },
+          "end_date": {
+            "type": "string",
+            "nullable": true,
+            "format": "date"
+          }
+        },
+        "nullable": true
+      },
+      "SearchRentalRates": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "currency",
+          "hourly",
+          "daily",
+          "weekly",
+          "monthly"
+        ],
+        "properties": {
+          "currency": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[A-Z]{3}$",
+            "description": "ISO 4217 when established. A dollar sign alone leaves the currency unknown."
+          },
+          "hourly": {
+            "type": "number",
+            "minimum": 0,
+            "nullable": true
+          },
+          "daily": {
+            "type": "number",
+            "minimum": 0,
+            "nullable": true
+          },
+          "weekly": {
+            "type": "number",
+            "minimum": 0,
+            "nullable": true
+          },
+          "monthly": {
+            "type": "number",
+            "minimum": 0,
+            "nullable": true
+          }
+        },
+        "nullable": true
+      },
+      "SearchRentalMinimum": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "value",
+          "unit"
+        ],
+        "properties": {
+          "value": {
+            "type": "number",
+            "minimum": 0,
+            "nullable": true,
+            "not": {
+              "enum": [
+                0
+              ]
+            }
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "nullable": true
+          }
+        },
+        "nullable": true
+      },
+      "SearchDeposit": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "amount",
+          "currency",
+          "refundable"
+        ],
+        "properties": {
+          "amount": {
+            "type": "number",
+            "minimum": 0,
+            "nullable": true,
+            "description": "Quoted major units. A confirmed free charge is zero."
+          },
+          "currency": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[A-Z]{3}$",
+            "description": "ISO 4217 when established. A dollar sign alone leaves the currency unknown."
+          },
+          "refundable": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "nullable": true
+      },
+      "SearchQuotedTotal": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "amount",
+          "currency",
+          "tax_included"
+        ],
+        "properties": {
+          "amount": {
+            "type": "number",
+            "minimum": 0,
+            "nullable": true,
+            "description": "Quoted major units. A confirmed free charge is zero."
+          },
+          "currency": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[A-Z]{3}$",
+            "description": "ISO 4217 when established. A dollar sign alone leaves the currency unknown."
+          },
+          "tax_included": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "nullable": true
+      },
+      "SearchProductItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "match",
+          "brand",
+          "model",
+          "specifications",
+          "quantity_available",
+          "delivery_available",
+          "delivery_fee",
+          "sku",
+          "carried",
+          "pickup_available",
+          "availability",
+          "minimum_order_quantity",
+          "pricing",
+          "lead_time_days",
+          "condition"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "nullable": true
+          },
+          "match": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "exact",
+              "alternative",
+              null
+            ]
+          },
+          "brand": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "nullable": true
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "nullable": true
+          },
+          "specifications": {
+            "type": "object",
+            "nullable": true,
+            "minProperties": 1,
+            "maxProperties": 32,
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "description": "Descriptive attributes with stated units. Keys have at most 80 characters."
+          },
+          "quantity_available": {
+            "type": "number",
+            "minimum": 0,
+            "nullable": true
+          },
+          "delivery_available": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "delivery_fee": {
+            "$ref": "#/components/schemas/SearchMoney"
+          },
+          "sku": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "nullable": true
+          },
+          "carried": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "pickup_available": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "availability": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "in_stock",
+              "out_of_stock",
+              "backorder",
+              "special_order",
+              null
+            ]
+          },
+          "minimum_order_quantity": {
+            "type": "number",
+            "minimum": 0,
+            "nullable": true
+          },
+          "pricing": {
+            "$ref": "#/components/schemas/SearchPrice"
+          },
+          "lead_time_days": {
+            "type": "number",
+            "minimum": 0,
+            "nullable": true
+          },
+          "condition": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "new",
+              "used",
+              "refurbished",
+              null
+            ]
+          }
+        }
+      },
+      "SearchServiceItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "match",
+          "availability",
+          "offered",
+          "on_site",
+          "emergency_service",
+          "earliest_availability",
+          "pricing",
+          "service_fee",
+          "estimate",
+          "turnaround",
+          "warranty",
+          "service_area",
+          "requirements",
+          "capabilities",
+          "certifications"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "nullable": true
+          },
+          "match": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "exact",
+              "alternative",
+              null
+            ]
+          },
+          "availability": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "available",
+              "unavailable",
+              null
+            ]
+          },
+          "offered": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "on_site": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "emergency_service": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "earliest_availability": {
+            "$ref": "#/components/schemas/SearchWindow"
+          },
+          "pricing": {
+            "$ref": "#/components/schemas/SearchPrice"
+          },
+          "service_fee": {
+            "$ref": "#/components/schemas/SearchMoney"
+          },
+          "estimate": {
+            "$ref": "#/components/schemas/SearchEstimate"
+          },
+          "turnaround": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "nullable": true
+          },
+          "warranty": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "nullable": true
+          },
+          "service_area": {
+            "type": "array",
+            "nullable": true,
+            "maxItems": 32,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          },
+          "requirements": {
+            "type": "array",
+            "nullable": true,
+            "maxItems": 32,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          },
+          "capabilities": {
+            "type": "array",
+            "nullable": true,
+            "maxItems": 32,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          },
+          "certifications": {
+            "type": "array",
+            "nullable": true,
+            "maxItems": 32,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          }
+        }
+      },
+      "SearchRentalItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "match",
+          "brand",
+          "model",
+          "specifications",
+          "quantity_available",
+          "delivery_available",
+          "delivery_fee",
+          "availability",
+          "available_period",
+          "pricing",
+          "quoted_total",
+          "minimum_rental",
+          "deposit",
+          "return_pickup_fee",
+          "additional_fees",
+          "requirements",
+          "allowances",
+          "cancellation"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "nullable": true
+          },
+          "match": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "exact",
+              "alternative",
+              null
+            ]
+          },
+          "brand": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "nullable": true
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "nullable": true
+          },
+          "specifications": {
+            "type": "object",
+            "nullable": true,
+            "minProperties": 1,
+            "maxProperties": 32,
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "description": "Descriptive attributes with stated units. Keys have at most 80 characters."
+          },
+          "quantity_available": {
+            "type": "number",
+            "minimum": 0,
+            "nullable": true
+          },
+          "delivery_available": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "delivery_fee": {
+            "$ref": "#/components/schemas/SearchMoney"
+          },
+          "availability": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "available",
+              "unavailable",
+              null
+            ]
+          },
+          "available_period": {
+            "$ref": "#/components/schemas/SearchPeriod"
+          },
+          "pricing": {
+            "$ref": "#/components/schemas/SearchRentalRates"
+          },
+          "quoted_total": {
+            "$ref": "#/components/schemas/SearchQuotedTotal"
+          },
+          "minimum_rental": {
+            "$ref": "#/components/schemas/SearchRentalMinimum"
+          },
+          "deposit": {
+            "$ref": "#/components/schemas/SearchDeposit"
+          },
+          "return_pickup_fee": {
+            "$ref": "#/components/schemas/SearchMoney"
+          },
+          "additional_fees": {
+            "type": "array",
+            "nullable": true,
+            "maxItems": 32,
+            "items": {
+              "$ref": "#/components/schemas/SearchFee"
+            }
+          },
+          "requirements": {
+            "type": "array",
+            "nullable": true,
+            "maxItems": 32,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          },
+          "allowances": {
+            "type": "array",
+            "nullable": true,
+            "maxItems": 32,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          },
+          "cancellation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "nullable": true
+          }
+        }
+      },
+      "SearchProductData": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "category",
+          "observed_at",
+          "items"
+        ],
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "product"
+            ]
+          },
+          "observed_at": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "pattern": "Z$",
+            "description": "UTC end of the original call, or null when unknown."
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 32,
+            "items": {
+              "$ref": "#/components/schemas/SearchProductItem"
+            }
+          }
+        }
+      },
+      "SearchServiceData": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "category",
+          "observed_at",
+          "items"
+        ],
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "service"
+            ]
+          },
+          "observed_at": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "pattern": "Z$",
+            "description": "UTC end of the original call, or null when unknown."
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 32,
+            "items": {
+              "$ref": "#/components/schemas/SearchServiceItem"
+            }
+          }
+        }
+      },
+      "SearchRentalData": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "category",
+          "observed_at",
+          "items"
+        ],
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "rental"
+            ]
+          },
+          "observed_at": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "pattern": "Z$",
+            "description": "UTC end of the original call, or null when unknown."
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 32,
+            "items": {
+              "$ref": "#/components/schemas/SearchRentalItem"
+            }
+          }
+        }
+      },
+      "CategorizedSearchData": {
+        "description": "Present only on categorized records. One observation supports every item. Unknowns are null, empty lists mean explicit none and alternatives remain separate. No additional per-item charge.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SearchProductData"
+          },
+          {
+            "$ref": "#/components/schemas/SearchServiceData"
+          },
+          {
+            "$ref": "#/components/schemas/SearchRentalData"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "category",
+          "mapping": {
+            "product": "#/components/schemas/SearchProductData",
+            "service": "#/components/schemas/SearchServiceData",
+            "rental": "#/components/schemas/SearchRentalData"
+          }
+        }
       }
     },
     "responses": {

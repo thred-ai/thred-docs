@@ -23,11 +23,11 @@ For Search and Calls requests, use `error.code` to decide what to do and `error.
 
 | Code | HTTP | What to do |
 | --- | --- | --- |
-| `invalid_request` | 400 | Check the JSON and the field named in the message. For example, `ignoreClosed` takes a boolean. |
+| `invalid_request` | 400 | Check the named field. Choose `product`, `service` or `rental` or omit `category`. Every `include` entry must be a [supplier ID](/api-reference/create-search#migrate-to-supplier-ids). Check record limits and remove custom fields. |
 | `unsupported_parameter` | 400 | Remove `cursor` or `limit` when reading a search. Each read returns all records. |
 | `unauthorized` | 401 | Send a valid [API key or OAuth token](/api-reference/authentication). |
 | `payment_required` | 402 | Check your credit balance and billing settings. |
-| `forbidden` | 403 | Check [account access](/api-reference/authentication). Stay within `max_include_targets`. Both `deep` mode and live-only `auto` require `deep_mode_enabled`. For `instant`, your workspace must allow reads from previous calls. |
+| `forbidden` | 403 | Check [account access](/api-reference/authentication). Keep the distinct supplier count within `max_include_targets`. Both `deep` mode and live-only `auto` require `deep_mode_enabled`. For `instant`, your workspace must allow reads from previous calls. |
 | `not_found` | 404 | Check the path, resource ID and workspace. |
 | `idempotency_conflict` | 409 | Reuse the original parameters or choose a new key for a different search. |
 | `request_too_large` | 413 | Reduce the request body to 64 KiB or less. |

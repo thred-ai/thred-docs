@@ -18,7 +18,7 @@ export THRED_API_KEY="YOUR_KEY"
 
 In production and staging, discovery and replacements use only the US and Canadian directory version selected at acceptance. Thred never uses live web search to add businesses to that request. `auto` and `deep` can place real calls to eligible main numbers. Calls can [use credits](/guides/pricing-and-queues). To search previous calls only, add `"mode": "instant"` to the JSON body.
 
-You can supply a number even if it is unlisted. Thred can call it and return a record. Indexing evidence from that call requires an exact phone match in the active directory. Supplying a number never creates a listing.
+This first search is general. Add an optional `category` of `product`, `service` or `rental` for [structured answers](/api-reference/get-search#compare-items). Each categorized record can contain several items from one location at a single charge.
 
 `auto` and `instant` can reuse verified answers even when a branch is closed for the day. By default, Thred checks hours before dialing a general match or replacement. See [how Thred chooses businesses](/api-reference/create-search#choose-businesses) for details about previous answers, supplier ranking and how coverage grows for future searches.
 
@@ -78,6 +78,7 @@ The dealership’s own words appear in `source.evidence`. The number Thred calle
       "content": "Example Ford Commercial has two Ford Transit cargo vans on the lot today starting at $49,800.",
       "source": {
         "details": {
+          "supplier_id": "sup_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "name": "Example Ford Commercial",
           "phone": "+15125550123",
           "address": "Austin, TX"
@@ -101,6 +102,8 @@ The dealership’s own words appear in `source.evidence`. The number Thred calle
 ```
 
 </Accordion>
+
+To ask this location another question, pass the returned `source.details.supplier_id` in `include`. Search accepts [indexed supplier IDs only](/api-reference/create-search#migrate-to-supplier-ids). A phone number cannot target an unlisted location.
 
 If `status` is `failed`, stop polling and check [`error.code`](/guides/errors).
 

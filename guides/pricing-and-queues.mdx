@@ -12,6 +12,10 @@ Thred charges **20 credits** for a record from a previously verified call and **
 
 A record answers at least one part of your question. A store that confirms stock, price and pickup hours in one call produces one record. A store that only confirms the item is out of stock also produces one record.
 
+A categorized search returns at most one record and charge per branch, including when it quotes several products, services or rental packages. Quoted amounts in `data.items` use major currency units. Thred’s `cost_minor` is in US cents.
+
+In categorized `auto`, complete historical answers scoring at least 0.75 can fill a slot. Weak or partial history leaves it for one live attempt with no indexed charge. A general search can return both records when space allows. In `instant`, a supported partial answer can qualify without a new call. The requested score threshold still applies.
+
 Unanswered calls, refusals and unrelated details alone cost nothing. Thred also leaves out answers below your `min_score` and charges nothing for them.
 
 ## Credit reservations
@@ -31,7 +35,7 @@ All API keys in a workspace share these limits. The table shows plan defaults. [
 | Search starts per minute | 2 | 30 | 100 |
 | Active live searches | 2 | 5 | 10 |
 | Active instant searches | 10 | 20 | 30 |
-| Targets in `include` | 10 | 10 | 25 |
+| Distinct supplier IDs in `include` | 10 | 10 | 25 |
 | Concurrent calls per search | 2 | 5 | 5 |
 | Concurrent calls per workspace | 10 | 10 | 40 |
 | Live dials per UTC day | No cap | 100 | No cap |

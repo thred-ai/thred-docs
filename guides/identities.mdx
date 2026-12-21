@@ -59,4 +59,4 @@ All fields are optional. Omit unused fields instead of sending empty strings or 
 | `behalfOf.relationship` | Defaults to `"my colleague"`. Up to 200 characters in REST or 100 in MCP. |
 | `description` | Context about the caller's role, up to 1,000 characters. |
 
-Put the **destination** phone number in `include`. The `identity.phoneNumber` field controls the **outgoing caller ID**. An `instant` search places no calls but still validates any identity you supply.
+Put the [supplier ID](/api-reference/create-search#migrate-to-supplier-ids) for the destination branch in `include`. The `identity.phoneNumber` field controls the **outgoing caller ID**. An `instant` search places no calls but still validates any identity you supply.

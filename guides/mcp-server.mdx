@@ -59,15 +59,23 @@ Pass these arguments to `search`. The default `auto` mode checks for previous an
 
 In production and staging, discovery and replacements use only the US and Canadian [directory version selected at acceptance](/api-reference/create-search#choose-businesses). Thred never uses live web search to add businesses to that request. `auto` and `deep` can place real calls to eligible main numbers.
 
-Names and domains must resolve in that directory. An unresolved target leaves its slot empty. Only general discovery slots allow replacements. A listing alone provides no answer or charge. `auto` and `instant` can reuse verified answers even when a branch is closed for the day. Explicit query constraints, permissions and freshness limits still apply. `instant` never dials. `deep` always requires fresh answers. Set `max_age_hours: 0` in `auto` to require them too. Limited coverage can yield fewer answers or `no_results`.
+An unresolved or category-mismatched supplier ID leaves its slot empty. Only general discovery slots allow replacements. A listing alone provides no answer or charge. `auto` and `instant` can reuse verified answers even when a branch is closed for the day. Explicit query constraints, permissions and freshness limits still apply. `instant` never dials. `deep` always requires fresh answers. Set `max_age_hours: 0` in `auto` to require them too. Limited coverage can yield fewer answers or `no_results`.
 
-You can supply an eligible US or Canadian phone number in `include`. Thred can call it and return a record even if the number is unlisted. A request limited to phone numbers skips discovery. Supplying a number never creates a listing. Indexing evidence from a supplied call requires an exact phone match in the active directory.
+For a general search, omit `category`. Choose `product` for goods, `service` for work or `rental` for temporary use. Each categorized answer includes `data.category`, `data.observed_at` and `data.items`. A branch can contribute multiple items in one result at a single charge. In categorized `auto`, a weak or partial historical answer leaves the branch for a live attempt without an indexed charge.
 
-For searches limited to supplied numbers, `auto` and `instant` can reuse confirmed evidence from your workspace only for the exact target and a currently listed number. A phone match or historical business ID alone is insufficient. Permission and freshness rules still apply.
+To target the same location, copy its `supplier_id` into `include`. MCP places the ID directly on each result. Replace this illustrative ID with a returned one.
+
+```json
+{
+  "query": "Who sells Ford Transit cargo vans?",
+  "category": "product",
+  "include": ["sup_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]
+}
+```
 
 `auto` checks supplier fit first. Among similarly qualified suppliers, Thred can use permitted outcomes from real, finalized calls in your workspace and environment to decide which to try first. Reachability and responses on the same topic matter. Missing history is neutral. Explicit targets, `deep`, `instant` and `max_age_hours: 0` skip this ranking.
 
-If general discovery finds too few eligible suppliers, or a quote search places real calls and finishes with zero usable prices, Thred can look for more suppliers in the background. This Exa Places lookup uses only city, state or province, country and industry. It omits your question and supplied targets, places no calls and helps future searches only.
+On untargeted general searches, if discovery finds too few eligible suppliers, or a quote search places real calls and finishes with zero usable prices, Thred can look for more suppliers in the background. This Exa Places lookup uses only city, state or province, country and industry. It omits your question and supplied targets, places no calls and helps future searches only.
 
 Use the city, state or province, and country together to distinguish namesakes such as Vancouver, WA and Vancouver, BC. A Toronto search can include mapped districts such as Etobicoke. Choosing Etobicoke limits the search to that district. For a radius search, include the center and distance in the query. Thred checks branch coordinates and keeps explicit city restrictions, including for replacements. Set `location` to `{"country": "US", "region": "WA", "city": "Vancouver"}` for Vancouver, Washington.
 
@@ -82,16 +90,16 @@ The example below uses production.
 ```
 
 - Without `include`, MCP defaults to two results. REST requires an explicit count. With `include`, the default is the number of distinct targets.
-- For a direct target, pass a phone string or an object with `phone` in `include`. Both forms accept eligible US and Canadian numbers and use the US as the default region.
+- `include` accepts 1–25 indexed supplier IDs only. Names, domains and numbers still work in `exclude`. Up to ten additional discoveries are allowed within 25 total slots.
 - Narrow the search with `location`, `include`, or `exclude`. See [all search options](/api-reference/create-search).
-- By default, `ignoreClosed: true` checks hours before dialing a general match or replacement. Thred skips branches listed as closed or closing within 15 minutes. Unknown hours still allow a call. Supplied numbers, named or domain targets and phone-line checks are exempt.
+- By default, `ignoreClosed: true` checks hours before dialing a general match or replacement. Thred skips branches listed as closed or closing within 15 minutes. Unknown hours still allow a call. Explicit supplier IDs and phone-line checks are exempt.
 - Choose a unique `idempotency_key` on the first call and reuse it only to retry that same request. To check progress, call `get_search`.
 
 ## Read answers as they arrive
 
 `search` and `get_search` return JSON as text. Both accept `wait_seconds` from 0 to 45 (default 45). Set it to `0` for an immediate response. With `return_on_update: true` (default), the tool can return early when an answer arrives.
 
-**Full response.** Every search response includes `status` (`"running"`, `"completed"`, or `"failed"`). While `status` is `"running"`, save `search_id`, read `results`, and poll `get_search` with that ID. Stop polling when `status` is `"completed"` (read `results`) or `"failed"` (read `error`). MCP puts source fields such as `name` and `phone` directly on each result and returns `evidence` as quote strings. The [REST snapshot](/api-reference/get-search) uses `records`.
+**Full response.** Every search response includes `status` (`"running"`, `"completed"`, or `"failed"`). While `status` is `"running"`, save `search_id`, read `results`, and poll `get_search` with that ID. Stop polling when `status` is `"completed"` (read `results`) or `"failed"` (read `error`). MCP puts source fields such as `supplier_id`, `name` and `phone` directly on each result and returns `evidence` as quote strings. The [REST snapshot](/api-reference/get-search) uses `records`.
 
 **Incremental response.** After the first answer, pass `results.length` as `seen_records` (1–25). For example, a two-result search can finish on this poll.
 
@@ -110,6 +118,7 @@ The example below uses production.
   "total_results": 2,
   "new_results": [
     {
+      "supplier_id": "sup_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "name": "Example Auto Group",
       "phone": "+15125550124",
       "placed_at": "2026-12-12T16:05:20.000Z",
@@ -121,6 +130,6 @@ The example below uses production.
 ```
 </CodeGroup>
 
-Read `new_results` in publication order. While the search is running, use `total_results` as the next `seen_records`. Progress notifications follow the same order. Even if the newest answer scores highest, the next poll returns it once. To get the complete list sorted by score, call `get_search` with the saved ID and `seen_records: 0`.
+Both `results` and `new_results` preserve supplier IDs and any [categorized items](/api-reference/get-search#compare-items). Read `new_results` in publication order. While the search is running, use `total_results` as the next `seen_records`. Progress notifications follow the same order. Even if the newest answer scores highest, the next poll returns it once. To get the complete list sorted by score, call `get_search` with the saved ID and `seen_records: 0`.
 
 Disconnecting from the stream stops polling. The search and its calls continue. If polling fails after a search starts, use the `search_id` in the tool error to resume with `get_search`. Use `cancel_search` to stop unfinished work.

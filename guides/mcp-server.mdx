@@ -73,7 +73,7 @@ To target the same location, copy its `supplier_id` into `include`. MCP places t
 }
 ```
 
-`auto` checks supplier fit first. Among similarly qualified suppliers, Thred can use permitted outcomes from real, finalized calls in your workspace and environment to decide which to try first. Reachability and responses on the same topic matter. Missing history is neutral. Explicit targets, `deep`, `instant` and `max_age_hours: 0` skip this ranking.
+`auto` checks supplier fit first. Among similarly qualified suppliers, Thred can use permitted outcomes from real, finalized calls in your workspace and environment to decide which to try first. Reachability and responses on the same topic matter. If Thred tries another supplier, a verified earlier attempt can still inform the original supplier’s ranking. Its answers never transfer to the replacement. Missing history is neutral. Explicit targets, `deep`, `instant` and `max_age_hours: 0` skip this ranking.
 
 On untargeted general searches, if discovery finds too few eligible suppliers, or a quote search places real calls and finishes with zero usable prices, Thred can look for more suppliers in the background. This Exa Places lookup uses only city, state or province, country and industry. It omits your question and supplied targets, places no calls and helps future searches only.
 

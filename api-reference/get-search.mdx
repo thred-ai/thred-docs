@@ -18,13 +18,133 @@ Use the `sch_` ID from [Create a search](/api-reference/create-search). Poll onl
 
 Start with `records[].content`. A confirmed “out of stock” counts as an answer. If a store confirms stock but cannot give a price, the search can also finish as `completed`.
 
-Use `source.details` to identify the business and `source.evidence` to check the quotes behind the answer. A partial answer from a previous call and a live follow-up can produce separate records for the same business.
+Use `source.details` to identify the business and `source.evidence` to check the quotes behind the answer. In general search, a previous partial answer and a live follow-up can produce separate records for one business. Categorized searches return at most one record per location.
 
-- `score` ranges from 0 to 1. Higher scores appear first, ties follow relevance order and unscored records (`null`) come last.
+- `source.details.supplier_id` identifies this location for a future [targeted search](/api-reference/create-search#migrate-to-supplier-ids). Older records may omit it.
+- `source.details.phone` shows the number dialed for that answer. For a new call, Thred uses the selected listing’s main number. A previous answer keeps the number from its original call.
+- `score` ranges from 0 to 1. Higher scores appear first, ties follow relevance order and unscored records (`null`) come last. A new answer can move to the front, so an array offset can miss it.
 - `cost_minor` is the [record charge](/guides/pricing-and-queues) in US cents, or `null` when unavailable.
+
+## Compare items
+
+A categorized record adds `data`. Its `category` matches the request. The original call end appears in `observed_at` as a UTC timestamp or null when unavailable. A later lookup never refreshes that time. General search omits `data`.
+
+Each entry in `items` describes a distinct answer from that conversation. Every field in its category is present. An unknown value is null, an explicit negative can be false, and a confirmed free charge can have amount zero. An empty list means the business confirmed none. An unanswered question or an offer to check does not establish a negative. Read `content` and `source.evidence` for conditions and any details outside the schema.
+
+| Category | Compare |
+| --- | --- |
+| `product` | Carrying versus inventory, quantity, minimum order, condition, price by unit, pickup, lead time and delivery |
+| `service` | Whether offered, earliest local appointment, labor price, service fee, total estimate, requirements and warranty |
+| `rental` | Available dates, rates by period, quoted total, deposit, return and delivery fees, allowances and cancellation |
+
+The following examples show the complete `data` object for each category.
+
+<CodeGroup>
+```json product
+{
+  "category": "product",
+  "observed_at": "2026-12-12T16:00:40.000Z",
+  "items": [
+    {
+      "name": "Ford Transit cargo vans",
+      "match": "exact",
+      "brand": null,
+      "model": null,
+      "specifications": null,
+      "quantity_available": null,
+      "delivery_available": null,
+      "delivery_fee": null,
+      "sku": null,
+      "carried": true,
+      "pickup_available": null,
+      "availability": "out_of_stock",
+      "minimum_order_quantity": null,
+      "pricing": null,
+      "lead_time_days": null,
+      "condition": null
+    }
+  ]
+}
+```
+
+```json service
+{
+  "category": "service",
+  "observed_at": "2026-12-12T16:00:40.000Z",
+  "items": [
+    {
+      "name": "rooftop AC repair",
+      "match": "exact",
+      "availability": null,
+      "offered": true,
+      "on_site": null,
+      "emergency_service": null,
+      "earliest_availability": null,
+      "pricing": null,
+      "service_fee": {
+        "amount": 135,
+        "currency": null
+      },
+      "estimate": null,
+      "turnaround": null,
+      "warranty": null,
+      "service_area": null,
+      "requirements": [
+        "inspection before quoting repairs"
+      ],
+      "capabilities": null,
+      "certifications": null
+    }
+  ]
+}
+```
+
+```json rental
+{
+  "category": "rental",
+  "observed_at": "2026-12-12T16:00:40.000Z",
+  "items": [
+    {
+      "name": "19-foot scissor lifts",
+      "match": "exact",
+      "brand": null,
+      "model": null,
+      "specifications": null,
+      "quantity_available": null,
+      "delivery_available": null,
+      "delivery_fee": {
+        "amount": 0,
+        "currency": null
+      },
+      "availability": null,
+      "available_period": null,
+      "pricing": {
+        "hourly": null,
+        "daily": 150,
+        "weekly": null,
+        "monthly": null,
+        "currency": null
+      },
+      "quoted_total": null,
+      "minimum_rental": null,
+      "deposit": null,
+      "return_pickup_fee": null,
+      "additional_fees": [],
+      "requirements": null,
+      "allowances": null,
+      "cancellation": null
+    }
+  ]
+}
+```
+</CodeGroup>
+
+`match` describes identity. An unavailable item can be an exact match. A substitute is an alternative. Prices use major units with ISO 4217 currency when known. A dollar sign alone leaves currency null. A range keeps its bounds. Rental totals appear only when quoted. Dates use YYYY-MM-DD, local times use HH:mm and timezones use IANA names when confirmed.
+
+Lists and item arrays have at most 32 entries. Specifications allow 32 string attributes with names up to 80 characters. Descriptive strings allow 500 characters. A record is bounded to 64 KiB and a snapshot to 8 MiB. If offers need to be omitted, requested items take priority and the summary flags the omission.
 
 ## Interpret timing
 
-`timestamp` marks acceptance. Search `duration` is elapsed time in milliseconds, including time in the queue. A previous call's `source.call_metadata.placed_at` can predate the search. Unknown call times can be `null`, and `picked_up_at` may be absent. Evidence `start` and `end` are transcript offsets in milliseconds, or `null` when unknown.
+`timestamp` marks acceptance. Search `duration` is elapsed time in milliseconds, including time in the queue. A previous call's `source.call_metadata.placed_at` can predate the search. Unknown call times can be `null`, and `picked_up_at` may be absent. Evidence `start` and `end` are transcript offsets in milliseconds, or `null` when unknown. A later read can show more precise quote timing after audio alignment. The answer and its charge stay the same.
 
 Older `search_` IDs also work for reads and [cancellation](/api-reference/cancel-search). Responses use `sch_`.

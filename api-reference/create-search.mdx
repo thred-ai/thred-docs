@@ -22,32 +22,94 @@ Use `max_age_hours` (1–8,760) to limit the age of previous answers. Omit it fo
 
 Check [`deep_mode_enabled`](/api-reference/authentication) before using `deep` or live-only `auto`.
 
+## Choose what to ask
+
+Omit `category` for general questions. Set it to one value to filter the directory by what each location offers and receive [structured items](/api-reference/get-search#compare-items). A location can belong to several categories. An unclassified branch can appear in general search only.
+
+| Category | Use it for | Default questions |
+| --- | --- | --- |
+| `product` | Buying goods | Availability, price, quantity, lead time and delivery |
+| `service` | Work performed | Whether offered, earliest opening, pricing, service fee and turnaround |
+| `rental` | Temporary use | Availability for the requested period, relevant rates, quantity, deposit and delivery |
+
+The query takes priority. “Who sells this model?” asks about carrying it. “Is it in stock today?” needs a stock answer. Ask for “only the daily rate and included hours” to skip other follow-ups. Missing optional details do not lower the score. Add extra requests to `query` and read them in `content`. Custom `fields` and `output` parameters are unsupported.
+
 ## Choose businesses
 
 Give a `location` with country (`US` or `CA`) and an optional city and region. Put constraints like “pickup today only” in the question.
 
-- `include` targets 1–25 names, domains or eligible US or Canadian phone numbers, subject to [workspace limits](/api-reference/authentication).
-- `exclude` skips 1–50 names, domains or numbers in previous calls and live discovery. A direct number cannot appear in both lists.
-- `ignoreClosed` defaults to `true`. Thred skips businesses that appear closed or about to close during discovery and replacements. Explicit targets and phone-line checks are exceptions. Set it to `false` to allow closed businesses, with open ones first. It has no effect in `instant`.
+- `include` accepts 1–25 supplier ID strings, subject to [workspace limits](/api-reference/authentication). Duplicate IDs reserve one slot in order of first occurrence.
+- `exclude` skips 1–50 names, domains or numbers in previous answers, discovery and replacements. Exclusions also apply to included suppliers.
+- `ignoreClosed` defaults to `true`. Before dialing a general match or replacement, Thred skips branches listed as closed or closing within 15 minutes. Set it to `false` to skip the hours check. It has no effect in `instant`.
+
+In production and staging, discovery and replacements use only the US and Canadian directory version selected at acceptance. Thred never uses live web search to add businesses to that request. `auto` and `deep` can place real calls to eligible main numbers.
+
+An unknown, unauthorized, excluded, out-of-area or category-mismatched ID leaves its slot empty. Only general discovery slots allow replacements. Thred keeps normalized listings across refreshes and retains their observation dates. Each search checks current eligibility. Call evidence has its own freshness rules.
+
+Use the city, state or province, and country together to distinguish namesakes such as Vancouver, WA and Vancouver, BC. A Toronto search can include mapped districts such as Etobicoke. Choosing Etobicoke limits the search to that district. For a radius search, include the center and distance in the query. Thred checks branch coordinates and keeps explicit city restrictions, including for replacements.
+
+For example, “Who sells 6061 aluminum sheets in Houston?” can reach a local metals distributor even if its listing omits the grade. Add “authorized distributors only” if authorization is a requirement. A listing cannot establish stock or price.
+
+### Migrate to supplier IDs
+
+New searches accept only indexed supplier IDs in `include`. A phone number, phone object, business name, domain, URL or record ID anywhere in the array rejects the entire request with HTTP `400`. Putting a number in the query cannot create a dialing target. Unlisted businesses cannot be called through Search.
+
+1. Search with a query, location and result count. Use `mode: "instant"` to look for a verified answer without a new call.
+2. Copy `records[].source.details.supplier_id` from an answer for the desired branch. If an old answer lacks this field, rediscover the branch. The ID identifies one location. It grants no access to history or permission to call.
+3. Pass the ID in a later search. Replace the example ID below with yours.
+
+```json
+{
+  "query": "Who sells Ford Transit cargo vans?",
+  "category": "product",
+  "include": ["sup_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]
+}
+```
+
+Each ID is `sup_` followed by 64 lowercase hexadecimal characters. Omit `results` to target exactly the distinct IDs. With two different IDs, `results: 4` reserves two slots and requests two additional discoveries. The maximum is 25 records total and ten additional discoveries. A valid request exceeding your plan’s distinct target limit returns HTTP `403`.
+
+A listing alone provides no answer or charge. `auto` and `instant` can reuse verified answers even when a branch is closed for the day. Explicit query constraints, permissions and freshness limits still apply. `instant` never dials. `deep` always requires fresh answers. Set `max_age_hours: 0` in `auto` to require them too. Limited coverage can mean fewer answers or `no_results`. If the directory is unavailable, you may see [HTTP `503` or a discovery error](/guides/errors).
+
+### Which businesses get called first?
+
+`auto` checks supplier fit first. Among similarly qualified suppliers, Thred can use permitted outcomes from real, finalized calls in your workspace and environment to decide which to try first. Reachability and responses on the same topic matter. If Thred tries another supplier, a verified earlier attempt can still inform the original supplier’s ranking. Its answers never transfer to the replacement. Missing history is neutral. Explicit targets, `deep`, `instant` and `max_age_hours: 0` skip this ranking. A clear “out of stock” helps on availability questions without a pricing penalty. Declining to give prices affects pricing questions.
+
+### How coverage grows
+
+Only untargeted general searches contribute to coverage expansion. A general search can flag a gap if it finds too few eligible businesses. A quote search can also flag a gap if it places real calls and finishes with zero usable prices, even when every slot fills. One usable price rules out that second trigger.
+
+When the industry and location are clear, a background job can look for more businesses through Exa Places using only the city, state or province, country and industry. It omits your query and supplied targets. It places no calls and leaves the original results unchanged. Verified additions help future searches only.
+
+### More targeting options
 
 <AccordionGroup>
+  <Accordion title="When does Thred check opening hours?">
+    For example, if a print shop has closed for the day, `auto` can still return a recent quote that meets your requirements. Thred checks hours only if it needs to call.
+
+    Thred checks the selected branch in Exa Places. If the hours are unclear, Thred checks the official website through Exa Contents, then uses the stored local schedule if available. Unknown hours, including unconfirmed holiday hours, still allow a call. These checks cannot add businesses or change the number to dial.
+
+    Explicit supplier IDs and phone-line checks bypass the hours check. Other calling safeguards still apply. A temporary or permanent closure disqualifies a listing.
+  </Accordion>
+  <Accordion title="How does Thred use my search instructions?">
+    Thred validates the search plan before using its queries to find businesses. If the plan needs a correction, Thred checks the revision first. Include essential constraints in your query. Thred may shorten optional website notes to fit a call, while preserving the prepared questions and constraints.
+  </Accordion>
   <Accordion title="How many results can I request?">
     Omit `results` with `include` to target only the distinct entries. A count must cover every distinct entry. Ask for more to discover additional businesses.
 
-    The maximum is **25 total**. Subtract the distinct direct numbers from `results`. The remainder must be **10 or fewer**. Names and domains use discovery slots. Two direct numbers allow up to 12 results. Eleven names exceed the discovery limit.
+    The maximum is **25 total**. Subtract the distinct included IDs from `results`. The remainder must be **10 or fewer**.
   </Accordion>
   <Accordion title="How do I specify a branch or caller?">
-    Text entries allow up to 200 characters after trimming. To reach a specific branch, supply an object with `phone` and optional `name`, `address` and `url`. Names and addresses allow up to 500 characters each.
+    Use the supplier ID returned for that location. Caller identity is independent of the destination.
 
     Thred chooses the caller automatically. To [customize the caller](/guides/identities), supply either `identity` or `identityId`, never both.
   </Accordion>
   <Accordion title="How are answers filtered or replaced?">
     Use `min_score` (0–1, up to three decimal places). A positive threshold also excludes unscored answers. Filtered answers cost nothing and trigger no `search.result` webhook.
 
-    `results` caps returned records. You may get fewer answers, and Thred may try more businesses. Each eligible discovery slot allows one replacement in `auto` or up to three in `deep`. Direct numbers and include-only searches have no replacements.
+    `results` caps returned records. You may get fewer answers, and Thred may try more businesses. Each eligible discovery slot allows one replacement in `auto` or up to three in `deep`. Included supplier slots have no replacements.
   </Accordion>
 </AccordionGroup>
 
 ## Retry a timed-out request
 
-Send a unique `Idempotency-Key` header on the first request (1–200 printable ASCII characters without spaces). Retry with the same key and parameters to get the current snapshot with HTTP `202`, even after completion. Reusing the key in the same workspace with different parameters returns [HTTP `409`](/guides/errors).
+Send a unique `Idempotency-Key` header on the first request (1–200 printable ASCII characters without spaces). Retry with the same key and parameters to get the current snapshot with HTTP `202`, even after completion. Reusing the key in the same workspace with different parameters returns [HTTP `409`](/guides/errors). Changing the category or the order of distinct IDs changes the request. Exact retries of previously accepted requests keep their original contract while the key remains valid.

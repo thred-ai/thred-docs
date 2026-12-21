@@ -11,7 +11,7 @@ Send a `call_` ID with no request body to stop one call. Other calls continue. T
 HTTP `202` returns the latest call details, including `transcript`. When Thred accepts a new stop request, `cancellation_requested` becomes `true`.
 
 - **Queued calls** stop before dialing.
-- **Active calls** may still show `in_progress` or `processing` while Thred hangs up and checks the conversation so far for answers.
+- **Active calls** may still show `in_progress` or `processing` while Thred hangs up and checks the conversation so far for answers. A supported answer can still appear in the search after you cancel the call.
 - **Finished calls** return unchanged, so `cancellation_requested` can still be `false`.
 
 [Read the call again](/api-reference/get-call) for its final `completed` or `failed` status. Use `job_id` to [check the search](/api-reference/get-search) for any answers Thred kept.

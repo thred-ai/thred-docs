@@ -14,6 +14,19 @@ Request 1–31 consecutive UTC days, including the start and end dates. Each omi
 - **Charges** · `record_billing.billed_minor` is the cost incurred in USD cents over the selected dates. `billed_ms` is always `null`. See [Pricing and limits](/guides/pricing-and-queues).
 - **Current capacity** · `tier_limits` and `quota_usage` describe the workspace now, even for a historical date range.
 
+If historical daily entries need reconciliation, usage can return HTTP 503 with `temporarily_unavailable`. Try a shorter date range.
+
+## Check record charges
+
+Read `billing_status` for the selected UTC dates. This field tells you about search charges. Check your invoice separately for payment status.
+
+| Value | Meaning |
+| --- | --- |
+| `unreconciled` | At least one charge needs reconciliation. |
+| `reserved` | A reservation is still open and no charge needs reconciliation. |
+| `settled` | No reservation is outstanding and billing is enabled or a search settled in the range. |
+| `disabled` | Billing is off and there are no reservations or settlements in the range. |
+
 ## Interpret call outcomes
 
 An automated system can pick up a call and increase `answered_calls`. Only calls with verified human speech from the destination count as `completed`. Active calls count toward neither terminal outcome.

@@ -58,6 +58,7 @@ Thred sends JSON by HTTP POST. Use `data.id` to look up the search and the outer
       "content": "Example Ford Commercial has two Ford Transit cargo vans on the lot today starting at $49,800.",
       "source": {
         "details": {
+          "supplier_id": "sup_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "name": "Example Ford Commercial",
           "phone": "+15125550123",
           "address": "Austin, TX"
@@ -80,6 +81,8 @@ Thred sends JSON by HTTP POST. Use `data.id` to look up the search and the outer
 }
 ```
 </CodeGroup>
+
+In `search.result`, `data.result.source.details.supplier_id` identifies the branch. A categorized event includes the same [structured answer](/api-reference/get-search#compare-items) at `data.result.data` as the corresponding REST record. Deliveries queued before this change keep their original payload.
 
 For either final status, send an authenticated `GET` to `data.results_url` to [read the full snapshot](/api-reference/get-search), including `records`. Resolve the relative path against the API origin that accepted the search.
 
@@ -118,4 +121,8 @@ export async function readEvent(request) {
 
 Save each verified event once using its outer `id`, which matches `Thred-Event-Id`. Treat this ID as opaque. Return a `2xx` response within 10 seconds, including for duplicates you've already saved.
 
-A timeout or non-`2xx` response triggers retries, up to eight attempts in total. Each attempt carries the same event ID and a fresh signature timestamp. Events can arrive out of order, so use the final snapshot to reconcile answers.
+Thred retries network errors, timeouts and non-`2xx` responses up to eight attempts in total. Most `4xx` responses end delivery immediately. Thred retries `408`, `409`, `425` and `429`. A `401`, `403`, `404` or `410` also delays other deliveries to that endpoint for one minute.
+
+Disabling an endpoint pauses pending deliveries. New events that occur while it is disabled are skipped. Re-enabling the endpoint resumes paused deliveries.
+
+Each attempt carries the same event ID and a fresh signature timestamp. Events can arrive out of order, so use the final snapshot to reconcile answers.

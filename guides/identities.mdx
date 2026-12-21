@@ -9,6 +9,10 @@ description: "Choose how Thred introduces itself on calls and which number appea
 
 Omit both `identity` and `identityId` to let Thred choose a name, caller number, and voice for each call. These can vary across calls in the same search.
 
+When a person answers, the caller leads with your question and gives their name if asked. The caller mentions who they’re calling for when it’s relevant or requested.
+
+An automated screener gets the caller’s name and purpose, including `behalfOf.name` when supplied, even if Thred chose the caller’s name automatically. Each prepared screening response is used at most once across holds and transfers.
+
 ## Customize a caller
 
 Use one of these options in a [search request](/api-reference/create-search) or the [MCP `search` tool](/guides/mcp-server). Providing both fails validation. REST returns HTTP `400` with `invalid_request`.
@@ -55,4 +59,4 @@ All fields are optional. Omit unused fields instead of sending empty strings or 
 | `behalfOf.relationship` | Defaults to `"my colleague"`. Up to 200 characters in REST or 100 in MCP. |
 | `description` | Context about the caller's role, up to 1,000 characters. |
 
-Put the **destination** phone number in `include`. The `identity.phoneNumber` field controls the **outgoing caller ID**. An `instant` search places no calls but still validates any identity you supply.
+Put the [supplier ID](/api-reference/create-search#migrate-to-supplier-ids) for the destination branch in `include`. The `identity.phoneNumber` field controls the **outgoing caller ID**. An `instant` search places no calls but still validates any identity you supply.

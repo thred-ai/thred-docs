@@ -18,6 +18,8 @@ Use the `sch_` ID from [Create a search](/api-reference/create-search). Poll onl
 
 Start with `records[].content`. A confirmed “out of stock” counts as an answer. If a store confirms stock but cannot give a price, the search can also finish as `completed`.
 
+Suppose you ask, “Do you have a cargo van for Saturday? If so, what’s its daily rate?” Search counts both questions as answered if the business confirms Saturday availability and quotes a rate for that same van. You’d need more evidence for a full list of vans, prices for other vehicles or availability on another date.
+
 Use `source.details` to identify the business and `source.evidence` to check the quotes behind the answer. In general search, a previous partial answer and a live follow-up can produce separate records for one business. Categorized searches return at most one record per location.
 
 - `source.details.supplier_id` identifies this location for a future [targeted search](/api-reference/create-search#migrate-to-supplier-ids). Older records may omit it.

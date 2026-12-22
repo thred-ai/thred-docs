@@ -34,9 +34,22 @@ Omit `category` for general questions. Set it to one value to filter the directo
 
 The query takes priority. “Who sells this model?” asks about carrying it. “Is it in stock today?” needs a stock answer. Ask for “only the daily rate and included hours” to skip other follow-ups. Missing optional details do not lower the score. Add extra requests to `query` and read them in `content`. Custom `fields` and `output` parameters are unsupported.
 
+A short model name is enough for a categorized search. This request looks for sellers in New York City. Milwaukee is the brand.
+
+```json
+{
+  "query": "Milwaukee M18 drill",
+  "category": "product",
+  "location": { "country": "US", "region": "NY", "city": "New York" },
+  "results": 3
+}
+```
+
+Thred can also look for the kinds of businesses that offer the item. For a Toyota RAV4 rental, a passenger car rental branch may qualify even if its listing omits the model. A truck-only rental depot does not qualify just because it offers rentals. Put model requirements and acceptable substitutions in `query`. An answer still needs evidence from the supplier.
+
 ## Choose businesses
 
-Give a `location` with country (`US` or `CA`) and an optional city and region. Put constraints like “pickup today only” in the question.
+Give a `location` with country (`US` or `CA`) and an optional city and region. For New York State, use region `NY` and omit the city. For New York City, include both. Put constraints like “pickup today only” in the question.
 
 - `include` accepts 1–25 supplier ID strings, subject to [workspace limits](/api-reference/authentication). Duplicate IDs reserve one slot in order of first occurrence.
 - `exclude` skips 1–50 names, domains or numbers in previous answers, discovery and replacements. Exclusions also apply to included suppliers.
@@ -76,7 +89,9 @@ A listing alone provides no answer or charge. `auto` and `instant` can reuse ver
 
 ### How coverage grows
 
-Only untargeted general searches contribute to coverage expansion. A general search can flag a gap if it finds too few eligible businesses. A quote search can also flag a gap if it places real calls and finishes with zero usable prices, even when every slot fills. One usable price rules out that second trigger.
+Where enabled, Thred can aggregate internal shortage signals from untargeted categorized searches by area, category and activity. A signal requires independent evidence of missing suppliers. It cannot trigger paid acquisition, widen your search or increase the call budget. Any separately approved sourcing uses catalog terms and geography without your question or supplied targets.
+
+An untargeted general search can flag a gap if it finds too few eligible businesses. A quote search can also flag a gap if it places real calls and finishes with zero usable prices, even when every slot fills. One usable price rules out that second trigger.
 
 When the industry and location are clear, a background job can look for more businesses through Exa Places using only the city, state or province, country and industry. It omits your query and supplied targets. It places no calls and leaves the original results unchanged. Verified additions help future searches only.
 

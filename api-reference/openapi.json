@@ -1794,7 +1794,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 8000,
-            "description": "Ask for specific facts. Include dates, hard limits and a location when relevant.",
+            "description": "A short model name can be enough. Include dates, mandatory qualifications and acceptable substitutions when relevant. A suitable supplier can qualify even if its listing omits the model. A listing alone cannot confirm availability.",
             "example": "Which Ford dealerships in Austin have a Ford Transit cargo van on the lot today, and what is the price?",
             "pattern": "\\S"
           },
@@ -1916,6 +1916,7 @@
       },
       "SearchLocation": {
         "type": "object",
+        "description": "Specify the requested area separately from a brand or model. A region without a city can cover a state or province. A city can include mapped districts. Selecting a district keeps the search inside it. Explicit area and distance constraints apply to replacements too.",
         "additionalProperties": false,
         "required": [
           "country"
@@ -2955,7 +2956,7 @@
           "service",
           "rental"
         ],
-        "description": "Optionally filter by offering and return typed items. Use product for goods for sale, service for work and rental for temporary use. Omit for a general search."
+        "description": "Optionally filter by offering and return typed items. Use product for goods for sale, service for work and rental for temporary use. Omit for a general search. Where enabled, internal shortage signals are aggregated by area, category and activity. Each requires independent evidence and cannot trigger paid acquisition, widen the search or increase the call budget."
       },
       "SearchMoney": {
         "type": "object",

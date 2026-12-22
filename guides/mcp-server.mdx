@@ -63,6 +63,8 @@ An unresolved or category-mismatched supplier ID leaves its slot empty. Only gen
 
 For a general search, omit `category`. Choose `product` for goods, `service` for work or `rental` for temporary use. Each categorized answer includes `data.category`, `data.observed_at` and `data.items`. A branch can contribute multiple items in one result at a single charge. In categorized `auto`, a weak or partial historical answer leaves the branch for a live attempt without an indexed charge.
 
+For a `rental` search, put the model and substitution rules in `query` and the requested area in `location`. A passenger car rental branch can qualify for a Toyota RAV4 request even when the listing omits the model. Only the supplier can confirm whether that model is available.
+
 To target the same location, copy its `supplier_id` into `include`. MCP places the ID directly on each result. Replace this illustrative ID with a returned one.
 
 ```json
@@ -74,6 +76,8 @@ To target the same location, copy its `supplier_id` into `include`. MCP places t
 ```
 
 `auto` checks supplier fit first. Among similarly qualified suppliers, Thred can use permitted outcomes from real, finalized calls in your workspace and environment to decide which to try first. Reachability and responses on the same topic matter. If Thred tries another supplier, a verified earlier attempt can still inform the original supplier’s ranking. Its answers never transfer to the replacement. Missing history is neutral. Explicit targets, `deep`, `instant` and `max_age_hours: 0` skip this ranking.
+
+Where enabled, Thred can aggregate internal shortage signals from untargeted categorized searches by area, category and activity. A signal requires independent evidence of missing suppliers. It cannot trigger paid acquisition, widen your search or increase the call budget. Any separately approved sourcing uses catalog terms and geography without your question or supplied targets.
 
 On untargeted general searches, if discovery finds too few eligible suppliers, or a quote search places real calls and finishes with zero usable prices, Thred can look for more suppliers in the background. This Exa Places lookup uses only city, state or province, country and industry. It omits your question and supplied targets, places no calls and helps future searches only.
 

@@ -456,6 +456,18 @@ const mcpGuide = read("guides/mcp-server.mdx");
 ensure(mcpGuide.includes("supplier_id") && mcpGuide.includes("data.items"), "MCP record fields");
 const createGuide = read("api-reference/create-search.mdx");
 for (const [page, text] of [
+  ["OpenAPI category", schemas.SearchCategory.description],
+  ["Create a search", createGuide],
+  ["MCP guide", mcpGuide],
+] as const) {
+  ensure(/internal shortage signals/i.test(text) && /aggregat/i.test(text) &&
+    /independent evidence/i.test(text) && /cannot trigger paid acquisition/i.test(text) &&
+    /widen (your|the) search/i.test(text) && /increase the call budget/i.test(text),
+    page + ": explain the limits of categorized coverage signals");
+}
+const locationExamples = ajv.compile({ components: { schemas }, ...schemas.SearchRequest });
+const modelExamples = new Set<string>();
+for (const [page, text] of [
   ["OpenAPI mode", schemas.SearchRequest.properties.mode.description],
   ["Create a search", createGuide],
   ["MCP guide", mcpGuide],
@@ -515,6 +527,16 @@ for (const name of documents) {
       ensure(isDeepStrictEqual(example, getExamples[example.category].value.records[0].data), "Category guide and OpenAPI agree");
     }
     if (example.query && Array.isArray(example.include)) parseSearchRequest(example);
+    if (example.query && example.location && example.category && !example.idempotency_key) {
+      ensure(locationExamples(example), name + ": invalid search example " + ajv.errorsText(locationExamples.errors));
+      const request = parseSearchRequest(example);
+      const general = parseSearchRequest({ query: request.query, location: request.location, results: request.results });
+      ensure(request.category === example.category && general.category === undefined &&
+        isDeepStrictEqual(request.location, example.location) && isDeepStrictEqual(general.location, example.location),
+        name + ": optional category and explicit geography must stay independent");
+      modelExamples.add(example.category);
+      checkedExamples++;
+    }
   }
   ensure((source.match(/^[ \t]*```/gm)?.length ?? 0) % 2 === 0, `${name}: unclosed code fence`);
   for (const match of source.matchAll(/(?:\]\(|href=["'])(\/[^)#"'\s?]+)/g)) {
@@ -523,4 +545,5 @@ for (const name of documents) {
     links++;
   }
 }
+ensure(modelExamples.has("product") && modelExamples.has("rental"), "Document both product and rental examples with structured geography");
 console.log(`PASS: ${operations.length} public operations/MDX bindings; ${checkedExamples} schema-validated examples; quickstart parity; ${Object.keys(catalog).length} canonical codes; ${statuses.length} HTTP mappings; ${refs} OpenAPI references; ${snapshots} snapshot and ${sourceResults} record examples; ${documents.length} MDX documents/${links} local links.`);

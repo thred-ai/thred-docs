@@ -18,7 +18,7 @@ export THRED_API_KEY="YOUR_KEY"
 
 In production and staging, discovery and replacements use only the US and Canadian directory version selected at acceptance. Thred never uses live web search to add businesses to that request. `auto` and `deep` can place real calls to eligible main numbers. Calls can [use credits](/guides/pricing-and-queues). To search previous calls only, add `"mode": "instant"` to the JSON body.
 
-This first search is general. Add an optional `category` of `product`, `service` or `rental` for [structured answers](/api-reference/get-search#compare-items). Each categorized record can contain several items from one location at a single charge.
+This first search is general. Add an optional `category` of `product`, `service` or `rental` for [structured answers](/api-reference/get-search#compare-items). Each categorized record can contain several items from one location at a single charge. A short model name such as `Milwaukee M18 drill` can be enough. Set `location` to the area you want and add any exact requirements to `query`.
 
 `auto` and `instant` can reuse verified answers even when a branch is closed for the day. By default, Thred checks hours before dialing a general match or replacement. See [how Thred chooses businesses](/api-reference/create-search#choose-businesses) for details about previous answers, supplier ranking and how coverage grows for future searches.
 

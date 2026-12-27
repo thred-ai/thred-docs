@@ -10,9 +10,15 @@ Send a `query` of up to 8,000 characters and choose `results` (1–10) or `inclu
 
 ## Choose a mode
 
-The API and MCP can place real calls. Playground uses fictional Development records, even for Deep searches and Auto requests with `max_age_hours: 0`. It returns only matching records and shows supported examples on a miss. Development history stays separate from this endpoint. Old dashboard submissions receive `403 forbidden`, even with a valid key. Refresh the dashboard instead of retrying through the API.
+<Note>
+  **Playground** uses fictional **Development** records and never calls businesses or spends credits. Start with the suggested wording. The production dashboard supports a limited set of questions and offers, so changing the wording or filters can return `no_results`. Deep and Auto with `max_age_hours: 0` use fresh answers from the same fictional records.
 
-The default can place real calls and [use credits](/guides/pricing-and-queues).
+  Development history stays separate from this endpoint. Old dashboard submissions receive `403 forbidden`, even with a valid key. Refresh the dashboard to continue in Playground.
+
+  On staging only, Playground uses Instant search for free-form questions in every mode. Use the environment picker above Theme in the sidebar to switch the whole dashboard between Development and Production. Opening Playground always selects Development.
+</Note>
+
+The live API and MCP can place real calls and [use credits](/guides/pricing-and-queues).
 
 | Mode | How Thred searches |
 | --- | --- |

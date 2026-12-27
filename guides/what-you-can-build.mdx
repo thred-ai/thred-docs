@@ -14,6 +14,17 @@ Which Ford dealerships in Dallas have a Ford Transit cargo van on the lot today,
 
 Which equipment rental yards in Denver have a 19-foot scissor lift available Monday, and what is the weekly rate including delivery?
 
+For a model-specific request, keep the rental period and any substitution rule in the question. A supplier can qualify even if its listing omits the model.
+
+```json
+{
+  "query": "Can I rent a Toyota RAV4 for one week starting next Monday? RAV4 only. What is the total price?",
+  "category": "rental",
+  "location": { "country": "CA", "region": "ON", "city": "Toronto" },
+  "results": 3
+}
+```
+
 ## Commercial facilities and HVAC services
 
 Which HVAC companies in Chicago can service a commercial rooftop unit this week, and what are their service fee and hourly rate?

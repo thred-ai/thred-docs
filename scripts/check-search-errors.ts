@@ -23,7 +23,10 @@ import { PUBLIC_SEARCH_STATUSES } from "../../thred-search/apps/backend/src/sear
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (path: string) => readFileSync(resolve(root, path), "utf8");
-const document = JSON.parse(read("api-reference/openapi.json"));
+const openapi = read("api-reference/openapi.json");
+// JSON.parse silently keeps the last duplicate key. Mintlify rejects the file.
+parseYaml(openapi, { uniqueKeys: true });
+const document = JSON.parse(openapi);
 const schemas = document.components.schemas;
 type Scope = "request" | "search" | "source";
 const catalog: Record<string, Partial<Record<Scope, { message: string; status?: number }>>> = SEARCH_ERROR_CATALOG;

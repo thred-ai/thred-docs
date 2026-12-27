@@ -34,6 +34,8 @@ function ensure(condition: unknown, message: string): asserts condition {
 }
 
 type JsonObject = Record<string, any>;
+
+ensure(document.components.responses.SearchHttp403.description.includes("Playground") && requestErrorStatus("forbidden") === 403, "Missing Playground admission restriction");
 function dereference(value: JsonObject): JsonObject {
   ensure(value, "Missing referenced OpenAPI object");
   if (!value.$ref) return value;

@@ -3967,7 +3967,7 @@
         }
       },
       "SearchHttp403": {
-        "description": "Check mode access, restrictions on the destination and the plan’s max_include_targets limit.",
+        "description": "Check mode access, restrictions on the destination and the plan’s max_include_targets limit. Legacy Playground submissions to the live API are forbidden.",
         "x-error-codes": [
           "forbidden"
         ],

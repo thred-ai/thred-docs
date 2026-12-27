@@ -471,7 +471,7 @@ for (const [page, text] of [
   const preview = notes.filter(note => /Instant search|free-form/i.test(note));
   if (page === "Create a search") {
     ensure(preview.length === 1 && /staging only/i.test(preview[0]) &&
-      /Instant search/i.test(preview[0]) && /free-form/i.test(preview[0]),
+      /Instant search/i.test(preview[0]) && /free-form/i.test(preview[0]) && /picker above Theme/i.test(preview[0]),
       "Keep free-form Playground search scoped to staging");
   } else {
     ensure(!preview.length, page + ": describe only the production Playground");

@@ -461,6 +461,23 @@ const mcpGuide = read("guides/mcp-server.mdx");
 ensure(mcpGuide.includes("supplier_id") && mcpGuide.includes("data.items"), "MCP record fields");
 const createGuide = read("api-reference/create-search.mdx");
 for (const [page, text] of [
+  ["OpenAPI", document.components.responses.SearchHttp403.description],
+  ["Quickstart", quickstart],
+  ["Create a search", createGuide],
+  ["MCP guide", mcpGuide],
+] as const) {
+  const notes = (text as string).split(/\r?\n\s*\r?\n/).filter(paragraph => paragraph.includes("Playground"));
+  ensure(notes.some(note => /Development/.test(note)), page + ": explain Playground isolation");
+  const preview = notes.filter(note => /Instant search|free-form/i.test(note));
+  if (page === "Create a search") {
+    ensure(preview.length === 1 && /staging only/i.test(preview[0]) &&
+      /Instant search/i.test(preview[0]) && /free-form/i.test(preview[0]),
+      "Keep free-form Playground search scoped to staging");
+  } else {
+    ensure(!preview.length, page + ": describe only the production Playground");
+  }
+}
+for (const [page, text] of [
   ["OpenAPI category", schemas.SearchCategory.description],
   ["Create a search", createGuide],
   ["MCP guide", mcpGuide],

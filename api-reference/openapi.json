@@ -1916,7 +1916,7 @@
       },
       "SearchLocation": {
         "type": "object",
-        "description": "Specify the requested area separately from a brand or model. A region without a city can cover a state or province. A city can include mapped districts. Selecting a district keeps the search inside it. Explicit area and distance constraints apply to replacements too.",
+        "description": "Specify the country and optionally a city and state or province. Use plain place names, separate from any brand or model. A region without a city can cover a state or province. A city can include mapped districts. Selecting a district keeps the search inside it. Explicit area and distance constraints apply to replacements too.",
         "additionalProperties": false,
         "required": [
           "country"
@@ -1947,8 +1947,7 @@
             "description": "Optional state or province code or name.",
             "example": "TX"
           }
-        },
-        "description": "Limit the search to a country and optionally a city and state or province. Use plain place names."
+        }
       },
       "CallAnsweredBy": {
         "type": "string",

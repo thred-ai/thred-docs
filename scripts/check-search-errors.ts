@@ -481,10 +481,18 @@ ensure(completed.records.length === firstRequest.results && completed.records.ev
   "Quickstart should illustrate matching Development records without call timing or charges");
 ensure(supplier.example === completed.records[0].source.details.supplier_id,
   "Supplier ID example must match the first Development answer");
-const draftLink = quickstart.match(/\((https:\/\/staging-dashboard\.thred\.ai\/w\/search\?[^)]+)\)/)?.[1];
-const draft = draftLink && new URL(draftLink).searchParams;
-ensure(draft && draft.get("scope") === "development" && draft.get("market") === firstRequest.location.city &&
-  draft.get("example") === "general" && draft.get("query") === firstRequest.query, "The Playground draft must match the quickstart market, category and question");
+function playgroundDraft(example: JsonObject) {
+  const params = new URLSearchParams({
+    scope: "development",
+    market: example.location.city,
+    example: example.category ?? "general",
+    exampleResults: String(example.results),
+    query: example.query
+  });
+  return "https://staging-dashboard.thred.ai/w/search?" + params;
+}
+ensure(quickstart.includes("(" + playgroundDraft(firstRequest) + ")"),
+  "The Playground draft must match the quickstart market, category, count and question");
 for (const expected of [accepted, completed]) {
   ensure(snapshotsInGuide.some(value => isDeepStrictEqual(value, expected)), `Quickstart must match the full ${expected.status} snapshot`);
 }
@@ -606,6 +614,10 @@ for (const name of documents) {
     if (example.query) {
       ensure(locationExamples(example), name + ": invalid search example " + ajv.errorsText(locationExamples.errors));
       const request = checkSearchExample(example, name);
+      if (name === "guides/what-you-can-build.mdx") {
+        ensure(!request.include && source.includes("(" + playgroundDraft(example) + ")"),
+          "Missing matching Development draft for " + request.query);
+      }
       checkedExamples++;
       if (!example.category) continue;
       const general = parseSearchRequest({ query: request.query, location: request.location, results: request.results });

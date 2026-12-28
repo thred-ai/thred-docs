@@ -28,7 +28,7 @@ You can [read a search](/api-reference/get-search) as often as needed for free. 
 
 ## Limits
 
-All API keys in a workspace share these limits. The table shows plan defaults. [Check your account](/api-reference/authentication) for your workspace's current limits and usage.
+Production API keys in a workspace share these limits. The table shows plan defaults. [Development keys on staging](/api-reference/authentication#development-keys-on-staging) use separate limits and never spend credits. [Check your account](/api-reference/authentication) for your workspace's current limits and usage.
 
 | Limit | Free | Pay as you go | Pro |
 | --- | ---: | ---: | ---: |
@@ -46,6 +46,6 @@ If a call fails before dialing, Thred releases the daily and monthly dial reserv
 
 ## Waiting for capacity
 
-An accepted search returns HTTP `202` and stays `running` while waiting to start or place calls. The **two-hour deadline** starts at acceptance and includes time in the queue. At the deadline, Thred keeps the answers already collected.
+An accepted Production search returns HTTP `202` and stays `running` while waiting to start or place calls. The **two-hour deadline** starts at acceptance and includes time in the queue. At the deadline, Thred keeps the answers already collected.
 
 If `include` exceeds your plan’s target limit, reduce it before retrying an HTTP `403`. For HTTP `429`, [check your usage](/api-reference/get-usage) and [follow the retry guidance](/guides/errors).

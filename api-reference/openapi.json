@@ -117,7 +117,7 @@
           "Authentication"
         ],
         "summary": "Check your account",
-        "description": "Verify your credentials and check your workspace’s plan, limits and current usage.",
+        "description": "Verify your credentials and check your workspace’s plan, limits and current usage. A staging Development key returns separate capacity for simulated searches. Live limits are zero.",
         "responses": {
           "200": {
             "description": "Workspace and current quotas for the authenticated caller.",
@@ -183,7 +183,7 @@
           "Usage"
         ],
         "summary": "Get daily usage",
-        "description": "Read daily search and call activity, record charges and current workspace quotas.",
+        "description": "Read daily search and call activity, record charges and current workspace quotas. A staging Development key counts Development API and Playground searches, with billing disabled and all call metrics zero.",
         "parameters": [
           {
             "name": "from",
@@ -305,7 +305,7 @@
         ],
         "operationId": "createSearch",
         "summary": "Create a search",
-        "description": "Ask a question and choose how many answers to look for. A new search returns a search ID immediately.",
+        "description": "Ask a question and choose how many answers to look for. A new search returns a search ID immediately. On staging only, a Development API key uses simulated data in every mode, with no calls or charges. It can deliver events to a Development webhook.",
         "requestBody": {
           "required": true,
           "content": {
@@ -503,7 +503,7 @@
             "name": "Idempotency-Key",
             "in": "header",
             "required": false,
-            "description": "Choose a unique key before the first attempt. Retry the same request with that key to retrieve the existing search. Use 1–200 printable ASCII characters without spaces.",
+            "description": "Choose a unique key before the first attempt. Retry the same request with that key to retrieve the existing search. Use 1–200 printable ASCII characters without spaces. On staging, Development retries must also use the same API key.",
             "schema": {
               "type": "string",
               "minLength": 1,
@@ -1013,7 +1013,7 @@
             "$ref": "#/components/responses/SearchHttp503"
           }
         },
-        "description": "Read the latest search status and all answers collected so far."
+        "description": "Read the latest search status and all answers collected so far. Stay within the workspace and environment that created the search."
       }
     },
     "/v1/search/{id}/cancel": {
@@ -1023,7 +1023,7 @@
         ],
         "operationId": "cancelSearch",
         "summary": "Cancel a search",
-        "description": "Stop the search and keep any answers already finalized.",
+        "description": "Stop the search and keep any answers already finalized. Use a credential for the same workspace and environment.",
         "parameters": [
           {
             "name": "id",
@@ -1135,7 +1135,7 @@
         ],
         "operationId": "listCalls",
         "summary": "List calls",
-        "description": "Find recent calls across your workspace or for a single search.",
+        "description": "Find recent calls across your workspace or for a single search. Call endpoints are unavailable to staging Development keys.",
         "parameters": [
           {
             "name": "status",
@@ -1444,7 +1444,7 @@
       "bearerAuth": {
         "type": "http",
         "scheme": "bearer",
-        "description": "Use a workspace API key (thr_…) or OAuth access token. Keep your credentials on the server."
+        "description": "Use a workspace API key (thr_…) or OAuth access token. Keep your credentials on the server. On staging only, a Development key (thr_test_) is scoped to isolated searches, account and usage. Existing keys, including legacy thr_dev_ keys, remain live."
       }
     },
     "schemas": {
@@ -1861,7 +1861,7 @@
             "minLength": 1,
             "maxLength": 200,
             "pattern": "\\S",
-            "description": "ID of a saved caller identity in this workspace. Omit identity when using identityId."
+            "description": "ID of a saved caller identity in this workspace. Omit identity when using identityId. On staging, enable the saved identity for the key’s environment. Development accepts saved IDs only."
           },
           "min_score": {
             "type": "number",
@@ -1872,7 +1872,7 @@
           },
           "webhook_id": {
             "type": "string",
-            "description": "ID of an enabled webhook in this workspace. Receives search.result and search.completed events.",
+            "description": "ID of an enabled webhook in this workspace. Receives search.result and search.completed events. On staging, Development and Production use separate endpoint IDs, signing secrets and deliveries.",
             "minLength": 1,
             "maxLength": 200,
             "pattern": "\\S"
@@ -2603,7 +2603,7 @@
           },
           "max_active_live_searches": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": 0,
             "description": "Maximum active auto and deep searches combined."
           },
           "max_active_instant_searches": {
@@ -2619,28 +2619,28 @@
           },
           "max_concurrent_calls_per_search": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": 0,
             "description": "Maximum simultaneous calls for one search."
           },
           "max_concurrent_calls_per_workspace": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": 0,
             "description": "Maximum simultaneous calls across the workspace."
           },
           "max_live_dials_per_day": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": 0,
             "description": "Daily dial limit in UTC. Null means no daily cap.",
             "nullable": true
           },
           "max_unique_destinations_per_month": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": 0,
             "description": "Distinct numbers per UTC month. Null means no monthly cap.",
             "nullable": true
           }
         },
-        "description": "Effective limits across all API keys for this workspace."
+        "description": "Effective limits for the workspace and credential environment. On staging, Development has no live calls or live searches."
       },
       "TierLimits": {
         "type": "object",
@@ -2678,7 +2678,7 @@
           },
           "max_active_live_searches": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": 0,
             "description": "Maximum active auto and deep searches combined."
           },
           "max_active_instant_searches": {
@@ -2694,28 +2694,28 @@
           },
           "max_concurrent_calls_per_search": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": 0,
             "description": "Maximum simultaneous calls for one search."
           },
           "max_concurrent_calls_per_workspace": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": 0,
             "description": "Maximum simultaneous calls across the workspace."
           },
           "max_live_dials_per_day": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": 0,
             "description": "Daily dial limit in UTC. Null means no daily cap.",
             "nullable": true
           },
           "max_unique_destinations_per_month": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": 0,
             "description": "Distinct numbers per UTC month. Null means no monthly cap.",
             "nullable": true
           }
         },
-        "description": "Current plan and limits, independent of the requested date range."
+        "description": "Current plan and limits, independent of the requested date range. Development keys on staging have zero live limits."
       },
       "QuotaUsage": {
         "type": "object",

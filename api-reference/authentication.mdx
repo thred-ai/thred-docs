@@ -6,12 +6,28 @@ openapi: "api-reference/openapi.json GET /v1/auth/me"
 "twitter:image:alt": "Thred documentation: Authentication"
 ---
 
-Create a workspace API key in [Dashboard](https://app.thred.ai) under **Settings → Developer**. Keep it on your server. Send the key or a valid OAuth access token in the `Authorization` header. Only [API health](/api-reference/health) is public.
+Create a workspace API key in [production dashboard](https://app.thred.ai) under **Settings → Developer**. Keep it on your server. Send the key or a valid OAuth access token in the `Authorization` header. Only [API health](/api-reference/health) is public.
 
 ```http
 Authorization: Bearer YOUR_THRED_API_KEY
 ```
 
 Use this endpoint to check which workspace you’re using. Read `limits` and `usage` together to see how much capacity remains. Check `deep_mode_enabled` before requesting live-only searches.
+
+## Development keys on staging
+
+On **staging only**, select **Development** or **Production** in the sidebar, then open **Settings → API keys**. Workspace managers can create, reveal, rotate or revoke keys for that environment. Changing the view never changes the permissions of an existing key. Previously issued keys, including legacy `thr_dev_` keys, remain live.
+
+Development keys start with `thr_test_`. Use them only on the deployment that issued them. Playground and Development API searches use the same fictional data. They cannot contact businesses, read live supplier data or spend credits. Only a Development API request with a [Development webhook](/guides/webhooks) can send simulated results to your HTTPS receiver.
+
+| Development operation | Behavior |
+| --- | --- |
+| `POST /v1/search` | Start an isolated search. Every mode uses indexed answers. |
+| `GET /v1/search/{id}` | Read a Development search in this workspace. |
+| `POST /v1/search/{id}/cancel` | Stop a Development search. |
+| `GET /v1/auth/me` | Check Development capacity. Live search and call limits are zero. |
+| `GET /v1/usage` | Read Development search counts, including Playground, by UTC date. |
+
+Development allows two active searches and 30 starts per minute per workspace. Each search has a two-minute deadline. `deep_mode_enabled: true` allows fresh simulated answers. It never enables dialing. Keep search and supplier IDs in their original environment. Other protected REST routes, including calls, return HTTP `404` with a Development key. MCP requires OAuth or a Production key.
 
 See [Pricing and limits](/guides/pricing-and-queues) for plan defaults and [Get usage](/api-reference/get-usage) for historical charges.

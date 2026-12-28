@@ -135,6 +135,10 @@ exactFields(usage.record_billing, "Record billing", ["enabled", "currency", "uni
 const tierLimits = exactFields(usage.tier_limits, "Tier limits", ["plan_id", "deep_mode_enabled", ...limits]);
 for (const fields of [accountLimits, tierLimits]) {
   ensure(fields.max_live_dials_per_day.nullable && fields.max_unique_destinations_per_month.nullable, "Nullable workspace quotas");
+  for (const field of ["max_active_live_searches", "max_concurrent_calls_per_search",
+    "max_concurrent_calls_per_workspace", "max_live_dials_per_day", "max_unique_destinations_per_month"]) {
+    ensure(fields[field].minimum === 0, field + ": allow zero live capacity in Development");
+  }
 }
 exactFields(usage.quota_usage, "Quota usage", counters);
 const daily = exactFields(usage.data.items, "Daily usage", [
@@ -460,6 +464,20 @@ ensure(webhookExample && isDeepStrictEqual(JSON.parse(webhookExample).data.resul
 const mcpGuide = read("guides/mcp-server.mdx");
 ensure(mcpGuide.includes("supplier_id") && mcpGuide.includes("data.items"), "MCP record fields");
 const createGuide = read("api-reference/create-search.mdx");
+const authentication = read("api-reference/authentication.mdx");
+for (const text of [auth.description, authentication]) {
+  ensure(/staging only/i.test(text) && text.includes("thr_test_") && text.includes("thr_dev_") &&
+    /remain live/i.test(text), "Distinguish staging Development credentials from legacy live keys");
+}
+for (const route of ["POST /v1/search", "GET /v1/search/{id}", "POST /v1/search/{id}/cancel",
+  "GET /v1/auth/me", "GET /v1/usage"]) {
+  ensure(authentication.includes("`" + route + "`"), route + ": document Development support");
+}
+const webhookGuide = read("guides/webhooks.mdx");
+ensure(/Development.*Production.*separate webhook endpoints, signing secrets and delivery histories/i.test(webhookGuide) &&
+  /Playground never sends webhook events/i.test(webhookGuide), "Separate Development REST webhook delivery from Playground");
+ensure(authentication.includes("Settings → API keys") && mcpGuide.includes("Settings → AI client") &&
+  /cannot authenticate to MCP/i.test(mcpGuide), "Distinguish key management and live MCP settings");
 for (const [page, text] of [
   ["OpenAPI", document.components.responses.SearchHttp403.description],
   ["Quickstart", quickstart],

@@ -20,6 +20,10 @@ Use one of these options in a [search request](/api-reference/create-search) or 
 - **Saved identity** — Create one in [Dashboard](https://app.thred.ai) → **Settings → Custom Identities**. Replace `YOUR_IDENTITY_ID` with its `identityId` from the same workspace (up to 200 characters).
 - **Inline identity** — Set `identity` for this search only. In the example, Alex calls on behalf of Apex Fleet Operations.
 
+<Note>
+  On staging, assign a saved identity to Production, Development or both in **Settings → Custom Identities**. Existing identities start in Production. MCP requires Production access. A Development key accepts a saved `identityId` only when enabled for Development. It cannot use an inline identity or place calls.
+</Note>
+
 <CodeGroup>
 ```json Saved identity
 {

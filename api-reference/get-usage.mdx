@@ -8,6 +8,10 @@ openapi: "api-reference/openapi.json GET /v1/usage"
 
 Request 1–31 consecutive UTC days, including the start and end dates. Each omitted date defaults to today.
 
+<Note>
+  On staging, a [Development key](/api-reference/authentication#development-keys-on-staging) counts accepted Playground and Development API searches in `data[].searches`. Billing is `disabled`. Call metrics, billable records and charges are zero. The dashboard’s Development **Usage** view also shows search outcomes and record counts by local date. Billing settings always apply to the live workspace.
+</Note>
+
 ## Read the totals
 
 - **Activity** · Each row in `data` covers one day. Searches, attempted and answered calls, and record charges use the search’s acceptance date. Call requests, outcomes and elapsed time use the call’s creation date.

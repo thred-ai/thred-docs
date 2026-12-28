@@ -13,9 +13,11 @@ Send a `query` of up to 8,000 characters and choose `results` (1–10) or `inclu
 <Note>
   **Playground** uses fictional **Development** records and never calls businesses or spends credits. Start with the suggested wording. The production dashboard supports a limited set of questions and offers, so changing the wording or filters can return `no_results`. Deep and Auto with `max_age_hours: 0` use fresh answers from the same fictional records.
 
-  Development history stays separate from this endpoint. Old dashboard submissions receive `403 forbidden`, even with a valid key. Refresh the dashboard to continue in Playground.
+  Development history stays separate from live requests. Old dashboard submissions receive `403 forbidden`, even with a valid key. Refresh the dashboard to continue in Playground.
 
-  On staging only, Playground uses Instant search for free-form questions in every mode. Use the environment picker above Theme in the sidebar to switch the whole dashboard between Development and Production. Opening Playground always selects Development.
+  On staging only, Playground and [Development API keys](/api-reference/authentication#development-keys-on-staging) use Instant search for free-form questions in every mode. Use the environment picker above Theme in the sidebar to switch Requests, Usage and API keys. Opening Playground always selects Development.
+
+  With a staging Development key, you can pass a saved `identityId` and a [`webhook_id`](/guides/webhooks) enabled for Development in this workspace. An unavailable identity or endpoint, or an inline `identity`, returns HTTP `400` with `invalid_request`. Playground never sends webhook events.
 </Note>
 
 The live API and MCP can place real calls and [use credits](/guides/pricing-and-queues).
@@ -135,4 +137,4 @@ When the industry and location are clear, a background job can look for more bus
 
 ## Retry a timed-out request
 
-Send a unique `Idempotency-Key` header on the first request (1–200 printable ASCII characters without spaces). Retry with the same key and parameters to get the current snapshot with HTTP `202`, even after completion. Reusing the key in the same workspace with different parameters returns [HTTP `409`](/guides/errors). Changing the category or the order of distinct IDs changes the request. Exact retries of previously accepted requests keep their original contract while the key remains valid.
+Send a unique `Idempotency-Key` header on the first request (1–200 printable ASCII characters without spaces). Retry with the same key and parameters to get the current snapshot with HTTP `202`, even after completion. For staging Development requests, retry with the same API key as well. Reusing an idempotency key within its scope with different parameters returns [HTTP `409`](/guides/errors). Changing the category or the order of distinct IDs changes the request. Exact retries of previously accepted requests keep their original contract while the key remains valid.

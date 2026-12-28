@@ -6,6 +6,12 @@ description: "Receive signed events as answers arrive and when a search finishes
 "twitter:image:alt": "Thred documentation: Webhooks"
 ---
 
+<Note>
+  On staging, **Development** and **Production** have separate webhook endpoints, signing secrets and delivery histories. Select Development before creating a test endpoint. Pass its `webhook_id` with a [Development API key](/api-reference/authentication#development-keys-on-staging) from the same workspace.
+
+  Your HTTPS receiver gets real `search.result` and `search.completed` deliveries with simulated data. The same signature, retry and expiry rules apply. Playground never sends webhook events.
+</Note>
+
 ## Set up a webhook
 
 1. Add an endpoint in [Dashboard](https://app.thred.ai) → **Settings → Webhooks**. Use a public HTTPS hostname on port 443 that resolves only to public IPv4 addresses. Omit credentials and URL fragments. Thred does not follow redirects.

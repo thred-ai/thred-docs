@@ -16,9 +16,9 @@ Use this endpoint to check which workspace you’re using. Read `limits` and `us
 
 ## Development keys on staging
 
-On **staging only**, select **Development** or **Production** in the sidebar, then open **Settings → API keys**. Workspace managers can create, reveal, rotate or revoke keys for that environment. Changing the view never changes the permissions of an existing key. Previously issued keys, including legacy `thr_dev_` keys, remain live.
+On **staging only**, open the [staging dashboard](https://staging-dashboard.thred.ai) and select **Development** or **Production** in the sidebar, then open **Settings → API keys**. Workspace managers can create, reveal, rotate or revoke keys for that environment. Changing the view never changes the permissions of an existing key. Previously issued keys, including legacy `thr_dev_` keys, remain live.
 
-Development keys start with `thr_test_`. Use them only on the deployment that issued them. Playground and Development API searches use the same fictional data. They cannot contact businesses, read live supplier data or spend credits. Only a Development API request with a [Development webhook](/guides/webhooks) can send simulated results to your HTTPS receiver.
+Development keys start with `thr_test_`. Use staging keys only with `https://staging-api.thred.dev`. See the [quickstart](/quickstart) for a complete request. Playground and Development API searches use the same fictional data. They cannot contact businesses, read live supplier data or spend credits. Only a Development API request with a [Development webhook](/guides/webhooks) can send simulated results to your HTTPS receiver.
 
 | Development operation | Behavior |
 | --- | --- |

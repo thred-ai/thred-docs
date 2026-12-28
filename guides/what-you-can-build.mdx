@@ -1,44 +1,155 @@
 ---
 title: "What you can build"
-description: "Check dealer inventory, collect live quotes, and confirm local commercial availability over the phone."
+description: "Compare local inventory, rental rates and service fees with ready-to-use search requests."
 "og:image": "https://www.thred.dev/images/og/guides/what-you-can-build.png"
 "og:image:alt": "Thred documentation: What you can build"
 "twitter:image:alt": "Thred documentation: What you can build"
 ---
 
+Choose a request below and use it as the JSON body in the [quickstart](/quickstart). Use a staging Development key to search the same fictional catalog. Each example asks for up to two answers without placing calls. Results can vary.
+
+On the Production API, `instant` searches previous calls. Coverage may differ and [indexed charges](/guides/pricing-and-queues) apply.
+
 ## Dealership and fleet vehicle sourcing
 
-Which Ford dealerships in Dallas have a Ford Transit cargo van on the lot today, and what is the out-the-door price?
-
-## Equipment and site rental quotes
-
-Which equipment rental yards in Denver have a 19-foot scissor lift available Monday, and what is the weekly rate including delivery?
-
-For a model-specific request, keep the rental period and any substitution rule in the question. A supplier can qualify even if its listing omits the model.
+Check which Austin dealers have cargo vans with partitions. Read `availability` and `quantity_available` together to distinguish stock from a model the dealer carries.
 
 ```json
 {
-  "query": "Can I rent a Toyota RAV4 for one week starting next Monday? RAV4 only. What is the total price?",
+  "query": "Which dealers have Ford Transit cargo vans with cargo partitions in stock?",
+  "category": "product",
+  "location": { "country": "US", "region": "TX", "city": "Austin" },
+  "mode": "instant",
+  "results": 2
+}
+```
+
+## Equipment and site rental quotes
+
+Compare weekly rates for the same lift height. Look for `pricing.weekly` on each rental item. A delivery fee is separate.
+
+```json
+{
+  "query": "What is the weekly rate for a 19-foot scissor lift rental?",
   "category": "rental",
-  "location": { "country": "CA", "region": "ON", "city": "Toronto" },
-  "results": 3
+  "location": { "country": "US", "region": "TX", "city": "Austin" },
+  "mode": "instant",
+  "results": 2
 }
 ```
 
 ## Commercial facilities and HVAC services
 
-Which HVAC companies in Chicago can service a commercial rooftop unit this week, and what are their service fee and hourly rate?
+Use `service_fee` to budget for an initial visit. Repairs may cost extra.
+
+```json
+{
+  "query": "What is the service call fee for a commercial HVAC diagnostic visit?",
+  "category": "service",
+  "location": { "country": "US", "region": "TX", "city": "Austin" },
+  "mode": "instant",
+  "results": 2
+}
+```
 
 ## Roll-off dumpster and jobsite logistics
 
-Which dumpster rental companies in Atlanta can deliver a 20-yard roll-off dumpster tomorrow, and what is the total quote with weight limits?
+Specify the included weight so quotes cover the same disposal allowance.
+
+```json
+{
+  "query": "How much is a 20-yard dumpster rental including two tons of waste?",
+  "category": "rental",
+  "location": { "country": "US", "region": "TX", "city": "Austin" },
+  "mode": "instant",
+  "results": 2
+}
+```
 
 ## Commercial fleet maintenance and repair
 
-Which commercial auto shops in Phoenix can replace brakes and tires on a Sprinter delivery van this week, and what is the estimated cost?
+Name both labor and materials to get comparable windshield replacement estimates.
+
+```json
+{
+  "query": "How much does a Ford Transit windshield replacement cost including labor and new molding?",
+  "category": "service",
+  "location": { "country": "US", "region": "TX", "city": "Austin" },
+  "mode": "instant",
+  "results": 2
+}
+```
 
 ## Local print, signage and event procurement
 
-Which print shops in Seattle can print 500 brochures and 4 retractable banners by Friday, and what is the total quote?
+For print jobs, specify the quantity and finish. For event rentals, specify the count and rental period.
 
-[Run your first search](/quickstart) or [connect your assistant](/guides/mcp-server).
+<CodeGroup>
+```json Brochures
+{
+  "query": "What does it cost to print 500 tri-fold brochures in color on both sides?",
+  "category": "service",
+  "location": { "country": "US", "region": "TX", "city": "Austin" },
+  "mode": "instant",
+  "results": 2
+}
+```
+
+```json Business cards
+{
+  "query": "What would 500 double-sided business cards cost on matte stock?",
+  "category": "service",
+  "location": { "country": "US", "region": "TX", "city": "Austin" },
+  "mode": "instant",
+  "results": 2
+}
+```
+
+```json Event seating
+{
+  "query": "What is the daily rental rate for 100 white resin folding chairs for an outdoor wedding?",
+  "category": "rental",
+  "location": { "country": "US", "region": "TX", "city": "Austin" },
+  "mode": "instant",
+  "results": 2
+}
+```
+</CodeGroup>
+
+## Specialty supplies
+
+Match a component by voltage and current, compare produce by the case, or check the price of a mobility aid with specific features. Each example sets a different market.
+
+<CodeGroup>
+```json Electronics in Houston
+{
+  "query": "Can I get a 24 volt DIN rail power supply rated for five amps?",
+  "category": "product",
+  "location": { "country": "US", "region": "TX", "city": "Houston" },
+  "mode": "instant",
+  "results": 2
+}
+```
+
+```json Produce in Denver
+{
+  "query": "Who sells ripe Hass avocados by the 48-count case for restaurant prep?",
+  "category": "product",
+  "location": { "country": "US", "region": "CO", "city": "Denver" },
+  "mode": "instant",
+  "results": 2
+}
+```
+
+```json Mobility aids in Toronto
+{
+  "query": "How much is a four-wheel rollator walker with a folding seat and locking hand brakes?",
+  "category": "product",
+  "location": { "country": "CA", "region": "ON", "city": "Toronto" },
+  "mode": "instant",
+  "results": 2
+}
+```
+</CodeGroup>
+
+[Compare structured results](/api-reference/get-search#compare-items) or [connect your assistant](/guides/mcp-server).

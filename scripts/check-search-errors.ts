@@ -399,7 +399,25 @@ const request = create.requestBody.content["application/json"];
 ensure(request.schema.$ref === "#/components/schemas/SearchRequest", "POST search request schema");
 const requestExamples = checkExamples(request, "POST /v1/search request");
 const [firstRequest] = requestExamples;
-for (const example of requestExamples) parseSearchRequest(example);
+function checkSearchExample(example: JsonObject, page: string) {
+  const parsed = parseSearchRequest(example);
+  ensure(example.mode === "instant" && example.results >= 1 && example.results <= 3,
+    page + ": examples must request up to three answers without dialing");
+  ensure(parsed.location?.country && parsed.location.region && parsed.location.city,
+    page + ": examples need an explicit country, region and city");
+  ensure(!parsed.include?.some(id => /^sup_([a-f0-9])\1{63}$/.test(id)),
+    page + ": use Development catalog IDs in targeted requests");
+  return parsed;
+}
+for (const example of requestExamples) checkSearchExample(example, "POST /v1/search");
+ensure(!firstRequest.include && !firstRequest.category && isDeepStrictEqual(schemas.SearchRequest.example, firstRequest),
+  "The default OpenAPI request must match the untargeted general quickstart");
+for (const field of ["query", "mode", "results"]) {
+  ensure(schemas.SearchRequest.properties[field].example === firstRequest[field], field + ": match the quickstart prefill");
+}
+for (const field of ["country", "region", "city"]) {
+  ensure(schemas.SearchLocation.properties[field].example === firstRequest.location[field], field + ": match the quickstart location");
+}
 const getExamples = document.paths["/v1/search/{id}"].get.responses["200"].content["application/json"].examples;
 ensure(!("data" in getExamples.completed.value.records[0]), "General search omits data");
 for (const category of SEARCH_CATEGORIES) {
@@ -454,7 +472,19 @@ const accepted = primary["POST /v1/search"];
 const completed = primary["GET /v1/search/{id}"];
 ensure(accepted.status === "running" && completed.status === "completed" && accepted.id === completed.id && accepted.timestamp === completed.timestamp,
   "Quickstart must follow one search from acceptance to completion");
-ensure(quickstart.includes('THRED_SEARCH_ID="' + accepted.id + '"'), "Quickstart read must use the accepted ID");
+ensure(quickstart.includes('https://staging-dashboard.thred.ai') && quickstart.includes('thr_test_') &&
+  quickstart.includes('THRED_API_URL="https://staging-api.thred.dev"') &&
+  quickstart.includes('"$THRED_API_URL/v1/search"') && quickstart.includes('THRED_SEARCH_ID="YOUR_SEARCH_ID"') &&
+  quickstart.includes('"$THRED_API_URL/v1/search/$THRED_SEARCH_ID"'), "Quickstart must use the same staging origin and the reader's own search ID");
+ensure(completed.records.length === firstRequest.results && completed.records.every((record: JsonObject) =>
+  record.cost_minor === null && record.source.call_metadata.placed_at === null && record.source.call_metadata.duration === null),
+  "Quickstart should illustrate matching Development records without call timing or charges");
+ensure(supplier.example === completed.records[0].source.details.supplier_id,
+  "Supplier ID example must match the first Development answer");
+const draftLink = quickstart.match(/\((https:\/\/staging-dashboard\.thred\.ai\/w\/search\?[^)]+)\)/)?.[1];
+const draft = draftLink && new URL(draftLink).searchParams;
+ensure(draft && draft.get("scope") === "development" && draft.get("market") === firstRequest.location.city &&
+  draft.get("example") === "general" && draft.get("query") === firstRequest.query, "The Playground draft must match the quickstart market, category and question");
 for (const expected of [accepted, completed]) {
   ensure(snapshotsInGuide.some(value => isDeepStrictEqual(value, expected)), `Quickstart must match the full ${expected.status} snapshot`);
 }
@@ -474,6 +504,13 @@ for (const route of ["POST /v1/search", "GET /v1/search/{id}", "POST /v1/search/
   ensure(authentication.includes("`" + route + "`"), route + ": document Development support");
 }
 const webhookGuide = read("guides/webhooks.mdx");
+const webhookRequest = webhookGuide.match(/```json\s*\n([\s\S]*?)\n```/)?.[1];
+ensure(webhookRequest && isDeepStrictEqual(JSON.parse(webhookRequest), { ...firstRequest, webhook_id: "YOUR_WEBHOOK_ID" }),
+  "The webhook example should add an endpoint to the same quickstart request");
+const completionEvent = webhookGuide.match(/```json search\.completed\s*\n([\s\S]*?)\n```/)?.[1];
+const { records: _records, ...snapshot } = completed;
+ensure(completionEvent && isDeepStrictEqual(JSON.parse(completionEvent).data, { ...snapshot, results_url: "/v1/search/" + completed.id }),
+  "Webhook completion must reflect the quickstart search");
 ensure(/Development.*Production.*separate webhook endpoints, signing secrets and delivery histories/i.test(webhookGuide) &&
   /Playground never sends webhook events/i.test(webhookGuide), "Separate Development REST webhook delivery from Playground");
 ensure(authentication.includes("Settings → API keys") && mcpGuide.includes("Settings → AI client") &&
@@ -566,16 +603,16 @@ for (const name of documents) {
     if (name === "api-reference/get-search.mdx" && example.category) {
       ensure(isDeepStrictEqual(example, getExamples[example.category].value.records[0].data), "Category guide and OpenAPI agree");
     }
-    if (example.query && Array.isArray(example.include)) parseSearchRequest(example);
-    if (example.query && example.location && example.category && !example.idempotency_key) {
+    if (example.query) {
       ensure(locationExamples(example), name + ": invalid search example " + ajv.errorsText(locationExamples.errors));
-      const request = parseSearchRequest(example);
+      const request = checkSearchExample(example, name);
+      checkedExamples++;
+      if (!example.category) continue;
       const general = parseSearchRequest({ query: request.query, location: request.location, results: request.results });
       ensure(request.category === example.category && general.category === undefined &&
         isDeepStrictEqual(request.location, example.location) && isDeepStrictEqual(general.location, example.location),
         name + ": optional category and explicit geography must stay independent");
       modelExamples.add(example.category);
-      checkedExamples++;
     }
   }
   ensure((source.match(/^[ \t]*```/gm)?.length ?? 0) % 2 === 0, `${name}: unclosed code fence`);
@@ -585,5 +622,5 @@ for (const name of documents) {
     links++;
   }
 }
-ensure(modelExamples.has("product") && modelExamples.has("rental"), "Document both product and rental examples with structured geography");
+ensure(SEARCH_CATEGORIES.every(category => modelExamples.has(category)), "Document every category with structured geography");
 console.log(`PASS: ${operations.length} public operations/MDX bindings; ${checkedExamples} schema-validated examples; quickstart parity; ${Object.keys(catalog).length} canonical codes; ${statuses.length} HTTP mappings; ${refs} OpenAPI references; ${snapshots} snapshot and ${sourceResults} record examples; ${documents.length} MDX documents/${links} local links.`);

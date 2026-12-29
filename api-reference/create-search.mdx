@@ -50,7 +50,7 @@ Put the specifications that matter in `query` and the market in `location`. This
 
 ```json
 {
-  "query": "Can I get a 24 volt DIN rail power supply rated for five amps?",
+  "query": "Which industrial suppliers stock a 24 volt DIN rail power supply rated for five amps?",
   "category": "product",
   "location": { "country": "US", "region": "TX", "city": "Houston" },
   "mode": "instant",
@@ -82,17 +82,16 @@ New searches accept only indexed supplier IDs in `include`. A phone number, phon
 2. Copy `records[].source.details.supplier_id` from an answer for the desired branch. If an old answer lacks this field, rediscover the branch. The ID identifies one location. It grants no access to history or permission to call.
 3. Pass the ID in a later search in the same environment.
 
-The ID below targets Bellvine Commercial Supply Austin from the [quickstart](/quickstart) in **staging Development only**. For Production, replace it with a supplier ID returned by your own Production search.
+The ID below targets Bellvine Motors Austin from the [quickstart](/quickstart) in **staging Development only**. For Production, replace it with a supplier ID returned by your own Production search.
 
 ```json
 {
-  "query": "Who has the Honda EU2200i generator in stock and what is the price?",
-  "category": "product",
+  "query": "Which dealers have Ford Transit cargo vans with cargo partitions in stock?",
   "location": { "country": "US", "region": "TX", "city": "Austin" },
   "mode": "instant",
   "results": 1,
   "include": [
-    "sup_8927933720c1323fc3a3fff21e55f03d754766212966f84c671dbc0390999b8b"
+    "sup_a793ba0d8cb5c2dd6bea599a664670e0d7aa95b78aeeea20fc33c0a63a877e4c"
   ]
 }
 ```

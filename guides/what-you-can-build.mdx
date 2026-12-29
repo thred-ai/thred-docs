@@ -1,6 +1,6 @@
 ---
 title: "What you can build"
-description: "Compare local inventory, rental rates and service fees with ready-to-use search requests."
+description: "Compare fleet inventory, construction rentals and supplier quotes for business purchases."
 "og:image": "https://www.thred.dev/images/og/guides/what-you-can-build.png"
 "og:image:alt": "Thred documentation: What you can build"
 "twitter:image:alt": "Thred documentation: What you can build"
@@ -60,11 +60,11 @@ Use `service_fee` to budget for an initial visit. Repairs may cost extra.
 
 ## Roll-off dumpster and jobsite logistics
 
-Specify the included weight so quotes cover the same disposal allowance.
+Compare bids for a construction site using the same rental week and waste allowance.
 
 ```json
 {
-  "query": "How much is a 20-yard dumpster rental including two tons of waste?",
+  "query": "How much is a 30-yard construction dumpster per week with four tons included?",
   "category": "rental",
   "location": { "country": "US", "region": "TX", "city": "Austin" },
   "mode": "instant",
@@ -72,7 +72,7 @@ Specify the included weight so quotes cover the same disposal allowance.
 }
 ```
 
-[Open dumpster rentals in Playground](https://staging-dashboard.thred.ai/w/search?scope=development&market=Austin&example=rental&exampleResults=2&query=How+much+is+a+20-yard+dumpster+rental+including+two+tons+of+waste%3F)
+[Open dumpster rentals in Playground](https://staging-dashboard.thred.ai/w/search?scope=development&market=Austin&example=rental&exampleResults=2&query=How+much+is+a+30-yard+construction+dumpster+per+week+with+four+tons+included%3F)
 
 ## Commercial fleet maintenance and repair
 
@@ -90,9 +90,9 @@ Name both labor and materials to get comparable windshield replacement estimates
 
 [Open windshield quotes in Playground](https://staging-dashboard.thred.ai/w/search?scope=development&market=Austin&example=service&exampleResults=2&query=How+much+does+a+Ford+Transit+windshield+replacement+cost+including+labor+and+new+molding%3F)
 
-## Local print, signage and event procurement
+## Commercial printing and custom fabrication
 
-For print jobs, specify the quantity and finish. For event rentals, specify the count and rental period.
+Compare print runs by quantity and finish. For a fabrication order, ask the shop for a batch price using your drawing format.
 
 <CodeGroup>
 ```json Brochures
@@ -115,10 +115,10 @@ For print jobs, specify the quantity and finish. For event rentals, specify the 
 }
 ```
 
-```json Event seating
+```json Laser cutting
 {
-  "query": "What is the daily rental rate for 100 white resin folding chairs for an outdoor wedding?",
-  "category": "rental",
+  "query": "Can a shop laser cut fifty stainless steel blanks from a DXF and what would the whole batch cost?",
+  "category": "service",
   "location": { "country": "US", "region": "TX", "city": "Austin" },
   "mode": "instant",
   "results": 2
@@ -126,16 +126,16 @@ For print jobs, specify the quantity and finish. For event rentals, specify the 
 ```
 </CodeGroup>
 
-Open in Playground · [Brochures](https://staging-dashboard.thred.ai/w/search?scope=development&market=Austin&example=service&exampleResults=2&query=What+does+it+cost+to+print+500+tri-fold+brochures+in+color+on+both+sides%3F) · [Business cards](https://staging-dashboard.thred.ai/w/search?scope=development&market=Austin&example=service&exampleResults=2&query=What+would+500+double-sided+business+cards+cost+on+matte+stock%3F) · [Event seating](https://staging-dashboard.thred.ai/w/search?scope=development&market=Austin&example=rental&exampleResults=2&query=What+is+the+daily+rental+rate+for+100+white+resin+folding+chairs+for+an+outdoor+wedding%3F)
+Open in Playground · [Brochures](https://staging-dashboard.thred.ai/w/search?scope=development&market=Austin&example=service&exampleResults=2&query=What+does+it+cost+to+print+500+tri-fold+brochures+in+color+on+both+sides%3F) · [Business cards](https://staging-dashboard.thred.ai/w/search?scope=development&market=Austin&example=service&exampleResults=2&query=What+would+500+double-sided+business+cards+cost+on+matte+stock%3F) · [Laser cutting](https://staging-dashboard.thred.ai/w/search?scope=development&market=Austin&example=service&exampleResults=2&query=Can+a+shop+laser+cut+fifty+stainless+steel+blanks+from+a+DXF+and+what+would+the+whole+batch+cost%3F)
 
 ## Specialty supplies
 
-Match a component by voltage and current, compare produce by the case, or check the price of a mobility aid with specific features. Each example sets a different market.
+Source a DIN rail power supply for an industrial control panel, buy produce by the case for a restaurant, or price a bulk order of exam gloves for a clinic.
 
 <CodeGroup>
 ```json Electronics in Houston
 {
-  "query": "Can I get a 24 volt DIN rail power supply rated for five amps?",
+  "query": "Which industrial suppliers stock a 24 volt DIN rail power supply rated for five amps?",
   "category": "product",
   "location": { "country": "US", "region": "TX", "city": "Houston" },
   "mode": "instant",
@@ -153,9 +153,9 @@ Match a component by voltage and current, compare produce by the case, or check 
 }
 ```
 
-```json Mobility aids in Toronto
+```json Exam gloves in Toronto
 {
-  "query": "How much is a four-wheel rollator walker with a folding seat and locking hand brakes?",
+  "query": "How much for 1,000 powder-free medium nitrile exam gloves?",
   "category": "product",
   "location": { "country": "CA", "region": "ON", "city": "Toronto" },
   "mode": "instant",
@@ -164,6 +164,6 @@ Match a component by voltage and current, compare produce by the case, or check 
 ```
 </CodeGroup>
 
-Open in Playground · [Electronics](https://staging-dashboard.thred.ai/w/search?scope=development&market=Houston&example=product&exampleResults=2&query=Can+I+get+a+24+volt+DIN+rail+power+supply+rated+for+five+amps%3F) · [Produce](https://staging-dashboard.thred.ai/w/search?scope=development&market=Denver&example=product&exampleResults=2&query=Who+sells+ripe+Hass+avocados+by+the+48-count+case+for+restaurant+prep%3F) · [Mobility aids](https://staging-dashboard.thred.ai/w/search?scope=development&market=Toronto&example=product&exampleResults=2&query=How+much+is+a+four-wheel+rollator+walker+with+a+folding+seat+and+locking+hand+brakes%3F)
+Open in Playground · [Electronics](https://staging-dashboard.thred.ai/w/search?scope=development&market=Houston&example=product&exampleResults=2&query=Which+industrial+suppliers+stock+a+24+volt+DIN+rail+power+supply+rated+for+five+amps%3F) · [Produce](https://staging-dashboard.thred.ai/w/search?scope=development&market=Denver&example=product&exampleResults=2&query=Who+sells+ripe+Hass+avocados+by+the+48-count+case+for+restaurant+prep%3F) · [Exam gloves](https://staging-dashboard.thred.ai/w/search?scope=development&market=Toronto&example=product&exampleResults=2&query=How+much+for+1%2C000+powder-free+medium+nitrile+exam+gloves%3F)
 
 [Compare structured results](/api-reference/get-search#compare-items) or [connect your assistant](/guides/mcp-server).

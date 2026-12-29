@@ -412,6 +412,10 @@ function checkSearchExample(example: JsonObject, page: string) {
 for (const example of requestExamples) checkSearchExample(example, "POST /v1/search");
 ensure(!firstRequest.include && !firstRequest.category && isDeepStrictEqual(schemas.SearchRequest.example, firstRequest),
   "The default OpenAPI request must match the untargeted general quickstart");
+ensure(firstRequest.query === "Which dealers have Ford Transit cargo vans with cargo partitions in stock?" &&
+  isDeepStrictEqual(firstRequest.location, { country: "US", region: "TX", city: "Austin" }) &&
+  isDeepStrictEqual(request.examples.product.value, { ...firstRequest, category: "product" }),
+  "Keep the Austin fleet inventory question consistent across general and product requests");
 for (const field of ["query", "mode", "results"]) {
   ensure(schemas.SearchRequest.properties[field].example === firstRequest[field], field + ": match the quickstart prefill");
 }
@@ -481,6 +485,16 @@ ensure(completed.records.length === firstRequest.results && completed.records.ev
   "Quickstart should illustrate matching Development records without call timing or charges");
 ensure(supplier.example === completed.records[0].source.details.supplier_id,
   "Supplier ID example must match the first Development answer");
+const dealers = completed.records.map((record: JsonObject) => record.source.details.supplier_id);
+ensure(isDeepStrictEqual(request.examples.suppliers.value, { ...firstRequest, include: dealers }),
+  "The targeted fleet request must use the same two Development dealerships");
+const firstDealer = completed.records[0];
+const categorizedDealer = getExamples.product.value.records[0];
+ensure(isDeepStrictEqual(firstDealer.source, categorizedDealer.source) &&
+  categorizedDealer.data.items[0].name === "Ford Transit cargo van" &&
+  completed.records.every((record: JsonObject) => record.source.evidence.some((item: JsonObject) =>
+    /Ford Transit cargo van/.test(item.quote) && /cargo partition/.test(item.quote))),
+  "General and categorized fleet answers must agree and quote the cargo partition evidence");
 function playgroundDraft(example: JsonObject) {
   const params = new URLSearchParams({
     scope: "development",
@@ -501,6 +515,8 @@ const webhookExample = read("guides/webhooks.mdx").match(/```json search\.result
 ensure(webhookExample && isDeepStrictEqual(JSON.parse(webhookExample).data.result, completed.records[0]), "Webhook preserves the REST record");
 const mcpGuide = read("guides/mcp-server.mdx");
 ensure(mcpGuide.includes("supplier_id") && mcpGuide.includes("data.items"), "MCP record fields");
+ensure(mcpGuide.includes(firstRequest.query) && mcpGuide.includes(completed.records[1].content),
+  "MCP should illustrate the same fleet question and second result");
 const createGuide = read("api-reference/create-search.mdx");
 const authentication = read("api-reference/authentication.mdx");
 for (const text of [auth.description, authentication]) {

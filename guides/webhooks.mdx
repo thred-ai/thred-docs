@@ -19,7 +19,7 @@ description: "Receive signed events as answers arrive and when a search finishes
 
 ```json
 {
-  "query": "Who has the Honda EU2200i generator in stock and what is the price?",
+  "query": "Which dealers have Ford Transit cargo vans with cargo partitions in stock?",
   "location": {
     "country": "US",
     "region": "TX",
@@ -40,7 +40,7 @@ Thred sends JSON by HTTP POST. Use `data.id` to look up the search and the outer
 | `search.result` | `data.result` contains one record. Its ID is `data.result.id`. |
 | `search.completed` | Check `data.status` for `completed` or `failed`. On failure, read [`data.error.code`](/guides/errors). |
 
-These Development examples show one of the two generator quotes from the quickstart and the completion event for that search.
+These Development examples show one of the two fleet inventory records from the quickstart and the completion event for that search.
 
 <CodeGroup>
 ```json search.completed
@@ -69,18 +69,18 @@ These Development examples show one of the two generator quotes from the quickst
       "id": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q",
       "score": 0.933,
       "cost_minor": null,
-      "content": "Bellvine Commercial Supply Austin has one Honda EU2200i generator in stock at $1,090.",
+      "content": "Bellvine Motors Austin has one standard-roof Ford Transit cargo van in stock with a cargo partition.",
       "source": {
         "details": {
-          "supplier_id": "sup_8927933720c1323fc3a3fff21e55f03d754766212966f84c671dbc0390999b8b",
-          "name": "Bellvine Commercial Supply Austin",
-          "phone": "+15125550120",
+          "supplier_id": "sup_a793ba0d8cb5c2dd6bea599a664670e0d7aa95b78aeeea20fc33c0a63a877e4c",
+          "name": "Bellvine Motors Austin",
+          "phone": "+15125550100",
           "address": "Austin, TX",
-          "url": "https://bellvine-commercial-supply-austin.invalid"
+          "url": "https://bellvine-motors-austin.invalid"
         },
         "evidence": [
           {
-            "quote": "Honda EU2200i generator is in stock on 2026-12-12. Available quantity is 1. USD 1090 per generator.",
+            "quote": "Ford Transit cargo van is in stock on 2026-12-12. Available quantity is 1. USD 49120 per van. The standard roof comes with a cargo partition.",
             "start": null,
             "end": null
           }

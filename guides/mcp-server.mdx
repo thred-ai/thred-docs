@@ -89,11 +89,11 @@ On untargeted general searches, if discovery finds too few eligible suppliers, o
 
 Use the city, state or province, and country together to distinguish namesakes such as Vancouver, WA and Vancouver, BC. A Toronto search can include mapped districts such as Etobicoke. Choosing Etobicoke limits the search to that district. For a radius search, include the center and distance in the query. Thred checks branch coordinates and keeps explicit city restrictions, including for replacements.
 
-For a general search, omit `category`. The request below checks Austin suppliers for a specific generator.
+For a general search, omit `category`. The request below checks Austin dealerships for fleet vehicles with cargo partitions.
 
 ```json
 {
-  "query": "Who has the Honda EU2200i generator in stock and what is the price?",
+  "query": "Which dealers have Ford Transit cargo vans with cargo partitions in stock?",
   "location": {
     "country": "US",
     "region": "TX",
@@ -133,13 +133,13 @@ For a general search, omit `category`. The request below checks Austin suppliers
   "total_results": 2,
   "new_results": [
     {
-      "supplier_id": "sup_8918fef927c10ca47bee067c95048f5094cd3e4f1dfc9358bf607d8d30271eae",
-      "name": "Wren Bluff Commercial Supply Austin",
-      "phone": "+15125550121",
+      "supplier_id": "sup_2568cf8a92b0f9c956ee81798fdfdb969a944ff1416d262037fd884f9d45aa1f",
+      "name": "Wren Bluff Motors Austin",
+      "phone": "+15125550101",
       "placed_at": "2026-12-12T16:05:20.000Z",
-      "content": "Wren Bluff Commercial Supply Austin has two Honda EU2200i generators in stock at $1,145 each.",
+      "content": "Wren Bluff Motors Austin has two standard-roof Ford Transit cargo vans in stock, both with cargo partitions.",
       "evidence": [
-        "We have two Honda EU2200i generators in stock at $1,145 each."
+        "We have two standard-roof Ford Transit cargo vans in stock, both with cargo partitions."
       ]
     }
   ]

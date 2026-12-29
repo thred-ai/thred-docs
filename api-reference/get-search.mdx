@@ -16,9 +16,9 @@ Use the `sch_` ID from [Create a search](/api-reference/create-search). Poll onl
 
 ## Read the answers
 
-Start with `records[].content`. A confirmed “out of stock” counts as an answer. If a store confirms stock but cannot give a price, the search can also finish as `completed`.
+Start with `records[].content`. A confirmed “out of stock” counts as an answer. If a fleet dealer confirms stock but cannot give a price, the search can also finish as `completed`.
 
-The [quickstart](/quickstart) asks “Who has the Honda EU2200i generator in stock and what is the price?” in Austin, Texas. Bellvine Commercial Supply Austin confirms both facts with one generator in stock at $1,090. That quote would not establish availability on a different date.
+The [quickstart](/quickstart) asks “Which dealers have Ford Transit cargo vans with cargo partitions in stock?” in Austin, Texas. Bellvine Motors Austin has one Ford Transit in stock and confirms that the standard-roof van comes with a cargo partition. That quote would not establish availability on a different date.
 
 Use `source.details` to identify the business and `source.evidence` to check the quotes behind the answer. In general search, a previous partial answer and a live follow-up can produce separate records for one business. Categorized searches return at most one record per location.
 
@@ -39,7 +39,7 @@ Each entry in `items` describes a distinct answer from that conversation. Every 
 | `service` | Whether offered, earliest local appointment, labor price, service fee, total estimate, requirements and warranty |
 | `rental` | Available dates, rates by period, quoted total, deposit, return and delivery fees, allowances and cancellation |
 
-These complete `data` objects correspond to three [Austin requests](/guides/what-you-can-build) in staging Development. Compare a Ford Transit with a cargo partition, a commercial HVAC diagnostic fee and a weekly scissor lift rate. Development uses fictional observations and places no calls.
+These complete `data` objects correspond to three [Austin requests](/guides/what-you-can-build) in staging Development. The first adds `category: "product"` to the fleet question from the quickstart. The others show a commercial HVAC diagnostic fee and a weekly scissor lift rate. Development uses fictional observations and places no calls.
 
 <CodeGroup>
 ```json product

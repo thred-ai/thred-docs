@@ -595,7 +595,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Full snapshot, including searches that finished without an answer.",
+            "description": "Full snapshot, including any verified records available while the search runs. On staging, Development returns ranked records as they become available without calling businesses. Use the final status and records.",
             "content": {
               "application/json": {
                 "schema": {
@@ -667,14 +667,42 @@
                     }
                   },
                   "running": {
-                    "summary": "Waiting for answers",
+                    "summary": "Development · One dealer while the search runs",
                     "value": {
                       "id": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f",
                       "status": "running",
                       "timestamp": "2026-12-12T16:00:00.000Z",
                       "duration": 1330,
-                      "records": []
-                    }
+                      "records": [
+                        {
+                          "id": "rcd_j7333fa3ec991f79b233aa19b44142b2",
+                          "score": 0.914,
+                          "cost_minor": null,
+                          "content": "Wren Bluff Motors Austin has two standard-roof Ford Transit cargo vans in stock, both with cargo partitions.",
+                          "source": {
+                            "details": {
+                              "supplier_id": "sup_2568cf8a92b0f9c956ee81798fdfdb969a944ff1416d262037fd884f9d45aa1f",
+                              "name": "Wren Bluff Motors Austin",
+                              "phone": "+15125550101",
+                              "address": "Austin, TX",
+                              "url": "https://wren-bluff-motors-austin.invalid"
+                            },
+                            "evidence": [
+                              {
+                                "quote": "Ford Transit cargo van is in stock on 2026-12-12. Available quantity is 2. USD 51576 per van. The standard roof comes with a cargo partition.",
+                                "start": null,
+                                "end": null
+                              }
+                            ],
+                            "call_metadata": {
+                              "placed_at": null,
+                              "duration": null
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "description": "An earlier snapshot of the fleet search. A higher-ranked dealer appears in the final snapshot. Keep polling while status is running."
                   },
                   "availability": {
                     "summary": "Development · In stock and out of stock",

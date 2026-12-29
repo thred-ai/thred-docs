@@ -474,8 +474,13 @@ ensure(body && isDeepStrictEqual(JSON.parse(body), firstRequest), "Quickstart PO
 const snapshotsInGuide = [...quickstart.matchAll(/^[ \t]*```json[^\n]*\n([\s\S]*?)\r?\n[ \t]*```/gm)].map(match => JSON.parse(match[1]));
 const accepted = primary["POST /v1/search"];
 const completed = primary["GET /v1/search/{id}"];
+const running = getExamples.running.value;
 ensure(accepted.status === "running" && completed.status === "completed" && accepted.id === completed.id && accepted.timestamp === completed.timestamp,
   "Quickstart must follow one search from acceptance to completion");
+ensure(running.status === "running" && running.id === accepted.id && running.timestamp === accepted.timestamp &&
+  running.duration >= accepted.duration && running.duration <= completed.duration &&
+  isDeepStrictEqual(running.records, [completed.records[1]]),
+  "The running fleet example must show the verified dealer that moves to second place in the final snapshot");
 ensure(quickstart.includes('https://staging-dashboard.thred.ai') && quickstart.includes('thr_test_') &&
   quickstart.includes('THRED_API_URL="https://staging-api.thred.dev"') &&
   quickstart.includes('"$THRED_API_URL/v1/search"') && quickstart.includes('THRED_SEARCH_ID="YOUR_SEARCH_ID"') &&

@@ -19,6 +19,8 @@ Use the [quickstart](/quickstart) to run the examples against the fictional stag
 
   On staging only, Playground and [Development API keys](/api-reference/authentication#development-keys-on-staging) use Instant search for free-form questions in every mode. Use the environment picker above Theme in the sidebar to switch Requests, Usage and API keys. Opening Playground always selects Development.
 
+  Development can plan independent steps in parallel. Matching requests can reuse verified work only for the same member or Development key in the same workspace and catalog release. Thred still checks access and freshness for each search.
+
   With a staging Development key, you can pass a saved `identityId` and a [`webhook_id`](/guides/webhooks) enabled for Development in this workspace. An unavailable identity or endpoint, or an inline `identity`, returns HTTP `400` with `invalid_request`. Playground never sends webhook events.
 </Note>
 

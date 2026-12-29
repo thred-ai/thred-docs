@@ -8,6 +8,8 @@ openapi: "api-reference/openapi.json GET /v1/search/{id}"
 
 Use the `sch_` ID from [Create a search](/api-reference/create-search). Poll only while `status` is `running`. Each read returns the full snapshot, so replace the previous one or update records by their `rcd_` IDs. Omit `cursor` and `limit`.
 
+In [staging Development](/quickstart), both Playground and this endpoint can show verified records while the search runs. A higher-ranked answer can arrive later. Use the final snapshot to decide which records to keep, even if an earlier read reached the requested count.
+
 | Status | What to do |
 | --- | --- |
 | `running` | Read any answers already in `records` and check again later. |

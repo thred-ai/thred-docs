@@ -9,7 +9,7 @@ description: "Receive signed events as answers arrive and when a search finishes
 <Note>
   On staging, **Development** and **Production** have separate webhook endpoints, signing secrets and delivery histories. Select Development before creating a test endpoint. Pass its `webhook_id` with a [Development API key](/api-reference/authentication#development-keys-on-staging) from the same workspace.
 
-  Your HTTPS receiver gets real `search.result` and `search.completed` deliveries with simulated data. The same signature, retry and expiry rules apply. Playground never sends webhook events.
+  A Development API search queues `search.result` for each final record and `search.completed` when it finishes. To see earlier answers, [read the search](/api-reference/get-search) while it runs. HTTPS deliveries contain simulated data and use the same signature, retry and expiry rules. Playground never sends webhook events.
 </Note>
 
 ## Set up a webhook

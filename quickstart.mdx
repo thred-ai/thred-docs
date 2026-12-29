@@ -55,7 +55,7 @@ During maintenance a new search can return HTTP `503`. If you already have a sea
 
 ## 3. Compare the answers
 
-Replace `YOUR_SEARCH_ID` with the `id` from step 2. Repeat this GET while `status` is `running`. Each response replaces the previous one. If you combine reads, match answers by record ID because their order can change.
+Replace `YOUR_SEARCH_ID` with the `id` from step 2. Repeat this GET while `status` is `running`, even if a dealer’s answer is already visible. Verified records can change rank as more answers arrive. Replace the previous snapshot on each read and use the final status and records.
 
 ```bash
 THRED_SEARCH_ID="YOUR_SEARCH_ID"

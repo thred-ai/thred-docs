@@ -6,15 +6,27 @@ description: "Receive signed events as answers arrive and when a search finishes
 "twitter:image:alt": "Thred documentation: Webhooks"
 ---
 
+<Note>
+  **Development** and **Production** have separate webhook endpoints, signing secrets and delivery histories. Select Development before creating a test endpoint. Pass its `webhook_id` with a [Development API key](/api-reference/authentication#development-keys) from the same workspace.
+
+  A Development API search queues `search.result` for each final record and `search.completed` when it finishes. To see earlier answers, [read the search](/api-reference/get-search) while it runs. HTTPS deliveries contain simulated data and use the same signature, retry and expiry rules. Playground never sends webhook events.
+</Note>
+
 ## Set up a webhook
 
-1. Add an endpoint in [Dashboard](https://app.thred.ai) → **Settings → Webhooks**. Use a public HTTPS hostname on port 443 that resolves only to public IPv4 addresses. Omit credentials and URL fragments. Thred does not follow redirects.
-2. Save the signing secret on your server. Copy the enabled endpoint's ID into `webhook_id` when you [create a search](/api-reference/create-search) in the same workspace.
+1. In the [dashboard](https://app.thred.ai), select **Development** for simulated search events or **Production** for live events. Add an endpoint under **Settings → Webhooks**. Use a public HTTPS hostname on port 443 that resolves only to public IPv4 addresses. Omit credentials and URL fragments. Thred does not follow redirects.
+2. Save the signing secret on your server. Replace `YOUR_WEBHOOK_ID` with the enabled endpoint’s ID. Use the [quickstart](/quickstart) with this request body and a key from the same workspace and environment.
 
 ```json
 {
-  "query": "Which Ford dealerships in Austin have a Ford Transit cargo van on the lot today, and what is the price?",
-  "results": 1,
+  "query": "Which dealers have Ford Transit cargo vans with cargo partitions in stock?",
+  "location": {
+    "country": "US",
+    "region": "TX",
+    "city": "Austin"
+  },
+  "mode": "instant",
+  "results": 2,
   "webhook_id": "YOUR_WEBHOOK_ID"
 }
 ```
@@ -28,17 +40,21 @@ Thred sends JSON by HTTP POST. Use `data.id` to look up the search and the outer
 | `search.result` | `data.result` contains one record. Its ID is `data.result.id`. |
 | `search.completed` | Check `data.status` for `completed` or `failed`. On failure, read [`data.error.code`](/guides/errors). |
 
+If a Production call has a call-level webhook, Thred waits for a final call outcome before sending `call.completed`. A recording may become available separately. Search endpoints continue to receive the search events above.
+
+These Development examples show one of the two fleet inventory records from the quickstart and the completion event for that search.
+
 <CodeGroup>
 ```json search.completed
 {
   "id": "search_6c479a30-cf06-4dba-8dc9-2d2893bbc64f:search.completed",
   "type": "search.completed",
-  "created_at": "2026-12-12T16:00:48.100Z",
+  "created_at": "2026-12-12T16:00:04.320Z",
   "data": {
     "id": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f",
     "status": "completed",
     "timestamp": "2026-12-12T16:00:00.000Z",
-    "duration": 48000,
+    "duration": 4320,
     "results_url": "/v1/search/sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f"
   }
 }
@@ -48,32 +64,32 @@ Thred sends JSON by HTTP POST. Use `data.id` to look up the search and the outer
 {
   "id": "search_6c479a30-cf06-4dba-8dc9-2d2893bbc64f:search.result:1",
   "type": "search.result",
-  "created_at": "2026-12-12T16:00:47.900Z",
+  "created_at": "2026-12-12T16:00:04.320Z",
   "data": {
     "id": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f",
     "result": {
       "id": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q",
       "score": 0.933,
-      "cost_minor": 50,
-      "content": "Example Ford Commercial has two Ford Transit cargo vans on the lot today starting at $49,800.",
+      "cost_minor": null,
+      "content": "Bellvine Motors Austin has one standard-roof Ford Transit cargo van in stock with a cargo partition.",
       "source": {
         "details": {
-          "supplier_id": "sup_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "name": "Example Ford Commercial",
-          "phone": "+15125550123",
-          "address": "Austin, TX"
+          "supplier_id": "sup_a793ba0d8cb5c2dd6bea599a664670e0d7aa95b78aeeea20fc33c0a63a877e4c",
+          "name": "Bellvine Motors Austin",
+          "phone": "+15125550100",
+          "address": "Austin, TX",
+          "url": "https://bellvine-motors-austin.invalid"
         },
         "evidence": [
           {
-            "quote": "We have two Transit cargo vans on the lot right now starting at forty-nine eight.",
-            "start": 18200,
-            "end": 23600
+            "quote": "Ford Transit cargo van is in stock on 2026-12-12. Available quantity is 1. USD 49120 per van. The standard roof comes with a cargo partition.",
+            "start": null,
+            "end": null
           }
         ],
         "call_metadata": {
-          "placed_at": "2026-12-12T16:00:04.000Z",
-          "picked_up_at": "2026-12-12T16:00:10.000Z",
-          "duration": 30000
+          "placed_at": null,
+          "duration": null
         }
       }
     }

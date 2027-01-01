@@ -8,6 +8,8 @@ openapi: "api-reference/openapi.json GET /v1/search/{id}"
 
 Use the `sch_` ID from [Create a search](/api-reference/create-search). Poll only while `status` is `running`. Each read returns the full snapshot, so replace the previous one or update records by their `rcd_` IDs. Omit `cursor` and `limit`.
 
+In [Development](/quickstart), both Playground and this endpoint can show verified records while the search runs. A higher-ranked answer can arrive later. Use the final snapshot to decide which records to keep, even if an earlier read reached the requested count.
+
 | Status | What to do |
 | --- | --- |
 | `running` | Read any answers already in `records` and check again later. |
@@ -16,14 +18,14 @@ Use the `sch_` ID from [Create a search](/api-reference/create-search). Poll onl
 
 ## Read the answers
 
-Start with `records[].content`. A confirmed “out of stock” counts as an answer. If a store confirms stock but cannot give a price, the search can also finish as `completed`.
+Start with `records[].content`. A confirmed “out of stock” counts as an answer. If a fleet dealer confirms stock but cannot give a price, the search can also finish as `completed`.
 
-Suppose you ask, “Do you have a cargo van for Saturday? If so, what’s its daily rate?” Search counts both questions as answered if the business confirms Saturday availability and quotes a rate for that same van. You’d need more evidence for a full list of vans, prices for other vehicles or availability on another date.
+The [quickstart](/quickstart) asks “Which dealers have Ford Transit cargo vans with cargo partitions in stock?” in Austin, Texas. Bellvine Motors Austin has one Ford Transit in stock and confirms that the standard-roof van comes with a cargo partition. That quote would not establish availability on a different date.
 
 Use `source.details` to identify the business and `source.evidence` to check the quotes behind the answer. In general search, a previous partial answer and a live follow-up can produce separate records for one business. Categorized searches return at most one record per location.
 
 - `source.details.supplier_id` identifies this location for a future [targeted search](/api-reference/create-search#migrate-to-supplier-ids). Older records may omit it.
-- `source.details.phone` shows the number dialed for that answer. For a new call, Thred uses the selected listing’s main number. A previous answer keeps the number from its original call.
+- `source.details.phone` shows the number dialed for a live answer. Development shows a fictional number. For a new call, Thred uses the selected listing’s main number. A previous answer keeps the number from its original call.
 - `score` ranges from 0 to 1. Higher scores appear first, ties follow relevance order and unscored records (`null`) come last. A new answer can move to the front, so an array offset can miss it.
 - `cost_minor` is the [record charge](/guides/pricing-and-queues) in US cents, or `null` when unavailable.
 
@@ -39,29 +41,37 @@ Each entry in `items` describes a distinct answer from that conversation. Every 
 | `service` | Whether offered, earliest local appointment, labor price, service fee, total estimate, requirements and warranty |
 | `rental` | Available dates, rates by period, quoted total, deposit, return and delivery fees, allowances and cancellation |
 
-The following examples show the complete `data` object for each category.
+These complete `data` objects correspond to three [Austin requests](/guides/what-you-can-build) in Development. The first adds `category: "product"` to the fleet question from the quickstart. The others show a commercial HVAC diagnostic fee and a weekly scissor lift rate. Development uses fictional observations and places no calls.
 
 <CodeGroup>
 ```json product
 {
   "category": "product",
-  "observed_at": "2026-12-12T16:00:40.000Z",
+  "observed_at": "2026-12-12T16:00:00.000Z",
   "items": [
     {
-      "name": "Ford Transit cargo vans",
+      "name": "Ford Transit cargo van",
       "match": "exact",
-      "brand": null,
-      "model": null,
-      "specifications": null,
-      "quantity_available": null,
+      "brand": "Ford",
+      "model": "Transit",
+      "specifications": {
+        "Roof": "Standard",
+        "Cargo partition": "Included"
+      },
+      "quantity_available": 1,
       "delivery_available": null,
       "delivery_fee": null,
       "sku": null,
       "carried": true,
       "pickup_available": null,
-      "availability": "out_of_stock",
+      "availability": "in_stock",
       "minimum_order_quantity": null,
-      "pricing": null,
+      "pricing": {
+        "amount": 49120,
+        "currency": "USD",
+        "unit": "per van",
+        "type": "exact"
+      },
       "lead_time_days": null,
       "condition": null
     }
@@ -72,10 +82,10 @@ The following examples show the complete `data` object for each category.
 ```json service
 {
   "category": "service",
-  "observed_at": "2026-12-12T16:00:40.000Z",
+  "observed_at": "2026-12-12T16:00:00.000Z",
   "items": [
     {
-      "name": "rooftop AC repair",
+      "name": "Commercial HVAC service",
       "match": "exact",
       "availability": null,
       "offered": true,
@@ -84,16 +94,14 @@ The following examples show the complete `data` object for each category.
       "earliest_availability": null,
       "pricing": null,
       "service_fee": {
-        "amount": 135,
-        "currency": null
+        "amount": 130,
+        "currency": "USD"
       },
       "estimate": null,
       "turnaround": null,
       "warranty": null,
       "service_area": null,
-      "requirements": [
-        "inspection before quoting repairs"
-      ],
+      "requirements": null,
       "capabilities": null,
       "certifications": null
     }
@@ -104,10 +112,10 @@ The following examples show the complete `data` object for each category.
 ```json rental
 {
   "category": "rental",
-  "observed_at": "2026-12-12T16:00:40.000Z",
+  "observed_at": "2026-12-12T16:00:00.000Z",
   "items": [
     {
-      "name": "19-foot scissor lifts",
+      "name": "19-foot scissor lift",
       "match": "exact",
       "brand": null,
       "model": null,
@@ -116,22 +124,22 @@ The following examples show the complete `data` object for each category.
       "delivery_available": null,
       "delivery_fee": {
         "amount": 0,
-        "currency": null
+        "currency": "USD"
       },
       "availability": null,
       "available_period": null,
       "pricing": {
         "hourly": null,
-        "daily": 150,
-        "weekly": null,
+        "daily": 165,
+        "weekly": 660,
         "monthly": null,
-        "currency": null
+        "currency": "USD"
       },
       "quoted_total": null,
       "minimum_rental": null,
       "deposit": null,
       "return_pickup_fee": null,
-      "additional_fees": [],
+      "additional_fees": null,
       "requirements": null,
       "allowances": null,
       "cancellation": null

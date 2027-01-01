@@ -8,10 +8,10 @@ openapi: "api-reference/openapi.json GET /v1/calls"
 
 Use `job_id` with the `sch_` ID from [Create a search](/api-reference/create-search) to see calls for one search. Omit it for recent calls across your workspace.
 
-To see which calls are still active, replace the search ID in this request.
+Replace `YOUR_SEARCH_ID` with the ID of a live search that placed calls. The [quickstart](/quickstart) uses Instant and has no calls. Development keys cannot access call endpoints.
 
 ```http
-GET /v1/calls?job_id=sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f&status=active
+GET /v1/calls?job_id=YOUR_SEARCH_ID&status=active
 ```
 
 `status=active` includes `queued`, `dialing`, `in_progress` and `processing`. The default is `all`. Set `limit` from 1 to 50, or omit it for up to 20 calls.

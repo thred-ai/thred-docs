@@ -11,7 +11,7 @@ Ask a question in plain language. Thred checks answers from previous calls and c
 
 <CardGroup cols={2}>
   <Card title="Run your first search" icon="code" href="/quickstart">
-    Use the REST API to check dealer inventory and quotes.
+    Check fleet inventory at Austin dealerships in Development.
   </Card>
   <Card title="Connect an AI assistant" icon="plug" href="/guides/mcp-server">
     Give your assistant access to Thred through MCP.
@@ -20,12 +20,14 @@ Ask a question in plain language. Thred checks answers from previous calls and c
 
 ## Check local availability and quotes
 
-**Which Ford dealerships in Austin have a Ford Transit cargo van on the lot today, and what is the price?**
+Set the location to Austin, TX and ask the [quickstart](/quickstart) question.
 
-A [search record](/api-reference/get-search) might show that Example Ford Commercial has two vans on the lot starting at $49,800. It includes the dealership’s phone number and the quote that confirms availability and price.
+**Which dealers have Ford Transit cargo vans with cargo partitions in stock?**
 
-> We have two Transit cargo vans on the lot right now starting at forty-nine eight.
+One [Development record](/api-reference/get-search) shows that Bellvine Motors Austin has one standard-roof Ford Transit in stock. The supporting quote confirms the cargo partition and the price per van.
 
-You can [follow individual calls](/api-reference/list-calls) or [receive each answer by webhook](/guides/webhooks).
+> Ford Transit cargo van is in stock on 2026-12-12. Available quantity is 1. USD 49120 per van. The standard roof comes with a cargo partition.
+
+You can [receive each answer by webhook](/guides/webhooks). For live searches that place calls, you can also [follow individual calls](/api-reference/list-calls).
 
 [Explore more use cases](/guides/what-you-can-build) · [See pricing and limits](/guides/pricing-and-queues)

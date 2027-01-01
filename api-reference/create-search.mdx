@@ -8,14 +8,20 @@ openapi: "api-reference/openapi.json POST /v1/search"
 
 Send a `query` of up to 8,000 characters and choose `results` (1–10) or `include`. A new search returns HTTP `202` with `status: "running"`. Save the `sch_` ID to [get the answers](/api-reference/get-search) or [receive them by webhook](/guides/webhooks).
 
+Follow the [quickstart](/quickstart) with a `thr_test_` key to run these examples against the fictional Development catalog. A Production key on the same API host accesses live data and can incur charges. For live requests, use supplier IDs from your own Production results.
+
 ## Choose a mode
 
 <Note>
-  **Playground** uses fictional **Development** records and never calls businesses or spends credits. Start with the suggested wording. The production dashboard supports a limited set of questions and offers, so changing the wording or filters can return `no_results`. Deep and Auto with `max_age_hours: 0` use fresh answers from the same fictional records.
+  **Playground** uses fictional **Development** records and never calls businesses or spends credits. If no fictional supplier matches the question and filters, the search returns `no_results`. Deep and Auto with `max_age_hours: 0` use fresh answers from the same fictional records.
 
-  Development history stays separate from this endpoint. Old dashboard submissions receive `403 forbidden`, even with a valid key. Refresh the dashboard to continue in Playground.
+  Development history stays separate from live requests. Old dashboard submissions receive `403 forbidden`, even with a valid key. Refresh the dashboard to continue in Playground.
 
-  On staging only, Playground uses Instant search for free-form questions in every mode. Use the environment picker above Theme in the sidebar to switch the whole dashboard between Development and Production. Opening Playground always selects Development.
+  Playground and [Development API keys](/api-reference/authentication#development-keys) use Instant search for free-form questions in every mode. Use the environment picker above Theme in the sidebar to switch Requests, Usage and API keys. Opening Playground always selects Development.
+
+  Development can plan independent steps in parallel. Matching requests can reuse verified work only for the same member or Development key in the same workspace and catalog release. Thred still checks access and freshness for each search.
+
+  With a Development key, you can pass a saved `identityId` and a [`webhook_id`](/guides/webhooks) enabled for Development in this workspace. An unavailable identity or endpoint, or an inline `identity`, returns HTTP `400` with `invalid_request`. Playground never sends webhook events.
 </Note>
 
 The live API and MCP can place real calls and [use credits](/guides/pricing-and-queues).
@@ -40,20 +46,21 @@ Omit `category` for general questions. Set it to one value to filter the directo
 | `service` | Work performed | Whether offered, earliest opening, pricing, service fee and turnaround |
 | `rental` | Temporary use | Availability for the requested period, relevant rates, quantity, deposit and delivery |
 
-The query takes priority. “Who sells this model?” asks about carrying it. “Is it in stock today?” needs a stock answer. Ask for “only the daily rate and included hours” to skip other follow-ups. Missing optional details do not lower the score. Add extra requests to `query` and read them in `content`. Custom `fields` and `output` parameters are unsupported.
+The query takes priority. Asking who sells a model only requires evidence that a supplier carries it. Asking who has it in stock requires inventory evidence. Specify which details you need to skip other follow-ups. Missing optional details do not lower the score. Add extra requests to `query` and read them in `content`. Custom `fields` and `output` parameters are unsupported.
 
-A short model name is enough for a categorized search. This request looks for sellers in New York City. Milwaukee is the brand.
+Put the specifications that matter in `query` and the market in `location`. This buyer needs a specific power supply in Houston.
 
 ```json
 {
-  "query": "Milwaukee M18 drill",
+  "query": "Which industrial suppliers stock a 24 volt DIN rail power supply rated for five amps?",
   "category": "product",
-  "location": { "country": "US", "region": "NY", "city": "New York" },
-  "results": 3
+  "location": { "country": "US", "region": "TX", "city": "Houston" },
+  "mode": "instant",
+  "results": 2
 }
 ```
 
-Thred can also look for the kinds of businesses that offer the item. For a Toyota RAV4 rental, a passenger car rental branch may qualify even if its listing omits the model. A truck-only rental depot does not qualify just because it offers rentals. Put model requirements and acceptable substitutions in `query`. An answer still needs evidence from the supplier.
+An electrical distributor can qualify even if its listing omits the exact voltage or current. A listing alone cannot establish stock or price. The answer needs evidence that the supplier offers a matching unit. Put any acceptable substitutions in `query`.
 
 ## Choose businesses
 
@@ -69,21 +76,25 @@ An unknown, unauthorized, excluded, out-of-area or category-mismatched ID leaves
 
 Use the city, state or province, and country together to distinguish namesakes such as Vancouver, WA and Vancouver, BC. A Toronto search can include mapped districts such as Etobicoke. Choosing Etobicoke limits the search to that district. For a radius search, include the center and distance in the query. Thred checks branch coordinates and keeps explicit city restrictions, including for replacements.
 
-For example, “Who sells 6061 aluminum sheets in Houston?” can reach a local metals distributor even if its listing omits the grade. Add “authorized distributors only” if authorization is a requirement. A listing cannot establish stock or price.
-
 ### Migrate to supplier IDs
 
 New searches accept only indexed supplier IDs in `include`. A phone number, phone object, business name, domain, URL or record ID anywhere in the array rejects the entire request with HTTP `400`. Putting a number in the query cannot create a dialing target. Unlisted businesses cannot be called through Search.
 
 1. Search with a query, location and result count. Use `mode: "instant"` to look for a verified answer without a new call.
 2. Copy `records[].source.details.supplier_id` from an answer for the desired branch. If an old answer lacks this field, rediscover the branch. The ID identifies one location. It grants no access to history or permission to call.
-3. Pass the ID in a later search. Replace the example ID below with yours.
+3. Pass the ID in a later search in the same environment.
+
+The ID below targets Bellvine Motors Austin from the [quickstart](/quickstart) in **Development only**. For Production, replace it with a supplier ID returned by your own Production search.
 
 ```json
 {
-  "query": "Who sells Ford Transit cargo vans?",
-  "category": "product",
-  "include": ["sup_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]
+  "query": "Which dealers have Ford Transit cargo vans with cargo partitions in stock?",
+  "location": { "country": "US", "region": "TX", "city": "Austin" },
+  "mode": "instant",
+  "results": 1,
+  "include": [
+    "sup_a793ba0d8cb5c2dd6bea599a664670e0d7aa95b78aeeea20fc33c0a63a877e4c"
+  ]
 }
 ```
 
@@ -135,4 +146,4 @@ When the industry and location are clear, a background job can look for more bus
 
 ## Retry a timed-out request
 
-Send a unique `Idempotency-Key` header on the first request (1–200 printable ASCII characters without spaces). Retry with the same key and parameters to get the current snapshot with HTTP `202`, even after completion. Reusing the key in the same workspace with different parameters returns [HTTP `409`](/guides/errors). Changing the category or the order of distinct IDs changes the request. Exact retries of previously accepted requests keep their original contract while the key remains valid.
+Send a unique `Idempotency-Key` header on the first request (1–200 printable ASCII characters without spaces). Retry with the same key and parameters to get the current snapshot with HTTP `202`, even after completion. For Development requests, retry with the same API key as well. Reusing an idempotency key within its scope with different parameters returns [HTTP `409`](/guides/errors). Changing the category or the order of distinct IDs changes the request. Exact retries of previously accepted requests keep their original contract while the key remains valid.

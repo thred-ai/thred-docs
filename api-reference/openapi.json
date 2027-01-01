@@ -117,7 +117,7 @@
           "Authentication"
         ],
         "summary": "Check your account",
-        "description": "Verify your credentials and check your workspace’s plan, limits and current usage.",
+        "description": "Verify your credentials and check your workspace’s plan, limits and current usage. A Development key returns separate capacity for simulated searches. Live limits are zero.",
         "responses": {
           "200": {
             "description": "Workspace and current quotas for the authenticated caller.",
@@ -183,7 +183,7 @@
           "Usage"
         ],
         "summary": "Get daily usage",
-        "description": "Read daily search and call activity, record charges and current workspace quotas.",
+        "description": "Read daily search and call activity, record charges and current workspace quotas. Each workspace and UTC day contributes one set of totals. A Development key counts Development API and Playground searches, with billing disabled and all call metrics zero.",
         "parameters": [
           {
             "name": "from",
@@ -305,7 +305,7 @@
         ],
         "operationId": "createSearch",
         "summary": "Create a search",
-        "description": "Ask a question and choose how many answers to look for. A new search returns a search ID immediately.",
+        "description": "Ask a question and choose how many answers to look for. A new search returns a search ID immediately. A Development API key (thr_test_) uses simulated data in every mode, with no calls or charges. It can deliver events to a Development webhook.",
         "requestBody": {
           "required": true,
           "content": {
@@ -315,61 +315,94 @@
               },
               "examples": {
                 "stock": {
-                  "summary": "Dealership availability",
+                  "summary": "Ford Transit fleet inventory in Austin",
                   "value": {
-                    "query": "Which Ford dealerships in Austin have a Ford Transit cargo van on the lot today, and what is the price?",
-                    "results": 1
+                    "query": "Which dealers have Ford Transit cargo vans with cargo partitions in stock?",
+                    "location": {
+                      "country": "US",
+                      "region": "TX",
+                      "city": "Austin"
+                    },
+                    "mode": "instant",
+                    "results": 2
                   }
                 },
                 "history": {
-                  "summary": "Index only",
+                  "summary": "Weekly equipment rental in Austin",
                   "value": {
-                    "query": "Which equipment rental yards in Austin rent 19-foot scissor lifts, and what are their daily and weekly rates?",
-                    "results": 3,
+                    "query": "What is the weekly rate for a 19-foot scissor lift rental?",
+                    "category": "rental",
+                    "location": {
+                      "country": "US",
+                      "region": "TX",
+                      "city": "Austin"
+                    },
                     "mode": "instant",
-                    "max_age_hours": 168,
-                    "category": "rental"
+                    "results": 2
+                  }
+                },
+                "service": {
+                  "summary": "Commercial HVAC diagnostic fee in Austin",
+                  "value": {
+                    "query": "What is the service call fee for a commercial HVAC diagnostic visit?",
+                    "category": "service",
+                    "location": {
+                      "country": "US",
+                      "region": "TX",
+                      "city": "Austin"
+                    },
+                    "mode": "instant",
+                    "results": 2
+                  }
+                },
+                "product": {
+                  "summary": "Product · Ford Transit fleet inventory with structured details",
+                  "value": {
+                    "query": "Which dealers have Ford Transit cargo vans with cargo partitions in stock?",
+                    "category": "product",
+                    "location": {
+                      "country": "US",
+                      "region": "TX",
+                      "city": "Austin"
+                    },
+                    "mode": "instant",
+                    "results": 2
                   }
                 },
                 "targets": {
-                  "summary": "One indexed branch plus a discovery slot",
+                  "summary": "Development only · One printer plus another match",
+                  "description": "This supplier ID is for the Development catalog. For Production, use a supplier_id returned by an earlier Production search for this item.",
                   "value": {
-                    "query": "Which local print shops can print 500 tri-fold brochures by Friday, and what is the total quote?",
+                    "query": "What does it cost to print 500 tri-fold brochures in color on both sides?",
+                    "category": "service",
                     "location": {
                       "country": "US",
-                      "city": "Austin",
-                      "region": "TX"
+                      "region": "TX",
+                      "city": "Austin"
                     },
+                    "mode": "instant",
+                    "results": 2,
                     "include": [
-                      "sup_dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
-                    ],
-                    "exclude": [
-                      "Example Copy Center"
-                    ],
-                    "results": 2,
-                    "max_age_hours": 24,
-                    "min_score": 0.75,
-                    "category": "service"
-                  }
-                },
-                "deep": {
-                  "summary": "Live calls with follow-ups",
-                  "value": {
-                    "query": "Which HVAC companies in Austin can service a commercial rooftop unit this week? Ask about their diagnostic fee, hourly rate, and earliest availability.",
-                    "results": 2,
-                    "mode": "deep",
-                    "category": "service"
+                      "sup_edf93f51132c2f4bde3b7f82185ccd5aaa0e7669e8db597f88817b31e84a82bd"
+                    ]
                   }
                 },
                 "suppliers": {
-                  "summary": "Two dealer locations by supplier ID",
+                  "summary": "Development only · Two fleet dealerships",
+                  "description": "These supplier IDs are for the Development catalog. For Production, use supplier IDs returned by an earlier Production search for this item.",
                   "value": {
-                    "query": "Do you have a Ford Transit cargo van on the lot today, and what is the price?",
+                    "query": "Which dealers have Ford Transit cargo vans with cargo partitions in stock?",
+                    "location": {
+                      "country": "US",
+                      "region": "TX",
+                      "city": "Austin"
+                    },
+                    "mode": "instant",
+                    "results": 2,
                     "include": [
-                      "sup_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-                      "sup_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-                    ],
-                    "category": "product"
+                      "sup_a793ba0d8cb5c2dd6bea599a664670e0d7aa95b78aeeea20fc33c0a63a877e4c",
+                      "sup_2568cf8a92b0f9c956ee81798fdfdb969a944ff1416d262037fd884f9d45aa1f"
+                    ]
                   }
                 }
               }
@@ -401,31 +434,57 @@
                       "id": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f",
                       "status": "completed",
                       "timestamp": "2026-12-12T16:00:00.000Z",
-                      "duration": 48000,
+                      "duration": 4320,
                       "records": [
                         {
                           "id": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q",
                           "score": 0.933,
-                          "cost_minor": 50,
-                          "content": "Example Ford Commercial has two Ford Transit cargo vans on the lot today starting at $49,800.",
+                          "cost_minor": null,
+                          "content": "Bellvine Motors Austin has one standard-roof Ford Transit cargo van in stock with a cargo partition.",
                           "source": {
                             "details": {
-                              "name": "Example Ford Commercial",
-                              "phone": "+15125550123",
+                              "supplier_id": "sup_a793ba0d8cb5c2dd6bea599a664670e0d7aa95b78aeeea20fc33c0a63a877e4c",
+                              "name": "Bellvine Motors Austin",
+                              "phone": "+15125550100",
                               "address": "Austin, TX",
-                              "supplier_id": "sup_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                              "url": "https://bellvine-motors-austin.invalid"
                             },
                             "evidence": [
                               {
-                                "quote": "We have two Transit cargo vans on the lot right now starting at forty-nine eight.",
-                                "start": 18200,
-                                "end": 23600
+                                "quote": "Ford Transit cargo van is in stock on 2026-12-12. Available quantity is 1. USD 49120 per van. The standard roof comes with a cargo partition.",
+                                "start": null,
+                                "end": null
                               }
                             ],
                             "call_metadata": {
-                              "placed_at": "2026-12-12T16:00:04.000Z",
-                              "picked_up_at": "2026-12-12T16:00:10.000Z",
-                              "duration": 30000
+                              "placed_at": null,
+                              "duration": null
+                            }
+                          }
+                        },
+                        {
+                          "id": "rcd_j7333fa3ec991f79b233aa19b44142b2",
+                          "score": 0.914,
+                          "cost_minor": null,
+                          "content": "Wren Bluff Motors Austin has two standard-roof Ford Transit cargo vans in stock, both with cargo partitions.",
+                          "source": {
+                            "details": {
+                              "supplier_id": "sup_2568cf8a92b0f9c956ee81798fdfdb969a944ff1416d262037fd884f9d45aa1f",
+                              "name": "Wren Bluff Motors Austin",
+                              "phone": "+15125550101",
+                              "address": "Austin, TX",
+                              "url": "https://wren-bluff-motors-austin.invalid"
+                            },
+                            "evidence": [
+                              {
+                                "quote": "Ford Transit cargo van is in stock on 2026-12-12. Available quantity is 2. USD 51576 per van. The standard roof comes with a cargo partition.",
+                                "start": null,
+                                "end": null
+                              }
+                            ],
+                            "call_metadata": {
+                              "placed_at": null,
+                              "duration": null
                             }
                           }
                         }
@@ -503,7 +562,7 @@
             "name": "Idempotency-Key",
             "in": "header",
             "required": false,
-            "description": "Choose a unique key before the first attempt. Retry the same request with that key to retrieve the existing search. Use 1–200 printable ASCII characters without spaces.",
+            "description": "Choose a unique key before the first attempt. Retry the same request with that key to retrieve the existing search. Use 1–200 printable ASCII characters without spaces. Development retries must also use the same API key.",
             "schema": {
               "type": "string",
               "minLength": 1,
@@ -536,7 +595,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Full snapshot, including searches that finished without an answer.",
+            "description": "Full snapshot, including any verified records available while the search runs. Development returns ranked records as they become available without calling businesses. Use the final status and records.",
             "content": {
               "application/json": {
                 "schema": {
@@ -544,36 +603,63 @@
                 },
                 "examples": {
                   "completed": {
-                    "summary": "Availability confirmed",
+                    "summary": "Development · Two fleet dealerships",
+                    "description": "Illustrative Development data. In Production, use supplier IDs from your own records. Prices and availability can vary.",
                     "value": {
                       "id": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f",
                       "status": "completed",
                       "timestamp": "2026-12-12T16:00:00.000Z",
-                      "duration": 48000,
+                      "duration": 4320,
                       "records": [
                         {
                           "id": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q",
                           "score": 0.933,
-                          "cost_minor": 50,
-                          "content": "Example Ford Commercial has two Ford Transit cargo vans on the lot today starting at $49,800.",
+                          "cost_minor": null,
+                          "content": "Bellvine Motors Austin has one standard-roof Ford Transit cargo van in stock with a cargo partition.",
                           "source": {
                             "details": {
-                              "name": "Example Ford Commercial",
-                              "phone": "+15125550123",
+                              "supplier_id": "sup_a793ba0d8cb5c2dd6bea599a664670e0d7aa95b78aeeea20fc33c0a63a877e4c",
+                              "name": "Bellvine Motors Austin",
+                              "phone": "+15125550100",
                               "address": "Austin, TX",
-                              "supplier_id": "sup_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                              "url": "https://bellvine-motors-austin.invalid"
                             },
                             "evidence": [
                               {
-                                "quote": "We have two Transit cargo vans on the lot right now starting at forty-nine eight.",
-                                "start": 18200,
-                                "end": 23600
+                                "quote": "Ford Transit cargo van is in stock on 2026-12-12. Available quantity is 1. USD 49120 per van. The standard roof comes with a cargo partition.",
+                                "start": null,
+                                "end": null
                               }
                             ],
                             "call_metadata": {
-                              "placed_at": "2026-12-12T16:00:04.000Z",
-                              "picked_up_at": "2026-12-12T16:00:10.000Z",
-                              "duration": 30000
+                              "placed_at": null,
+                              "duration": null
+                            }
+                          }
+                        },
+                        {
+                          "id": "rcd_j7333fa3ec991f79b233aa19b44142b2",
+                          "score": 0.914,
+                          "cost_minor": null,
+                          "content": "Wren Bluff Motors Austin has two standard-roof Ford Transit cargo vans in stock, both with cargo partitions.",
+                          "source": {
+                            "details": {
+                              "supplier_id": "sup_2568cf8a92b0f9c956ee81798fdfdb969a944ff1416d262037fd884f9d45aa1f",
+                              "name": "Wren Bluff Motors Austin",
+                              "phone": "+15125550101",
+                              "address": "Austin, TX",
+                              "url": "https://wren-bluff-motors-austin.invalid"
+                            },
+                            "evidence": [
+                              {
+                                "quote": "Ford Transit cargo van is in stock on 2026-12-12. Available quantity is 2. USD 51576 per van. The standard roof comes with a cargo partition.",
+                                "start": null,
+                                "end": null
+                              }
+                            ],
+                            "call_metadata": {
+                              "placed_at": null,
+                              "duration": null
                             }
                           }
                         }
@@ -581,98 +667,101 @@
                     }
                   },
                   "running": {
-                    "summary": "First of two answers",
+                    "summary": "Development · One dealer while the search runs",
                     "value": {
-                      "id": "sch_41a5c332-b892-45a8-a2c2-99ee30969d43",
+                      "id": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f",
                       "status": "running",
-                      "timestamp": "2026-12-12T16:05:00.000Z",
-                      "duration": 49000,
+                      "timestamp": "2026-12-12T16:00:00.000Z",
+                      "duration": 1330,
                       "records": [
                         {
-                          "id": "rcd_h482ab71731c817eaab53ecca4fd541b",
-                          "score": 0.933,
-                          "cost_minor": 50,
-                          "content": "Example Ford Commercial has two Ford Transit cargo vans on the lot today starting at $49,800.",
+                          "id": "rcd_j7333fa3ec991f79b233aa19b44142b2",
+                          "score": 0.914,
+                          "cost_minor": null,
+                          "content": "Wren Bluff Motors Austin has two standard-roof Ford Transit cargo vans in stock, both with cargo partitions.",
                           "source": {
                             "details": {
-                              "name": "Example Ford Commercial",
-                              "phone": "+15125550123",
+                              "supplier_id": "sup_2568cf8a92b0f9c956ee81798fdfdb969a944ff1416d262037fd884f9d45aa1f",
+                              "name": "Wren Bluff Motors Austin",
+                              "phone": "+15125550101",
                               "address": "Austin, TX",
-                              "supplier_id": "sup_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                              "url": "https://wren-bluff-motors-austin.invalid"
                             },
                             "evidence": [
                               {
-                                "quote": "We have two Transit cargo vans on the lot right now starting at forty-nine eight.",
-                                "start": 16300,
-                                "end": 19800
+                                "quote": "Ford Transit cargo van is in stock on 2026-12-12. Available quantity is 2. USD 51576 per van. The standard roof comes with a cargo partition.",
+                                "start": null,
+                                "end": null
                               }
                             ],
                             "call_metadata": {
-                              "placed_at": "2026-12-12T16:05:05.000Z",
-                              "picked_up_at": "2026-12-12T16:05:10.000Z",
-                              "duration": 28100
+                              "placed_at": null,
+                              "duration": null
                             }
                           }
                         }
                       ]
-                    }
+                    },
+                    "description": "An earlier snapshot of the fleet search. A higher-ranked dealer appears in the final snapshot. Keep polling while status is running."
                   },
                   "availability": {
-                    "summary": "In stock and out of stock",
+                    "summary": "Development · In stock and out of stock",
+                    "description": "Illustrative Development data. In Production, use supplier IDs from your own records. Prices and availability can vary.",
                     "value": {
                       "id": "sch_41a5c332-b892-45a8-a2c2-99ee30969d43",
                       "status": "completed",
                       "timestamp": "2026-12-12T16:05:00.000Z",
-                      "duration": 74000,
+                      "duration": 3770,
                       "records": [
                         {
                           "id": "rcd_h482ab71731c817eaab53ecca4fd541b",
                           "score": 0.933,
-                          "cost_minor": 50,
-                          "content": "Example Ford Commercial has two Ford Transit cargo vans on the lot today starting at $49,800.",
+                          "cost_minor": null,
+                          "content": "Bellvine Motors Austin has one standard-roof Ford Transit cargo van in stock with a cargo partition.",
                           "source": {
                             "details": {
-                              "name": "Example Ford Commercial",
-                              "phone": "+15125550123",
+                              "supplier_id": "sup_a793ba0d8cb5c2dd6bea599a664670e0d7aa95b78aeeea20fc33c0a63a877e4c",
+                              "name": "Bellvine Motors Austin",
+                              "phone": "+15125550100",
                               "address": "Austin, TX",
-                              "supplier_id": "sup_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                              "url": "https://bellvine-motors-austin.invalid"
                             },
                             "evidence": [
                               {
-                                "quote": "We have two Transit cargo vans on the lot right now starting at forty-nine eight.",
-                                "start": 16300,
-                                "end": 19800
+                                "quote": "Ford Transit cargo van is in stock on 2026-12-12. Available quantity is 1. USD 49120 per van. The standard roof comes with a cargo partition.",
+                                "start": null,
+                                "end": null
                               }
                             ],
                             "call_metadata": {
-                              "placed_at": "2026-12-12T16:05:05.000Z",
-                              "picked_up_at": "2026-12-12T16:05:10.000Z",
-                              "duration": 28100
+                              "placed_at": null,
+                              "duration": null
                             }
                           }
                         },
                         {
-                          "id": "rcd_j7333fa3ec991f79b233aa19b44142b2",
-                          "score": 0.933,
-                          "cost_minor": 50,
-                          "content": "Example Auto Group has no Ford Transit cargo vans on the lot today, with new units arriving next week.",
+                          "id": "rcd_r3t4u5v6w7x8y9z0a1b2c3d4e5f6g7h8",
+                          "score": 0.91,
+                          "cost_minor": null,
+                          "content": "Rosewater Finch Motors Austin has no Ford Transit cargo vans in stock.",
                           "source": {
                             "details": {
-                              "name": "Example Auto Group",
-                              "phone": "+15125550124",
-                              "supplier_id": "sup_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                              "supplier_id": "sup_b5c2236e25ae37c462af02585bd2232b60ea86e1d6effd53596e377a088404de",
+                              "name": "Rosewater Finch Motors Austin",
+                              "phone": "+15125550108",
+                              "address": "Austin, TX",
+                              "url": "https://rosewater-finch-motors-austin.invalid"
                             },
                             "evidence": [
                               {
-                                "quote": "We are out of Transit cargo vans on the lot today, but we have three coming in next week.",
-                                "start": 22100,
-                                "end": 25300
+                                "quote": "Ford Transit cargo van is out of stock on 2026-12-12.",
+                                "start": null,
+                                "end": null
                               }
                             ],
                             "call_metadata": {
-                              "placed_at": "2026-12-12T16:05:20.000Z",
-                              "picked_up_at": "2026-12-12T16:05:29.000Z",
-                              "duration": 29400
+                              "placed_at": null,
+                              "duration": null
                             }
                           }
                         }
@@ -680,36 +769,38 @@
                     }
                   },
                   "indexed": {
-                    "summary": "Answer from verified history",
+                    "summary": "Illustrative Production indexed answer",
+                    "description": "This fictional example shows the cost and timing of an earlier call in Production. Retrieve your own branch ID before targeting a supplier.",
                     "value": {
                       "id": "sch_81b42fef-b99e-4fb2-888e-16995501ca11",
                       "status": "completed",
-                      "timestamp": "2026-12-12T16:03:00.000Z",
+                      "timestamp": "2026-12-12T16:00:00.000Z",
                       "duration": 2460,
                       "records": [
                         {
                           "id": "rcd_f83a2gb5bb092c69ae45e5c06b622ffe",
-                          "score": 0.9,
+                          "score": 0.933,
                           "cost_minor": 20,
-                          "content": "Example Equipment Rentals rents 19-foot scissor lifts for $115 per day or $295 per week.",
+                          "content": "Bellvine Motors Austin has one standard-roof Ford Transit cargo van in stock with a cargo partition.",
                           "source": {
                             "details": {
-                              "name": "Example Equipment Rentals",
-                              "phone": "+15125550125",
+                              "supplier_id": "sup_a793ba0d8cb5c2dd6bea599a664670e0d7aa95b78aeeea20fc33c0a63a877e4c",
+                              "name": "Bellvine Motors Austin",
+                              "phone": "+15125550100",
                               "address": "Austin, TX",
-                              "supplier_id": "sup_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                              "url": "https://bellvine-motors-austin.invalid"
                             },
                             "evidence": [
                               {
-                                "quote": "A nineteen-foot scissor lift is one fifteen a day or two ninety-five for the week.",
-                                "start": null,
-                                "end": null
+                                "quote": "We have one standard-roof Ford Transit cargo van in stock with a cargo partition.",
+                                "start": 18200,
+                                "end": 23600
                               }
                             ],
                             "call_metadata": {
-                              "placed_at": "2026-12-10T15:10:12.000Z",
-                              "picked_up_at": "2026-12-10T15:10:18.000Z",
-                              "duration": 41200
+                              "placed_at": "2026-12-11T15:00:04.000Z",
+                              "picked_up_at": "2026-12-11T15:00:10.000Z",
+                              "duration": 30000
                             }
                           }
                         }
@@ -731,7 +822,7 @@
                     }
                   },
                   "historical": {
-                    "summary": "Unavailable timing and score",
+                    "summary": "Historical record with unavailable timing and score",
                     "value": {
                       "id": "sch_legacy-saved",
                       "status": "completed",
@@ -742,80 +833,92 @@
                           "id": "rcd_legacy_source",
                           "score": null,
                           "cost_minor": null,
+                          "content": "Bellvine Equipment Austin rents a 19-foot scissor lift for $660 per week with a battery charger.",
                           "source": {
                             "details": {
-                              "name": "Example Equipment Rentals",
-                              "phone": "+15125550125",
-                              "supplier_id": "sup_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                              "supplier_id": "sup_5266afa85dd1b67c9d5ee3ccd840c02dc78236649536cfa9f8bf17fcf22ef986",
+                              "name": "Bellvine Equipment Austin",
+                              "phone": "+15125550130",
+                              "address": "Austin, TX",
+                              "url": "https://bellvine-equipment-austin.invalid"
                             },
                             "evidence": [
                               {
-                                "quote": "The yard closes at five.",
-                                "start": 21750,
+                                "quote": "Weekly rate is USD 660. The battery charger is included.",
+                                "start": null,
                                 "end": null
                               }
                             ],
                             "call_metadata": {
-                              "duration": null,
-                              "placed_at": null
+                              "placed_at": null,
+                              "duration": null
                             }
-                          },
-                          "content": "The yard closes at 5 p.m. Weekend delivery availability was not confirmed."
+                          }
                         }
                       ]
                     }
                   },
                   "product": {
-                    "summary": "Carried but unavailable",
+                    "summary": "Development · Van with cargo partition",
+                    "description": "Illustrative Development data. In Production, use supplier IDs from your own records. Prices and availability can vary.",
                     "value": {
                       "id": "sch_example-product",
                       "status": "completed",
                       "timestamp": "2026-12-12T16:00:00.000Z",
-                      "duration": 48000,
+                      "duration": 3750,
                       "records": [
                         {
                           "id": "rcd_example-product",
                           "score": 0.933,
-                          "cost_minor": 50,
-                          "content": "We sell Ford Transit cargo vans but they are out of stock.",
+                          "cost_minor": null,
+                          "content": "Bellvine Motors Austin has one standard-roof Ford Transit cargo van in stock with a cargo partition.",
                           "source": {
                             "details": {
-                              "supplier_id": "sup_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-                              "name": "Example Ford Commercial",
-                              "address": "Austin, TX"
+                              "supplier_id": "sup_a793ba0d8cb5c2dd6bea599a664670e0d7aa95b78aeeea20fc33c0a63a877e4c",
+                              "name": "Bellvine Motors Austin",
+                              "phone": "+15125550100",
+                              "address": "Austin, TX",
+                              "url": "https://bellvine-motors-austin.invalid"
                             },
                             "evidence": [
                               {
-                                "quote": "We sell Ford Transit cargo vans but they are out of stock.",
-                                "start": 18200,
-                                "end": 23600
+                                "quote": "Ford Transit cargo van is in stock on 2026-12-12. Available quantity is 1. USD 49120 per van. The standard roof comes with a cargo partition.",
+                                "start": null,
+                                "end": null
                               }
                             ],
                             "call_metadata": {
-                              "placed_at": "2026-12-12T16:00:04.000Z",
-                              "picked_up_at": "2026-12-12T16:00:10.000Z",
-                              "duration": 30000
+                              "placed_at": null,
+                              "duration": null
                             }
                           },
                           "data": {
                             "category": "product",
-                            "observed_at": "2026-12-12T16:00:40.000Z",
+                            "observed_at": "2026-12-12T16:00:00.000Z",
                             "items": [
                               {
-                                "name": "Ford Transit cargo vans",
+                                "name": "Ford Transit cargo van",
                                 "match": "exact",
-                                "brand": null,
-                                "model": null,
-                                "specifications": null,
-                                "quantity_available": null,
+                                "brand": "Ford",
+                                "model": "Transit",
+                                "specifications": {
+                                  "Roof": "Standard",
+                                  "Cargo partition": "Included"
+                                },
+                                "quantity_available": 1,
                                 "delivery_available": null,
                                 "delivery_fee": null,
                                 "sku": null,
                                 "carried": true,
                                 "pickup_available": null,
-                                "availability": "out_of_stock",
+                                "availability": "in_stock",
                                 "minimum_order_quantity": null,
-                                "pricing": null,
+                                "pricing": {
+                                  "amount": 49120,
+                                  "currency": "USD",
+                                  "unit": "per van",
+                                  "type": "exact"
+                                },
                                 "lead_time_days": null,
                                 "condition": null
                               }
@@ -826,43 +929,45 @@
                     }
                   },
                   "service": {
-                    "summary": "Visit fee without a total estimate",
+                    "summary": "Development · HVAC diagnostic visit",
+                    "description": "Illustrative Development data. In Production, use supplier IDs from your own records. Prices and availability can vary.",
                     "value": {
                       "id": "sch_example-service",
                       "status": "completed",
                       "timestamp": "2026-12-12T16:00:00.000Z",
-                      "duration": 48000,
+                      "duration": 3750,
                       "records": [
                         {
                           "id": "rcd_example-service",
                           "score": 0.933,
-                          "cost_minor": 50,
-                          "content": "We offer rooftop AC repair. The diagnostic visit costs $135. We need an inspection before quoting repairs.",
+                          "cost_minor": null,
+                          "content": "Bellvine Mechanical Austin charges $130 for the first commercial HVAC diagnostic visit.",
                           "source": {
                             "details": {
-                              "supplier_id": "sup_dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-                              "name": "Example Mechanical",
-                              "address": "Austin, TX"
+                              "supplier_id": "sup_766ea9948984be079f303fa1d7a3139e3f6d2a6acca94e4533e234f183fbf224",
+                              "name": "Bellvine Mechanical Austin",
+                              "phone": "+15125550140",
+                              "address": "Austin, TX",
+                              "url": "https://bellvine-mechanical-austin.invalid"
                             },
                             "evidence": [
                               {
-                                "quote": "We offer rooftop AC repair. The diagnostic visit costs $135. We need an inspection before quoting repairs.",
-                                "start": 18200,
-                                "end": 23600
+                                "quote": "Commercial HVAC service is available on 2026-12-12. USD 130 per service call. The fee covers the first diagnostic visit.",
+                                "start": null,
+                                "end": null
                               }
                             ],
                             "call_metadata": {
-                              "placed_at": "2026-12-12T16:00:04.000Z",
-                              "picked_up_at": "2026-12-12T16:00:10.000Z",
-                              "duration": 30000
+                              "placed_at": null,
+                              "duration": null
                             }
                           },
                           "data": {
                             "category": "service",
-                            "observed_at": "2026-12-12T16:00:40.000Z",
+                            "observed_at": "2026-12-12T16:00:00.000Z",
                             "items": [
                               {
-                                "name": "rooftop AC repair",
+                                "name": "Commercial HVAC service",
                                 "match": "exact",
                                 "availability": null,
                                 "offered": true,
@@ -871,16 +976,14 @@
                                 "earliest_availability": null,
                                 "pricing": null,
                                 "service_fee": {
-                                  "amount": 135,
-                                  "currency": null
+                                  "amount": 130,
+                                  "currency": "USD"
                                 },
                                 "estimate": null,
                                 "turnaround": null,
                                 "warranty": null,
                                 "service_area": null,
-                                "requirements": [
-                                  "inspection before quoting repairs"
-                                ],
+                                "requirements": null,
                                 "capabilities": null,
                                 "certifications": null
                               }
@@ -891,43 +994,45 @@
                     }
                   },
                   "rental": {
-                    "summary": "Daily rate and confirmed free delivery",
+                    "summary": "Development · Scissor lift rates",
+                    "description": "Illustrative Development data. In Production, use supplier IDs from your own records. Prices and availability can vary.",
                     "value": {
                       "id": "sch_example-rental",
                       "status": "completed",
                       "timestamp": "2026-12-12T16:00:00.000Z",
-                      "duration": 48000,
+                      "duration": 3750,
                       "records": [
                         {
                           "id": "rcd_example-rental",
                           "score": 0.933,
-                          "cost_minor": 50,
-                          "content": "We rent 19-foot scissor lifts for $150 daily. Delivery is free. There are no additional fees.",
+                          "cost_minor": null,
+                          "content": "Bellvine Equipment Austin rents a 19-foot scissor lift for $660 per week with a battery charger.",
                           "source": {
                             "details": {
-                              "supplier_id": "sup_cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-                              "name": "Example Equipment",
-                              "address": "Austin, TX"
+                              "supplier_id": "sup_5266afa85dd1b67c9d5ee3ccd840c02dc78236649536cfa9f8bf17fcf22ef986",
+                              "name": "Bellvine Equipment Austin",
+                              "phone": "+15125550130",
+                              "address": "Austin, TX",
+                              "url": "https://bellvine-equipment-austin.invalid"
                             },
                             "evidence": [
                               {
-                                "quote": "We rent 19-foot scissor lifts for $150 daily. Delivery is free. There are no additional fees.",
-                                "start": 18200,
-                                "end": 23600
+                                "quote": "Delivery fee is USD 0. USD 165 per day. Weekly rate is USD 660. The battery charger is included.",
+                                "start": null,
+                                "end": null
                               }
                             ],
                             "call_metadata": {
-                              "placed_at": "2026-12-12T16:00:04.000Z",
-                              "picked_up_at": "2026-12-12T16:00:10.000Z",
-                              "duration": 30000
+                              "placed_at": null,
+                              "duration": null
                             }
                           },
                           "data": {
                             "category": "rental",
-                            "observed_at": "2026-12-12T16:00:40.000Z",
+                            "observed_at": "2026-12-12T16:00:00.000Z",
                             "items": [
                               {
-                                "name": "19-foot scissor lifts",
+                                "name": "19-foot scissor lift",
                                 "match": "exact",
                                 "brand": null,
                                 "model": null,
@@ -936,22 +1041,22 @@
                                 "delivery_available": null,
                                 "delivery_fee": {
                                   "amount": 0,
-                                  "currency": null
+                                  "currency": "USD"
                                 },
                                 "availability": null,
                                 "available_period": null,
                                 "pricing": {
                                   "hourly": null,
-                                  "daily": 150,
-                                  "weekly": null,
+                                  "daily": 165,
+                                  "weekly": 660,
                                   "monthly": null,
-                                  "currency": null
+                                  "currency": "USD"
                                 },
                                 "quoted_total": null,
                                 "minimum_rental": null,
                                 "deposit": null,
                                 "return_pickup_fee": null,
-                                "additional_fees": [],
+                                "additional_fees": null,
                                 "requirements": null,
                                 "allowances": null,
                                 "cancellation": null
@@ -1013,7 +1118,7 @@
             "$ref": "#/components/responses/SearchHttp503"
           }
         },
-        "description": "Read the latest search status and all answers collected so far."
+        "description": "Read the latest search status and all answers collected so far. Stay within the workspace and environment that created the search."
       }
     },
     "/v1/search/{id}/cancel": {
@@ -1023,7 +1128,7 @@
         ],
         "operationId": "cancelSearch",
         "summary": "Cancel a search",
-        "description": "Stop the search and keep any answers already finalized.",
+        "description": "Stop the search and keep any answers already finalized. Production charges for eligible answers settle automatically. Use a credential for the same workspace and environment.",
         "parameters": [
           {
             "name": "id",
@@ -1047,7 +1152,8 @@
                 },
                 "examples": {
                   "retained": {
-                    "summary": "One answer retained",
+                    "summary": "Illustrative Production call retained",
+                    "description": "This separate example describes a search that had already placed a call. Instant searches never dial.",
                     "value": {
                       "id": "sch_6af74449-99e2-4d46-be15-e5b734db6914",
                       "status": "completed",
@@ -1058,17 +1164,18 @@
                           "id": "rcd_b1b2e0594e944ea383971edac31385da",
                           "score": 0.933,
                           "cost_minor": 50,
-                          "content": "Example Ford Commercial has two Ford Transit cargo vans on the lot today starting at $49,800.",
+                          "content": "Bellvine Motors Austin has one standard-roof Ford Transit cargo van in stock with a cargo partition.",
                           "source": {
                             "details": {
-                              "name": "Example Ford Commercial",
-                              "phone": "+15125550123",
+                              "supplier_id": "sup_a793ba0d8cb5c2dd6bea599a664670e0d7aa95b78aeeea20fc33c0a63a877e4c",
+                              "name": "Bellvine Motors Austin",
+                              "phone": "+15125550100",
                               "address": "Austin, TX",
-                              "supplier_id": "sup_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                              "url": "https://bellvine-motors-austin.invalid"
                             },
                             "evidence": [
                               {
-                                "quote": "We have two Transit cargo vans on the lot right now starting at forty-nine eight.",
+                                "quote": "We have one standard-roof Ford Transit cargo van in stock with a cargo partition.",
                                 "start": 18200,
                                 "end": 23600
                               }
@@ -1135,7 +1242,7 @@
         ],
         "operationId": "listCalls",
         "summary": "List calls",
-        "description": "Find recent calls across your workspace or for a single search.",
+        "description": "Find recent calls across your workspace or for a single search. Call endpoints are unavailable to Development keys.",
         "parameters": [
           {
             "name": "status",
@@ -1159,8 +1266,7 @@
               "type": "string",
               "pattern": "^(sch|search|swm|ext)_[a-z0-9-]+$"
             },
-            "description": "Return calls for this search ID.",
-            "example": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f"
+            "description": "Use the ID of a search that placed calls. Omit this filter to see recent calls across the workspace."
           },
           {
             "name": "limit",
@@ -1190,9 +1296,9 @@
                       "calls": [
                         {
                           "id": "call_9f8e7d6c-5b4a-4321-8765-abcdef012345",
-                          "job_id": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f",
+                          "job_id": "sch_6af74449-99e2-4d46-be15-e5b734db6914",
                           "status": "dialing",
-                          "to": "+15125550123",
+                          "to": "+15125550100",
                           "created_at": "2026-12-12T16:00:02.000Z",
                           "started_at": "2026-12-12T16:00:04.000Z",
                           "answered_at": null,
@@ -1274,7 +1380,7 @@
         ],
         "operationId": "getCall",
         "summary": "Get a call",
-        "description": "Read one call, including its transcript, timing and any answers.",
+        "description": "Read one call, including its transcript, timing and any answers. A corrected transcript replaces the previous one only after the complete revision arrives. Check again while the call is processing.",
         "parameters": [
           {
             "name": "id",
@@ -1298,9 +1404,9 @@
                 },
                 "example": {
                   "id": "call_9f8e7d6c-5b4a-4321-8765-abcdef012345",
-                  "job_id": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f",
+                  "job_id": "sch_6af74449-99e2-4d46-be15-e5b734db6914",
                   "status": "completed",
-                  "to": "+15125550123",
+                  "to": "+15125550100",
                   "created_at": "2026-12-12T16:00:02.000Z",
                   "started_at": "2026-12-12T16:00:04.000Z",
                   "answered_at": "2026-12-12T16:00:10.000Z",
@@ -1312,15 +1418,15 @@
                   "transcript": [
                     {
                       "speaker": "contact",
-                      "text": "We have two Transit cargo vans on the lot right now starting at forty-nine eight.",
+                      "text": "We have one standard-roof Ford Transit cargo van in stock with a cargo partition.",
                       "start": 18200,
                       "end": 23600
                     }
                   ],
-                  "content": "Example Ford Commercial has two Ford Transit cargo vans on the lot today starting at $49,800.",
+                  "content": "Bellvine Motors Austin has one standard-roof Ford Transit cargo van in stock with a cargo partition.",
                   "evidence": [
                     {
-                      "quote": "We have two Transit cargo vans on the lot right now starting at forty-nine eight.",
+                      "quote": "We have one standard-roof Ford Transit cargo van in stock with a cargo partition.",
                       "start": 18200,
                       "end": 23600
                     }
@@ -1385,9 +1491,9 @@
                 },
                 "example": {
                   "id": "call_9f8e7d6c-5b4a-4321-8765-abcdef012345",
-                  "job_id": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f",
+                  "job_id": "sch_6af74449-99e2-4d46-be15-e5b734db6914",
                   "status": "in_progress",
-                  "to": "+15125550123",
+                  "to": "+15125550100",
                   "created_at": "2026-12-12T16:00:02.000Z",
                   "started_at": "2026-12-12T16:00:04.000Z",
                   "answered_at": "2026-12-12T16:00:10.000Z",
@@ -1399,7 +1505,7 @@
                   "transcript": [
                     {
                       "speaker": "contact",
-                      "text": "We have two Transit cargo vans on the lot right now starting at forty-nine eight.",
+                      "text": "We have one standard-roof Ford Transit cargo van in stock with a cargo partition.",
                       "start": 18200,
                       "end": 23600
                     }
@@ -1444,7 +1550,7 @@
       "bearerAuth": {
         "type": "http",
         "scheme": "bearer",
-        "description": "Use a workspace API key (thr_…) or OAuth access token. Keep your credentials on the server."
+        "description": "Use a workspace API key (thr_…) or OAuth access token. Keep your credentials on the server. Use each key with the API for the dashboard that issued it. Development keys (thr_test_) are scoped to isolated searches, account and usage. Production keys, including legacy thr_dev_ keys, remain live."
       }
     },
     "schemas": {
@@ -1795,7 +1901,7 @@
             "minLength": 1,
             "maxLength": 8000,
             "description": "A short model name can be enough. Include dates, mandatory qualifications and acceptable substitutions when relevant. A suitable supplier can qualify even if its listing omits the model. A listing alone cannot confirm availability.",
-            "example": "Which Ford dealerships in Austin have a Ford Transit cargo van on the lot today, and what is the price?",
+            "example": "Which dealers have Ford Transit cargo vans with cargo partitions in stock?",
             "pattern": "\\S"
           },
           "category": {
@@ -1809,7 +1915,7 @@
             "minimum": 1,
             "maximum": 25,
             "description": "How many answers to request. Without include, choose 1–10. With include, the default and minimum are the distinct target count. Up to 10 slots can require discovery, with 25 results total.",
-            "example": 1
+            "example": 2
           },
           "mode": {
             "type": "string",
@@ -1819,7 +1925,8 @@
               "deep"
             ],
             "default": "auto",
-            "description": "In production and staging, discovery and replacements use only the US and Canadian directory version selected at acceptance. Thred never uses live web search to add businesses to that request. auto and deep can place real calls to eligible main numbers. auto checks verified history for selected targets. instant returns previous answers only and never dials. deep makes fresh calls with follow-up questions and requires deep_mode_enabled. A listing alone yields no answer or charge. Limited coverage can produce fewer answers or no_results. For categorized auto searches only a verified complete answer scoring at least 0.75 can replace the call. Weak or partial history is not returned or charged alongside that call."
+            "description": "In production and staging, discovery and replacements use only the US and Canadian directory version selected at acceptance. Thred never uses live web search to add businesses to that request. auto and deep can place real calls to eligible main numbers. auto checks verified history for selected targets. instant returns previous answers only and never dials. deep makes fresh calls with follow-up questions and requires deep_mode_enabled. A listing alone yields no answer or charge. Limited coverage can produce fewer answers or no_results. For categorized auto searches only a verified complete answer scoring at least 0.75 can replace the call. Weak or partial history is not returned or charged alongside that call.",
+            "example": "instant"
           },
           "max_age_hours": {
             "type": "integer",
@@ -1861,7 +1968,7 @@
             "minLength": 1,
             "maxLength": 200,
             "pattern": "\\S",
-            "description": "ID of a saved caller identity in this workspace. Omit identity when using identityId."
+            "description": "ID of a saved caller identity in this workspace. Omit identity when using identityId. Enable the saved identity for the key’s environment. Development accepts saved IDs only."
           },
           "min_score": {
             "type": "number",
@@ -1872,15 +1979,21 @@
           },
           "webhook_id": {
             "type": "string",
-            "description": "ID of an enabled webhook in this workspace. Receives search.result and search.completed events.",
+            "description": "ID of an enabled webhook in this workspace. Receives search.result and search.completed events. Development and Production use separate endpoint IDs, signing secrets and deliveries.",
             "minLength": 1,
             "maxLength": 200,
             "pattern": "\\S"
           }
         },
         "example": {
-          "query": "Which Ford dealerships in Austin have a Ford Transit cargo van on the lot today, and what is the price?",
-          "results": 1
+          "query": "Which dealers have Ford Transit cargo vans with cargo partitions in stock?",
+          "location": {
+            "country": "US",
+            "region": "TX",
+            "city": "Austin"
+          },
+          "mode": "instant",
+          "results": 2
         },
         "not": {
           "anyOf": [
@@ -2222,7 +2335,7 @@
             "nullable": true,
             "minimum": 0,
             "description": "Elapsed milliseconds since acceptance, including queue time. Fixed at settlement. Null when historical timing is unavailable.",
-            "example": 48000
+            "example": 4320
           },
           "records": {
             "type": "array",
@@ -2268,7 +2381,7 @@
             "nullable": true,
             "minimum": 0,
             "description": "Incurred cost in USD cents. Null when unbilled or the charge is still pending.",
-            "example": 50
+            "example": null
           },
           "source": {
             "$ref": "#/components/schemas/SearchSource"
@@ -2498,7 +2611,7 @@
           "duration",
           "placed_at"
         ],
-        "description": "Timing of the original call, which can predate this search for indexed answers.",
+        "description": "Timing of the original call, which can predate this search for indexed answers. Development searches have no call timing. The example below shows a separate live call.",
         "properties": {
           "duration": {
             "type": "number",
@@ -2603,7 +2716,7 @@
           },
           "max_active_live_searches": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": 0,
             "description": "Maximum active auto and deep searches combined."
           },
           "max_active_instant_searches": {
@@ -2619,28 +2732,28 @@
           },
           "max_concurrent_calls_per_search": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": 0,
             "description": "Maximum simultaneous calls for one search."
           },
           "max_concurrent_calls_per_workspace": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": 0,
             "description": "Maximum simultaneous calls across the workspace."
           },
           "max_live_dials_per_day": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": 0,
             "description": "Daily dial limit in UTC. Null means no daily cap.",
             "nullable": true
           },
           "max_unique_destinations_per_month": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": 0,
             "description": "Distinct numbers per UTC month. Null means no monthly cap.",
             "nullable": true
           }
         },
-        "description": "Effective limits across all API keys for this workspace."
+        "description": "Effective limits for the workspace and credential environment. Development has no live calls or live searches."
       },
       "TierLimits": {
         "type": "object",
@@ -2678,7 +2791,7 @@
           },
           "max_active_live_searches": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": 0,
             "description": "Maximum active auto and deep searches combined."
           },
           "max_active_instant_searches": {
@@ -2694,28 +2807,28 @@
           },
           "max_concurrent_calls_per_search": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": 0,
             "description": "Maximum simultaneous calls for one search."
           },
           "max_concurrent_calls_per_workspace": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": 0,
             "description": "Maximum simultaneous calls across the workspace."
           },
           "max_live_dials_per_day": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": 0,
             "description": "Daily dial limit in UTC. Null means no daily cap.",
             "nullable": true
           },
           "max_unique_destinations_per_month": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": 0,
             "description": "Distinct numbers per UTC month. Null means no monthly cap.",
             "nullable": true
           }
         },
-        "description": "Current plan and limits, independent of the requested date range."
+        "description": "Current plan and limits, independent of the requested date range. Development keys have zero live limits."
       },
       "QuotaUsage": {
         "type": "object",
@@ -2945,8 +3058,8 @@
         "pattern": "^sup_[a-f0-9]{64}$",
         "minLength": 68,
         "maxLength": 68,
-        "example": "sup_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "description": "Stable ID for one indexed location. Use the supplier_id from an authorized Search response. IDs alone never grant access."
+        "example": "sup_a793ba0d8cb5c2dd6bea599a664670e0d7aa95b78aeeea20fc33c0a63a877e4c",
+        "description": "Stable ID for one indexed location. Use the supplier_id from an authorized Search response. IDs alone never grant access. The example is for Development only. Use an ID from your own Production response for live requests."
       },
       "SearchCategory": {
         "type": "string",

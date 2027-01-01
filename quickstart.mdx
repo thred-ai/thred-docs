@@ -1,44 +1,45 @@
 ---
 title: "Quickstart"
-description: "Check dealer availability, collect a live quote and verify what the business said."
+description: "Check Austin fleet inventory for Ford Transit cargo vans with partitions."
 "og:image": "https://www.thred.dev/images/og/quickstart.png"
 "og:image:alt": "Thred documentation: Quickstart"
 "twitter:image:alt": "Thred documentation: Quickstart"
 ---
 
-## 1. Set your API key
+## 1. Create a Development key
 
-<Note>
-  To try Search without calling businesses or spending credits, open **Playground** in the dashboard. Start with a suggested query and keep its wording while you try different modes and filters. Playground uses fictional **Development** records in Austin, Houston and Toronto, even for fresh answers. Review your runs under **Requests → Development**.
+Find dealers in Austin, Texas with Ford Transit cargo vans that fit your fleet’s cargo partition requirement. Use [Development](/api-reference/authentication#development-keys) to search the same fictional catalog as these examples. Development never contacts businesses or spends credits.
 
-  The commands below use the live API and can incur charges.
-</Note>
-
-In the [dashboard](https://app.thred.ai), go to **Settings → Developer** and create a workspace API key. Keep it on your server. For this example, set it in your terminal.
+1. Open the [dashboard](https://app.thred.ai/w/settings/api-keys?scope=development) and confirm **Development** is selected in the sidebar.
+2. Under **Settings → API keys**, create a key or ask a workspace manager for one. Check that it starts with `thr_test_`.
+3. On your server, replace `YOUR_DEVELOPMENT_KEY` with that key. Use `https://api.thred.dev` for both requests.
 
 ```bash
-export THRED_API_KEY="YOUR_KEY"
+export THRED_API_URL="https://api.thred.dev"
+export THRED_API_KEY="YOUR_DEVELOPMENT_KEY"
 ```
 
-## 2. Ask for one answer
+<Note>
+  To try the example without an API key, [open the Austin Playground draft](https://app.thred.ai/w/search?scope=development&market=Austin&example=general&exampleResults=2&query=Which+dealers+have+Ford+Transit+cargo+vans+with+cargo+partitions+in+stock%3F). Playground always runs in Development. Review the question, **Instant** mode and the two requested records before submitting.
+</Note>
 
-In production and staging, discovery and replacements use only the US and Canadian directory version selected at acceptance. Thred never uses live web search to add businesses to that request. `auto` and `deep` can place real calls to eligible main numbers. Calls can [use credits](/guides/pricing-and-queues). To search previous calls only, add `"mode": "instant"` to the JSON body.
+## 2. Check fleet inventory
 
-This first search is general. Add an optional `category` of `product`, `service` or `rental` for [structured answers](/api-reference/get-search#compare-items). Each categorized record can contain several items from one location at a single charge. A short model name such as `Milwaukee M18 drill` can be enough. Set `location` to the area you want and add any exact requirements to `query`.
-
-`auto` and `instant` can reuse verified answers even when a branch is closed for the day. By default, Thred checks hours before dialing a general match or replacement. See [how Thred chooses businesses](/api-reference/create-search#choose-businesses) for details about previous answers, supplier ranking and how coverage grows for future searches.
+Set `mode` to `instant` and `results` to `2` for up to two answers without new calls. Omit `category` for a plain answer, or set it to `product`, `service` or `rental` for [structured items](/api-reference/get-search#compare-items).
 
 ```bash
-curl -sS https://api.thred.dev/v1/search \
+curl -sS "$THRED_API_URL/v1/search" \
   -H "Authorization: Bearer $THRED_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "query": "Which Ford dealerships in Austin have a Ford Transit cargo van on the lot today, and what is the price?",
-    "results": 1
+    "query": "Which dealers have Ford Transit cargo vans with cargo partitions in stock?",
+    "location": { "country": "US", "region": "TX", "city": "Austin" },
+    "mode": "instant",
+    "results": 2
   }'
 ```
 
-HTTP `202` means Thred accepted the search. Save the `id`. The IDs and business details below are fictional.
+HTTP `202` means Thred accepted the search. Save the `id` from your response. The IDs, businesses and prices shown here are examples.
 
 ```json
 {
@@ -52,54 +53,83 @@ HTTP `202` means Thred accepted the search. Save the `id`. The IDs and business 
 
 During maintenance a new search can return HTTP `503`. If you already have a search ID, keep reading that search.
 
-## 3. Read the answer
+## 3. Compare the answers
 
-Replace the example ID with yours. Repeat this GET while `status` is `running`. Each response replaces the previous one. If you keep answers across reads, match them by record ID because their order can change.
+Replace `YOUR_SEARCH_ID` with the `id` from step 2. Repeat this GET while `status` is `running`, even if a dealer’s answer is already visible. Verified records can change rank as more answers arrive. Replace the previous snapshot on each read and use the final status and records.
 
 ```bash
-THRED_SEARCH_ID="sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f"
-curl -sS "https://api.thred.dev/v1/search/$THRED_SEARCH_ID" \
+THRED_SEARCH_ID="YOUR_SEARCH_ID"
+curl -sS "$THRED_API_URL/v1/search/$THRED_SEARCH_ID" \
   -H "Authorization: Bearer $THRED_API_KEY"
 ```
 
-When `status` is `completed`, read `records[0].content`. Here’s the answer for this search.
+When `status` is `completed`, read each record’s `content` and check `source.evidence` for the supporting quote. These are two possible Development results.
 
-> Example Ford Commercial has two Ford Transit cargo vans on the lot today starting at $49,800.
+| Austin dealer | Vans in stock | Price per van |
+| --- | ---: | ---: |
+| Bellvine Motors Austin | 1 | $49,120 |
+| Wren Bluff Motors Austin | 2 | $51,576 |
 
-The dealership’s own words appear in `source.evidence`. The number Thred called appears in `source.details.phone`. The record’s `cost_minor` is `50`, or $0.50 for a new call.
+Development records have no charge or call timing. The number of matches, prices and order may vary.
 
-<Accordion title="Full response · HTTP 200">
+<Accordion title="Development example · HTTP 200">
 
 ```json
 {
   "id": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f",
   "status": "completed",
   "timestamp": "2026-12-12T16:00:00.000Z",
-  "duration": 48000,
+  "duration": 4320,
   "records": [
     {
       "id": "rcd_k17f0yc20e0v9g8g7hh76m6s7s9a5d2q",
       "score": 0.933,
-      "cost_minor": 50,
-      "content": "Example Ford Commercial has two Ford Transit cargo vans on the lot today starting at $49,800.",
+      "cost_minor": null,
+      "content": "Bellvine Motors Austin has one standard-roof Ford Transit cargo van in stock with a cargo partition.",
       "source": {
         "details": {
-          "supplier_id": "sup_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "name": "Example Ford Commercial",
-          "phone": "+15125550123",
-          "address": "Austin, TX"
+          "supplier_id": "sup_a793ba0d8cb5c2dd6bea599a664670e0d7aa95b78aeeea20fc33c0a63a877e4c",
+          "name": "Bellvine Motors Austin",
+          "phone": "+15125550100",
+          "address": "Austin, TX",
+          "url": "https://bellvine-motors-austin.invalid"
         },
         "evidence": [
           {
-            "quote": "We have two Transit cargo vans on the lot right now starting at forty-nine eight.",
-            "start": 18200,
-            "end": 23600
+            "quote": "Ford Transit cargo van is in stock on 2026-12-12. Available quantity is 1. USD 49120 per van. The standard roof comes with a cargo partition.",
+            "start": null,
+            "end": null
           }
         ],
         "call_metadata": {
-          "placed_at": "2026-12-12T16:00:04.000Z",
-          "picked_up_at": "2026-12-12T16:00:10.000Z",
-          "duration": 30000
+          "placed_at": null,
+          "duration": null
+        }
+      }
+    },
+    {
+      "id": "rcd_j7333fa3ec991f79b233aa19b44142b2",
+      "score": 0.914,
+      "cost_minor": null,
+      "content": "Wren Bluff Motors Austin has two standard-roof Ford Transit cargo vans in stock, both with cargo partitions.",
+      "source": {
+        "details": {
+          "supplier_id": "sup_2568cf8a92b0f9c956ee81798fdfdb969a944ff1416d262037fd884f9d45aa1f",
+          "name": "Wren Bluff Motors Austin",
+          "phone": "+15125550101",
+          "address": "Austin, TX",
+          "url": "https://wren-bluff-motors-austin.invalid"
+        },
+        "evidence": [
+          {
+            "quote": "Ford Transit cargo van is in stock on 2026-12-12. Available quantity is 2. USD 51576 per van. The standard roof comes with a cargo partition.",
+            "start": null,
+            "end": null
+          }
+        ],
+        "call_metadata": {
+          "placed_at": null,
+          "duration": null
         }
       }
     }
@@ -109,8 +139,18 @@ The dealership’s own words appear in `source.evidence`. The number Thred calle
 
 </Accordion>
 
-To ask this location another question, pass the returned `source.details.supplier_id` in `include`. Search accepts [indexed supplier IDs only](/api-reference/create-search#migrate-to-supplier-ids). A phone number cannot target an unlisted location.
+To ask one supplier another question, pass its `source.details.supplier_id` in [`include`](/api-reference/create-search#migrate-to-supplier-ids). Always use a supplier ID from the same environment.
 
-If `status` is `failed`, stop polling and check [`error.code`](/guides/errors).
+If `status` is `failed`, stop polling and check [`error.code`](/guides/errors). `no_results` means there was no qualifying answer.
 
-See [Create a search](/api-reference/create-search) for more options or [use webhooks](/guides/webhooks) to get answers as they arrive.
+[Explore other examples](/guides/what-you-can-build) or [use webhooks](/guides/webhooks) to get answers as they arrive.
+
+## Using Production
+
+For a live search, use a [Production key](/api-reference/authentication) with the same API host. Live coverage differs from the Development catalog. Instant searches never dial, but each indexed answer [costs 20 credits](/guides/pricing-and-queues).
+
+Closing the dashboard leaves live searches running. To end one, [cancel the search](/api-reference/cancel-search). Thred keeps finalized answers and settles their charges automatically.
+
+For live searches in production and staging, discovery and replacements use only the US and Canadian directory version selected at acceptance. Thred never uses live web search to add businesses to that request. `auto` and `deep` can place real calls to eligible main numbers.
+
+`auto` and `instant` can reuse verified answers even when a branch is closed for the day. Thred checks hours before dialing a general match or replacement. See [how Thred chooses businesses](/api-reference/create-search#choose-businesses).

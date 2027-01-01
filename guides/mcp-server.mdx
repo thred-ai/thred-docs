@@ -8,7 +8,7 @@ description: "Connect your AI assistant to Thred, start a search, and read answe
 
 MCP uses live Search and can place calls and spend credits. The dashboard Playground uses fictional Development records and cannot call businesses. Keep Development search and supplier IDs out of MCP requests. Your dashboard environment does not change what your MCP credentials can do.
 
-On staging, use **Settings → AI client** to connect or disconnect clients from either dashboard environment. MCP uses Production access. [Development keys](/api-reference/authentication#development-keys-on-staging) (`thr_test_`) cannot authenticate to MCP.
+Use **Settings → AI client** to connect or disconnect clients from either dashboard environment. MCP uses Production access. [Development keys](/api-reference/authentication#development-keys) (`thr_test_`) cannot authenticate to MCP.
 
 ## Connect with OAuth
 
@@ -28,7 +28,7 @@ claude mcp add --transport http thred https://mcp.thred.dev/mcp
 ```
 </CodeGroup>
 
-For headless clients, use a [workspace API key](/api-reference/authentication). Set the HTTP header `Authorization: Bearer <THRED_API_KEY>` from a secret or environment variable. Call `get_account` to check the connected workspace.
+For headless clients, use a [Production API key](/api-reference/authentication). Set the HTTP header `Authorization: Bearer <THRED_API_KEY>` from a secret or environment variable. Call `get_account` to check the connected workspace.
 
 <Accordion title="Install the optional Thred agent skill">
   The [Thred skill](https://mcp.thred.dev/SKILL.md) teaches your agent how to choose a search mode and interpret evidence. Run the installer and select your agent.
@@ -150,3 +150,5 @@ For a general search, omit `category`. The request below checks Austin dealershi
 Both `results` and `new_results` preserve supplier IDs and any [categorized items](/api-reference/get-search#compare-items). Read `new_results` in publication order. While the search is running, use `total_results` as the next `seen_records`. Progress notifications follow the same order. Even if the newest answer scores highest, the next poll returns it once. To get the complete list sorted by score, call `get_search` with the saved ID and `seen_records: 0`.
 
 Disconnecting from the stream stops polling. The search and its calls continue. If polling fails after a search starts, use the `search_id` in the tool error to resume with `get_search`. Use `cancel_search` to stop unfinished work.
+
+After `cancel_call`, a call can show `processing` while Thred checks the captured conversation. Use `get_call` to read the outcome. A committed stop remains in effect through cleanup retries.

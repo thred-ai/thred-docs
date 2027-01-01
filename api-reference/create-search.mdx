@@ -8,20 +8,20 @@ openapi: "api-reference/openapi.json POST /v1/search"
 
 Send a `query` of up to 8,000 characters and choose `results` (1–10) or `include`. A new search returns HTTP `202` with `status: "running"`. Save the `sch_` ID to [get the answers](/api-reference/get-search) or [receive them by webhook](/guides/webhooks).
 
-Use the [quickstart](/quickstart) to run the examples against the fictional staging Development catalog. The API reference defaults to the Production server. Coverage differs and indexed answers can incur charges there. Replace any example supplier IDs with IDs from your own Production results.
+Follow the [quickstart](/quickstart) with a `thr_test_` key to run these examples against the fictional Development catalog. A Production key on the same API host accesses live data and can incur charges. For live requests, use supplier IDs from your own Production results.
 
 ## Choose a mode
 
 <Note>
-  **Playground** uses fictional **Development** records and never calls businesses or spends credits. Start with the suggested wording. The production dashboard supports a limited set of questions and offers, so changing the wording or filters can return `no_results`. Deep and Auto with `max_age_hours: 0` use fresh answers from the same fictional records.
+  **Playground** uses fictional **Development** records and never calls businesses or spends credits. If no fictional supplier matches the question and filters, the search returns `no_results`. Deep and Auto with `max_age_hours: 0` use fresh answers from the same fictional records.
 
   Development history stays separate from live requests. Old dashboard submissions receive `403 forbidden`, even with a valid key. Refresh the dashboard to continue in Playground.
 
-  On staging only, Playground and [Development API keys](/api-reference/authentication#development-keys-on-staging) use Instant search for free-form questions in every mode. Use the environment picker above Theme in the sidebar to switch Requests, Usage and API keys. Opening Playground always selects Development.
+  Playground and [Development API keys](/api-reference/authentication#development-keys) use Instant search for free-form questions in every mode. Use the environment picker above Theme in the sidebar to switch Requests, Usage and API keys. Opening Playground always selects Development.
 
   Development can plan independent steps in parallel. Matching requests can reuse verified work only for the same member or Development key in the same workspace and catalog release. Thred still checks access and freshness for each search.
 
-  With a staging Development key, you can pass a saved `identityId` and a [`webhook_id`](/guides/webhooks) enabled for Development in this workspace. An unavailable identity or endpoint, or an inline `identity`, returns HTTP `400` with `invalid_request`. Playground never sends webhook events.
+  With a Development key, you can pass a saved `identityId` and a [`webhook_id`](/guides/webhooks) enabled for Development in this workspace. An unavailable identity or endpoint, or an inline `identity`, returns HTTP `400` with `invalid_request`. Playground never sends webhook events.
 </Note>
 
 The live API and MCP can place real calls and [use credits](/guides/pricing-and-queues).
@@ -84,7 +84,7 @@ New searches accept only indexed supplier IDs in `include`. A phone number, phon
 2. Copy `records[].source.details.supplier_id` from an answer for the desired branch. If an old answer lacks this field, rediscover the branch. The ID identifies one location. It grants no access to history or permission to call.
 3. Pass the ID in a later search in the same environment.
 
-The ID below targets Bellvine Motors Austin from the [quickstart](/quickstart) in **staging Development only**. For Production, replace it with a supplier ID returned by your own Production search.
+The ID below targets Bellvine Motors Austin from the [quickstart](/quickstart) in **Development only**. For Production, replace it with a supplier ID returned by your own Production search.
 
 ```json
 {
@@ -146,4 +146,4 @@ When the industry and location are clear, a background job can look for more bus
 
 ## Retry a timed-out request
 
-Send a unique `Idempotency-Key` header on the first request (1–200 printable ASCII characters without spaces). Retry with the same key and parameters to get the current snapshot with HTTP `202`, even after completion. For staging Development requests, retry with the same API key as well. Reusing an idempotency key within its scope with different parameters returns [HTTP `409`](/guides/errors). Changing the category or the order of distinct IDs changes the request. Exact retries of previously accepted requests keep their original contract while the key remains valid.
+Send a unique `Idempotency-Key` header on the first request (1–200 printable ASCII characters without spaces). Retry with the same key and parameters to get the current snapshot with HTTP `202`, even after completion. For Development requests, retry with the same API key as well. Reusing an idempotency key within its scope with different parameters returns [HTTP `409`](/guides/errors). Changing the category or the order of distinct IDs changes the request. Exact retries of previously accepted requests keep their original contract while the key remains valid.

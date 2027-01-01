@@ -7,14 +7,14 @@ description: "Receive signed events as answers arrive and when a search finishes
 ---
 
 <Note>
-  On staging, **Development** and **Production** have separate webhook endpoints, signing secrets and delivery histories. Select Development before creating a test endpoint. Pass its `webhook_id` with a [Development API key](/api-reference/authentication#development-keys-on-staging) from the same workspace.
+  **Development** and **Production** have separate webhook endpoints, signing secrets and delivery histories. Select Development before creating a test endpoint. Pass its `webhook_id` with a [Development API key](/api-reference/authentication#development-keys) from the same workspace.
 
   A Development API search queues `search.result` for each final record and `search.completed` when it finishes. To see earlier answers, [read the search](/api-reference/get-search) while it runs. HTTPS deliveries contain simulated data and use the same signature, retry and expiry rules. Playground never sends webhook events.
 </Note>
 
 ## Set up a webhook
 
-1. In the [staging dashboard](https://staging-dashboard.thred.ai), select **Development**. For live events, use the [production dashboard](https://app.thred.ai) instead. Add an endpoint under **Settings → Webhooks**. Use a public HTTPS hostname on port 443 that resolves only to public IPv4 addresses. Omit credentials and URL fragments. Thred does not follow redirects.
+1. In the [dashboard](https://app.thred.ai), select **Development** for simulated search events or **Production** for live events. Add an endpoint under **Settings → Webhooks**. Use a public HTTPS hostname on port 443 that resolves only to public IPv4 addresses. Omit credentials and URL fragments. Thred does not follow redirects.
 2. Save the signing secret on your server. Replace `YOUR_WEBHOOK_ID` with the enabled endpoint’s ID. Use the [quickstart](/quickstart) with this request body and a key from the same workspace and environment.
 
 ```json
@@ -39,6 +39,8 @@ Thred sends JSON by HTTP POST. Use `data.id` to look up the search and the outer
 | --- | --- |
 | `search.result` | `data.result` contains one record. Its ID is `data.result.id`. |
 | `search.completed` | Check `data.status` for `completed` or `failed`. On failure, read [`data.error.code`](/guides/errors). |
+
+If a Production call has a call-level webhook, Thred waits for a final call outcome before sending `call.completed`. A recording may become available separately. Search endpoints continue to receive the search events above.
 
 These Development examples show one of the two fleet inventory records from the quickstart and the completion event for that search.
 

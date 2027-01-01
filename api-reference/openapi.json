@@ -117,7 +117,7 @@
           "Authentication"
         ],
         "summary": "Check your account",
-        "description": "Verify your credentials and check your workspace’s plan, limits and current usage. A staging Development key returns separate capacity for simulated searches. Live limits are zero.",
+        "description": "Verify your credentials and check your workspace’s plan, limits and current usage. A Development key returns separate capacity for simulated searches. Live limits are zero.",
         "responses": {
           "200": {
             "description": "Workspace and current quotas for the authenticated caller.",
@@ -183,7 +183,7 @@
           "Usage"
         ],
         "summary": "Get daily usage",
-        "description": "Read daily search and call activity, record charges and current workspace quotas. A staging Development key counts Development API and Playground searches, with billing disabled and all call metrics zero.",
+        "description": "Read daily search and call activity, record charges and current workspace quotas. Each workspace and UTC day contributes one set of totals. A Development key counts Development API and Playground searches, with billing disabled and all call metrics zero.",
         "parameters": [
           {
             "name": "from",
@@ -305,7 +305,7 @@
         ],
         "operationId": "createSearch",
         "summary": "Create a search",
-        "description": "Ask a question and choose how many answers to look for. A new search returns a search ID immediately. On staging only, a Development API key uses simulated data in every mode, with no calls or charges. It can deliver events to a Development webhook.",
+        "description": "Ask a question and choose how many answers to look for. A new search returns a search ID immediately. A Development API key (thr_test_) uses simulated data in every mode, with no calls or charges. It can deliver events to a Development webhook.",
         "requestBody": {
           "required": true,
           "content": {
@@ -371,7 +371,7 @@
                 },
                 "targets": {
                   "summary": "Development only · One printer plus another match",
-                  "description": "This supplier ID is for the staging Development catalog. For Production, use a supplier_id returned by an earlier Production search for this item.",
+                  "description": "This supplier ID is for the Development catalog. For Production, use a supplier_id returned by an earlier Production search for this item.",
                   "value": {
                     "query": "What does it cost to print 500 tri-fold brochures in color on both sides?",
                     "category": "service",
@@ -389,7 +389,7 @@
                 },
                 "suppliers": {
                   "summary": "Development only · Two fleet dealerships",
-                  "description": "These supplier IDs are for the staging Development catalog. For Production, use supplier IDs returned by an earlier Production search for this item.",
+                  "description": "These supplier IDs are for the Development catalog. For Production, use supplier IDs returned by an earlier Production search for this item.",
                   "value": {
                     "query": "Which dealers have Ford Transit cargo vans with cargo partitions in stock?",
                     "location": {
@@ -562,7 +562,7 @@
             "name": "Idempotency-Key",
             "in": "header",
             "required": false,
-            "description": "Choose a unique key before the first attempt. Retry the same request with that key to retrieve the existing search. Use 1–200 printable ASCII characters without spaces. On staging, Development retries must also use the same API key.",
+            "description": "Choose a unique key before the first attempt. Retry the same request with that key to retrieve the existing search. Use 1–200 printable ASCII characters without spaces. Development retries must also use the same API key.",
             "schema": {
               "type": "string",
               "minLength": 1,
@@ -595,7 +595,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Full snapshot, including any verified records available while the search runs. On staging, Development returns ranked records as they become available without calling businesses. Use the final status and records.",
+            "description": "Full snapshot, including any verified records available while the search runs. Development returns ranked records as they become available without calling businesses. Use the final status and records.",
             "content": {
               "application/json": {
                 "schema": {
@@ -604,7 +604,7 @@
                 "examples": {
                   "completed": {
                     "summary": "Development · Two fleet dealerships",
-                    "description": "Illustrative staging Development data. In Production, use supplier IDs from your own records. Prices and availability can vary.",
+                    "description": "Illustrative Development data. In Production, use supplier IDs from your own records. Prices and availability can vary.",
                     "value": {
                       "id": "sch_6c479a30-cf06-4dba-8dc9-2d2893bbc64f",
                       "status": "completed",
@@ -706,7 +706,7 @@
                   },
                   "availability": {
                     "summary": "Development · In stock and out of stock",
-                    "description": "Illustrative staging Development data. In Production, use supplier IDs from your own records. Prices and availability can vary.",
+                    "description": "Illustrative Development data. In Production, use supplier IDs from your own records. Prices and availability can vary.",
                     "value": {
                       "id": "sch_41a5c332-b892-45a8-a2c2-99ee30969d43",
                       "status": "completed",
@@ -860,7 +860,7 @@
                   },
                   "product": {
                     "summary": "Development · Van with cargo partition",
-                    "description": "Illustrative staging Development data. In Production, use supplier IDs from your own records. Prices and availability can vary.",
+                    "description": "Illustrative Development data. In Production, use supplier IDs from your own records. Prices and availability can vary.",
                     "value": {
                       "id": "sch_example-product",
                       "status": "completed",
@@ -930,7 +930,7 @@
                   },
                   "service": {
                     "summary": "Development · HVAC diagnostic visit",
-                    "description": "Illustrative staging Development data. In Production, use supplier IDs from your own records. Prices and availability can vary.",
+                    "description": "Illustrative Development data. In Production, use supplier IDs from your own records. Prices and availability can vary.",
                     "value": {
                       "id": "sch_example-service",
                       "status": "completed",
@@ -995,7 +995,7 @@
                   },
                   "rental": {
                     "summary": "Development · Scissor lift rates",
-                    "description": "Illustrative staging Development data. In Production, use supplier IDs from your own records. Prices and availability can vary.",
+                    "description": "Illustrative Development data. In Production, use supplier IDs from your own records. Prices and availability can vary.",
                     "value": {
                       "id": "sch_example-rental",
                       "status": "completed",
@@ -1128,7 +1128,7 @@
         ],
         "operationId": "cancelSearch",
         "summary": "Cancel a search",
-        "description": "Stop the search and keep any answers already finalized. Use a credential for the same workspace and environment.",
+        "description": "Stop the search and keep any answers already finalized. Production charges for eligible answers settle automatically. Use a credential for the same workspace and environment.",
         "parameters": [
           {
             "name": "id",
@@ -1242,7 +1242,7 @@
         ],
         "operationId": "listCalls",
         "summary": "List calls",
-        "description": "Find recent calls across your workspace or for a single search. Call endpoints are unavailable to staging Development keys.",
+        "description": "Find recent calls across your workspace or for a single search. Call endpoints are unavailable to Development keys.",
         "parameters": [
           {
             "name": "status",
@@ -1380,7 +1380,7 @@
         ],
         "operationId": "getCall",
         "summary": "Get a call",
-        "description": "Read one call, including its transcript, timing and any answers.",
+        "description": "Read one call, including its transcript, timing and any answers. A corrected transcript replaces the previous one only after the complete revision arrives. Check again while the call is processing.",
         "parameters": [
           {
             "name": "id",
@@ -1550,7 +1550,7 @@
       "bearerAuth": {
         "type": "http",
         "scheme": "bearer",
-        "description": "Use a workspace API key (thr_…) or OAuth access token. Keep your credentials on the server. On staging only, a Development key (thr_test_) is scoped to isolated searches, account and usage. Existing keys, including legacy thr_dev_ keys, remain live."
+        "description": "Use a workspace API key (thr_…) or OAuth access token. Keep your credentials on the server. Use each key with the API for the dashboard that issued it. Development keys (thr_test_) are scoped to isolated searches, account and usage. Production keys, including legacy thr_dev_ keys, remain live."
       }
     },
     "schemas": {
@@ -1968,7 +1968,7 @@
             "minLength": 1,
             "maxLength": 200,
             "pattern": "\\S",
-            "description": "ID of a saved caller identity in this workspace. Omit identity when using identityId. On staging, enable the saved identity for the key’s environment. Development accepts saved IDs only."
+            "description": "ID of a saved caller identity in this workspace. Omit identity when using identityId. Enable the saved identity for the key’s environment. Development accepts saved IDs only."
           },
           "min_score": {
             "type": "number",
@@ -1979,7 +1979,7 @@
           },
           "webhook_id": {
             "type": "string",
-            "description": "ID of an enabled webhook in this workspace. Receives search.result and search.completed events. On staging, Development and Production use separate endpoint IDs, signing secrets and deliveries.",
+            "description": "ID of an enabled webhook in this workspace. Receives search.result and search.completed events. Development and Production use separate endpoint IDs, signing secrets and deliveries.",
             "minLength": 1,
             "maxLength": 200,
             "pattern": "\\S"
@@ -2753,7 +2753,7 @@
             "nullable": true
           }
         },
-        "description": "Effective limits for the workspace and credential environment. On staging, Development has no live calls or live searches."
+        "description": "Effective limits for the workspace and credential environment. Development has no live calls or live searches."
       },
       "TierLimits": {
         "type": "object",
@@ -2828,7 +2828,7 @@
             "nullable": true
           }
         },
-        "description": "Current plan and limits, independent of the requested date range. Development keys on staging have zero live limits."
+        "description": "Current plan and limits, independent of the requested date range. Development keys have zero live limits."
       },
       "QuotaUsage": {
         "type": "object",
@@ -3059,7 +3059,7 @@
         "minLength": 68,
         "maxLength": 68,
         "example": "sup_a793ba0d8cb5c2dd6bea599a664670e0d7aa95b78aeeea20fc33c0a63a877e4c",
-        "description": "Stable ID for one indexed location. Use the supplier_id from an authorized Search response. IDs alone never grant access. The example is for staging Development only. Use an ID from your own Production response for live requests."
+        "description": "Stable ID for one indexed location. Use the supplier_id from an authorized Search response. IDs alone never grant access. The example is for Development only. Use an ID from your own Production response for live requests."
       },
       "SearchCategory": {
         "type": "string",

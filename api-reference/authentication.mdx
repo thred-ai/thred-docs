@@ -6,7 +6,7 @@ openapi: "api-reference/openapi.json GET /v1/auth/me"
 "twitter:image:alt": "Thred documentation: Authentication"
 ---
 
-Create a workspace API key in [production dashboard](https://app.thred.ai) under **Settings → Developer**. Keep it on your server. Send the key or a valid OAuth access token in the `Authorization` header. Only [API health](/api-reference/health) is public.
+In the [dashboard](https://app.thred.ai), select **Development** for fictional searches or **Production** for live access. Open **Settings → API keys** to create a workspace key. Keep it on your server. Send the key or a valid OAuth access token in the `Authorization` header. Only [API health](/api-reference/health) is public.
 
 ```http
 Authorization: Bearer YOUR_THRED_API_KEY
@@ -14,11 +14,18 @@ Authorization: Bearer YOUR_THRED_API_KEY
 
 Use this endpoint to check which workspace you’re using. Read `limits` and `usage` together to see how much capacity remains. Check `deep_mode_enabled` before requesting live-only searches.
 
-## Development keys on staging
+## Development keys
 
-On **staging only**, open the [staging dashboard](https://staging-dashboard.thred.ai) and select **Development** or **Production** in the sidebar, then open **Settings → API keys**. Workspace managers can create, reveal, rotate or revoke keys for that environment. Changing the view never changes the permissions of an existing key. Previously issued keys, including legacy `thr_dev_` keys, remain live.
+[Development keys](https://app.thred.ai/w/settings/api-keys?scope=development) start with `thr_test_`. Workspace managers can create, reveal, rotate or revoke keys for the selected environment. Switching views leaves existing credentials unchanged. Production keys, including legacy `thr_dev_` keys, remain live.
 
-Development keys start with `thr_test_`. Use staging keys only with `https://staging-api.thred.dev`. See the [quickstart](/quickstart) for a complete request. Playground and Development API searches use the same fictional data. They cannot contact businesses, read live supplier data or spend credits. Only a Development API request with a [Development webhook](/guides/webhooks) can send simulated results to your HTTPS receiver.
+Use each key with the API for the dashboard that issued it. Keep the key, workspace and API host the same when polling, retrying or canceling a search.
+
+| Dashboard | API host |
+| --- | --- |
+| [app.thred.ai](https://app.thred.ai) | `https://api.thred.dev` |
+| [staging-dashboard.thred.ai](https://staging-dashboard.thred.ai) | `https://staging-api.thred.dev` |
+
+On both deployments, Playground and Development API searches use the same catalog of 21,600 fictional suppliers. These searches cannot contact businesses, read live supplier data or spend credits. See the [quickstart](/quickstart) for a complete request. Only a Development API request with a [Development webhook](/guides/webhooks) can send simulated results to your HTTPS receiver.
 
 | Development operation | Behavior |
 | --- | --- |

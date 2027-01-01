@@ -481,10 +481,10 @@ ensure(running.status === "running" && running.id === accepted.id && running.tim
   running.duration >= accepted.duration && running.duration <= completed.duration &&
   isDeepStrictEqual(running.records, [completed.records[1]]),
   "The running fleet example must show the verified dealer that moves to second place in the final snapshot");
-ensure(quickstart.includes('https://staging-dashboard.thred.ai') && quickstart.includes('thr_test_') &&
-  quickstart.includes('THRED_API_URL="https://staging-api.thred.dev"') &&
+ensure(quickstart.includes('https://app.thred.ai/w/settings/api-keys?scope=development') && quickstart.includes('thr_test_') &&
+  quickstart.includes('THRED_API_URL="https://api.thred.dev"') &&
   quickstart.includes('"$THRED_API_URL/v1/search"') && quickstart.includes('THRED_SEARCH_ID="YOUR_SEARCH_ID"') &&
-  quickstart.includes('"$THRED_API_URL/v1/search/$THRED_SEARCH_ID"'), "Quickstart must use the same staging origin and the reader's own search ID");
+  quickstart.includes('"$THRED_API_URL/v1/search/$THRED_SEARCH_ID"'), "Quickstart must use Development access on the same API host and the reader's own search ID");
 ensure(completed.records.length === firstRequest.results && completed.records.every((record: JsonObject) =>
   record.cost_minor === null && record.source.call_metadata.placed_at === null && record.source.call_metadata.duration === null),
   "Quickstart should illustrate matching Development records without call timing or charges");
@@ -508,7 +508,7 @@ function playgroundDraft(example: JsonObject) {
     exampleResults: String(example.results),
     query: example.query
   });
-  return "https://staging-dashboard.thred.ai/w/search?" + params;
+  return "https://app.thred.ai/w/search?" + params;
 }
 ensure(quickstart.includes("(" + playgroundDraft(firstRequest) + ")"),
   "The Playground draft must match the quickstart market, category, count and question");
@@ -525,8 +525,12 @@ ensure(mcpGuide.includes(firstRequest.query) && mcpGuide.includes(completed.reco
 const createGuide = read("api-reference/create-search.mdx");
 const authentication = read("api-reference/authentication.mdx");
 for (const text of [auth.description, authentication]) {
-  ensure(/staging only/i.test(text) && text.includes("thr_test_") && text.includes("thr_dev_") &&
-    /remain live/i.test(text), "Distinguish staging Development credentials from legacy live keys");
+  ensure(text.includes("API for the dashboard that issued it") && text.includes("thr_test_") && text.includes("thr_dev_") &&
+    /remain live/i.test(text), "Bind Development credentials to the issuing deployment and distinguish legacy live keys");
+}
+for (const [dashboard, api] of [["app.thred.ai", "api.thred.dev"], ["staging-dashboard.thred.ai", "staging-api.thred.dev"]]) {
+  ensure(authentication.includes("](https://" + dashboard + ") | `https://" + api + "`"),
+    dashboard + ": document the corresponding API host");
 }
 for (const route of ["POST /v1/search", "GET /v1/search/{id}", "POST /v1/search/{id}/cancel",
   "GET /v1/auth/me", "GET /v1/usage"]) {
@@ -550,13 +554,15 @@ for (const [page, text] of [
   ["Create a search", createGuide],
   ["MCP guide", mcpGuide],
 ] as const) {
+  ensure(!/staging only|smaller Playground catalog|limited set of questions/i.test(text),
+    page + ": keep Playground coverage current on both deployments");
   const notes = (text as string).split(/\r?\n\s*\r?\n/).filter(paragraph => paragraph.includes("Playground"));
   ensure(notes.some(note => /Development/.test(note)), page + ": explain Playground isolation");
   const preview = notes.filter(note => /Instant search|free-form/i.test(note));
   if (page === "Create a search") {
-    ensure(preview.length === 1 && /staging only/i.test(preview[0]) &&
+    ensure(preview.length === 1 && /Development API keys/i.test(preview[0]) &&
       /Instant search/i.test(preview[0]) && /free-form/i.test(preview[0]) && /picker above Theme/i.test(preview[0]),
-      "Keep free-form Playground search scoped to staging");
+      "Explain free-form Playground searches and the Development environment");
   } else {
     ensure(!preview.length, page + ": describe only the production Playground");
   }
@@ -601,6 +607,14 @@ for (const [page, text] of [
 ensure(/Exa Places.*Exa Contents.*stored local schedule/i.test(createGuide),
   "Create a search must describe the order of hours checks");
 ensure(mcpGuide.includes("seen_records") && /publication order/i.test(mcpGuide), "MCP delta cursor must describe publication order");
+ensure(document.paths["/v1/calls/{id}"].get.description.includes("complete revision") &&
+  read("api-reference/get-call.mdx").includes("processing") &&
+  read("guides/webhooks.mdx").includes("final call outcome before sending `call.completed`"),
+  "Call capture and webhook documentation must distinguish processing from completion");
+ensure(document.paths["/v1/search/{id}/cancel"].post.description.includes("settle automatically") &&
+  read("api-reference/cancel-search.mdx").includes("settling charges") &&
+  read("api-reference/get-usage.mdx").includes("daily totals once"),
+  "Cancellation and usage documentation must explain settlement and daily totals");
 ensure(/score/i.test(read("api-reference/get-search.mdx")), "REST snapshots must describe score ordering");
 const guide = read("guides/errors.mdx");
 for (const [scope, heading] of [["request", "## Request errors"], ["search", "## Errors inside an accepted search"]] as const) {

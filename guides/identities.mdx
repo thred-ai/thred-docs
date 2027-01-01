@@ -21,7 +21,7 @@ Use one of these options in a [search request](/api-reference/create-search) or 
 - **Inline identity** — Set `identity` for this search only. The example identifies Alex as the caller on behalf of Apex Fleet Operations.
 
 <Note>
-  On staging, assign a saved identity to Production, Development or both in **Settings → Custom Identities**. Existing identities start in Production. MCP requires Production access. A Development key accepts a saved `identityId` only when enabled for Development. It cannot use an inline identity or place calls.
+  Assign a saved identity to Production, Development or both in **Settings → Custom Identities**. Existing identities start in Production. MCP requires Production access. A Development key accepts a saved `identityId` only when enabled for Development. It cannot use an inline identity or place calls.
 </Note>
 
 Both requests use `instant` to validate the identity without placing calls. Use a saved identity enabled for the selected environment. The inline example requires Production, where indexed answers can incur charges.

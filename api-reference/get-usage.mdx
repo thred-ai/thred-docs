@@ -9,7 +9,7 @@ openapi: "api-reference/openapi.json GET /v1/usage"
 Request 1–31 consecutive UTC days, including the start and end dates. Each omitted date defaults to today.
 
 <Note>
-  On staging, a [Development key](/api-reference/authentication#development-keys-on-staging) counts accepted Playground and Development API searches in `data[].searches`. Billing is `disabled`. Call metrics, billable records and charges are zero. The dashboard’s Development **Usage** view also shows search outcomes and record counts by local date. Billing settings always apply to the live workspace.
+  A [Development key](/api-reference/authentication#development-keys) counts accepted Playground and Development API searches in `data[].searches`. Billing is `disabled`. Call metrics, billable records and charges are zero. The dashboard’s Development **Usage** view also shows search outcomes and record counts by local date. Billing settings always apply to the live workspace.
 </Note>
 
 ## Read the totals
@@ -17,6 +17,8 @@ Request 1–31 consecutive UTC days, including the start and end dates. Each omi
 - **Activity** · Each row in `data` covers one day. Searches, attempted and answered calls, and record charges use the search’s acceptance date. Call requests, outcomes and elapsed time use the call’s creation date.
 - **Charges** · `record_billing.billed_minor` is the cost incurred in USD cents over the selected dates. `billed_ms` is always `null`. See [Pricing and limits](/guides/pricing-and-queues).
 - **Current capacity** · `tier_limits` and `quota_usage` describe the workspace now, even for a historical date range.
+
+Thred counts each workspace’s daily totals once. If duplicate entries prevent verification of call outcomes, the affected day shows `call_outcomes_status` as `unavailable`.
 
 If historical daily entries need reconciliation, usage can return HTTP 503 with `temporarily_unavailable`. Try a shorter date range.
 

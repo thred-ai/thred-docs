@@ -71,7 +71,7 @@ For a `rental` search, specify the equipment and rate period in `query` and the 
 
 ```json
 {
-  "query": "What is the weekly rate for a 19-foot scissor lift rental?",
+  "query": "19 ft scissor lift rental, weekly rate",
   "category": "rental",
   "location": { "country": "US", "region": "TX", "city": "Austin" },
   "mode": "instant",
@@ -83,9 +83,9 @@ To target the same location again, copy the `supplier_id` returned on the matchi
 
 `auto` checks supplier fit first. Among similarly qualified suppliers, Thred can use permitted outcomes from real, finalized calls in your workspace and environment to decide which to try first. Reachability and responses on the same topic matter. If Thred tries another supplier, a verified earlier attempt can still inform the original supplier’s ranking. Its answers never transfer to the replacement. Missing history is neutral. Explicit targets, `deep`, `instant` and `max_age_hours: 0` skip this ranking.
 
-Where enabled, Thred can aggregate internal shortage signals from untargeted categorized searches by area, category and activity. A signal requires independent evidence of missing suppliers. It cannot trigger paid acquisition, widen your search or increase the call budget. Any separately approved sourcing uses catalog terms and geography without your question or supplied targets.
+Where enabled, Thred can aggregate internal shortage signals from untargeted categorized searches by area, category and activity. A signal requires independent evidence of missing suppliers. It cannot trigger paid acquisition, widen your search or increase the call budget. Any separately approved sourcing uses catalog terms and geography without your query or supplied targets.
 
-On untargeted general searches, if discovery finds too few eligible suppliers, or a quote search places real calls and finishes with zero usable prices, Thred can look for more suppliers in the background. This Exa Places lookup uses only city, state or province, country and industry. It omits your question and supplied targets, places no calls and helps future searches only.
+On untargeted general searches, if discovery finds too few eligible suppliers, or a quote search places real calls and finishes with zero usable prices, Thred can look for more suppliers in the background. This Exa Places lookup uses only city, state or province, country and industry. It omits your query and supplied targets, places no calls and helps future searches only.
 
 Use the city, state or province, and country together to distinguish namesakes such as Vancouver, WA and Vancouver, BC. A Toronto search can include mapped districts such as Etobicoke. Choosing Etobicoke limits the search to that district. For a radius search, include the center and distance in the query. Thred checks branch coordinates and keeps explicit city restrictions, including for replacements.
 
@@ -93,7 +93,7 @@ For a general search, omit `category`. The request below checks Austin dealershi
 
 ```json
 {
-  "query": "Which dealers have Ford Transit cargo vans with cargo partitions in stock?",
+  "query": "Ford Transit cargo van with partition, in stock",
   "location": {
     "country": "US",
     "region": "TX",

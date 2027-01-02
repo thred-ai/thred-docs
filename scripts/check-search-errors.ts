@@ -412,10 +412,10 @@ function checkSearchExample(example: JsonObject, page: string) {
 for (const example of requestExamples) checkSearchExample(example, "POST /v1/search");
 ensure(!firstRequest.include && !firstRequest.category && isDeepStrictEqual(schemas.SearchRequest.example, firstRequest),
   "The default OpenAPI request must match the untargeted general quickstart");
-ensure(firstRequest.query === "Which dealers have Ford Transit cargo vans with cargo partitions in stock?" &&
+ensure(firstRequest.query === "Ford Transit cargo van with partition, in stock" &&
   isDeepStrictEqual(firstRequest.location, { country: "US", region: "TX", city: "Austin" }) &&
   isDeepStrictEqual(request.examples.product.value, { ...firstRequest, category: "product" }),
-  "Keep the Austin fleet inventory question consistent across general and product requests");
+  "Keep the Austin fleet inventory query consistent across general and product requests");
 for (const field of ["query", "mode", "results"]) {
   ensure(schemas.SearchRequest.properties[field].example === firstRequest[field], field + ": match the quickstart prefill");
 }
@@ -511,7 +511,7 @@ function playgroundDraft(example: JsonObject) {
   return "https://app.thred.ai/w/search?" + params;
 }
 ensure(quickstart.includes("(" + playgroundDraft(firstRequest) + ")"),
-  "The Playground draft must match the quickstart market, category, count and question");
+  "The Playground draft must match the quickstart market, category, count and query");
 for (const expected of [accepted, completed]) {
   ensure(snapshotsInGuide.some(value => isDeepStrictEqual(value, expected)), `Quickstart must match the full ${expected.status} snapshot`);
 }
@@ -521,7 +521,7 @@ ensure(webhookExample && isDeepStrictEqual(JSON.parse(webhookExample).data.resul
 const mcpGuide = read("guides/mcp-server.mdx");
 ensure(mcpGuide.includes("supplier_id") && mcpGuide.includes("data.items"), "MCP record fields");
 ensure(mcpGuide.includes(firstRequest.query) && mcpGuide.includes(completed.records[1].content),
-  "MCP should illustrate the same fleet question and second result");
+  "MCP should illustrate the same fleet query and second result");
 const createGuide = read("api-reference/create-search.mdx");
 const authentication = read("api-reference/authentication.mdx");
 for (const text of [auth.description, authentication]) {

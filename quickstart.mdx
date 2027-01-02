@@ -8,7 +8,7 @@ description: "Check Austin fleet inventory for Ford Transit cargo vans with part
 
 ## 1. Create a Development key
 
-Find dealers in Austin, Texas with Ford Transit cargo vans that fit your fleet’s cargo partition requirement. Use [Development](/api-reference/authentication#development-keys) to search the same fictional catalog as these examples. Development never contacts businesses or spends credits.
+Check stock at Austin dealerships for Ford Transit cargo vans with partitions. Use [Development](/api-reference/authentication#development-keys) to search the same fictional catalog as these examples. Development never contacts businesses or spends credits.
 
 1. Open the [dashboard](https://app.thred.ai/w/settings/api-keys?scope=development) and confirm **Development** is selected in the sidebar.
 2. Under **Settings → API keys**, create a key or ask a workspace manager for one. Check that it starts with `thr_test_`.
@@ -20,7 +20,7 @@ export THRED_API_KEY="YOUR_DEVELOPMENT_KEY"
 ```
 
 <Note>
-  To try the example without an API key, [open the Austin Playground draft](https://app.thred.ai/w/search?scope=development&market=Austin&example=general&exampleResults=2&query=Which+dealers+have+Ford+Transit+cargo+vans+with+cargo+partitions+in+stock%3F). Playground always runs in Development. Review the question, **Instant** mode and the two requested records before submitting.
+  To try the example without an API key, [open the Austin Playground draft](https://app.thred.ai/w/search?scope=development&market=Austin&example=general&exampleResults=2&query=Ford+Transit+cargo+van+with+partition%2C+in+stock). Playground always runs in Development. Review the query, **Instant** mode and the two requested records before submitting.
 </Note>
 
 ## 2. Check fleet inventory
@@ -32,7 +32,7 @@ curl -sS "$THRED_API_URL/v1/search" \
   -H "Authorization: Bearer $THRED_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "query": "Which dealers have Ford Transit cargo vans with cargo partitions in stock?",
+    "query": "Ford Transit cargo van with partition, in stock",
     "location": { "country": "US", "region": "TX", "city": "Austin" },
     "mode": "instant",
     "results": 2
@@ -139,7 +139,7 @@ Development records have no charge or call timing. The number of matches, prices
 
 </Accordion>
 
-To ask one supplier another question, pass its `source.details.supplier_id` in [`include`](/api-reference/create-search#migrate-to-supplier-ids). Always use a supplier ID from the same environment.
+To target the same supplier in a new search, pass its `source.details.supplier_id` in [`include`](/api-reference/create-search#migrate-to-supplier-ids). Always use a supplier ID from the same environment.
 
 If `status` is `failed`, stop polling and check [`error.code`](/guides/errors). `no_results` means there was no qualifying answer.
 

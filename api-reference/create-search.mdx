@@ -13,11 +13,11 @@ Follow the [quickstart](/quickstart) with a `thr_test_` key to run these example
 ## Choose a mode
 
 <Note>
-  **Playground** uses fictional **Development** records and never calls businesses or spends credits. If no fictional supplier matches the question and filters, the search returns `no_results`. Deep and Auto with `max_age_hours: 0` use fresh answers from the same fictional records.
+  **Playground** uses fictional **Development** records and never calls businesses or spends credits. If no fictional supplier matches the query and filters, the search returns `no_results`. Deep and Auto with `max_age_hours: 0` use fresh answers from the same fictional records.
 
   Development history stays separate from live requests. Old dashboard submissions receive `403 forbidden`, even with a valid key. Refresh the dashboard to continue in Playground.
 
-  Playground and [Development API keys](/api-reference/authentication#development-keys) use Instant search for free-form questions in every mode. Use the environment picker above Theme in the sidebar to switch Requests, Usage and API keys. Opening Playground always selects Development.
+  Playground and [Development API keys](/api-reference/authentication#development-keys) use Instant search for free-form queries in every mode. Use the environment picker above Theme in the sidebar to switch Requests, Usage and API keys. Opening Playground always selects Development.
 
   Development can plan independent steps in parallel. Matching requests can reuse verified work only for the same member or Development key in the same workspace and catalog release. Thred still checks access and freshness for each search.
 
@@ -36,23 +36,25 @@ Use `max_age_hours` (1–8,760) to limit the age of previous answers. Omit it fo
 
 Check [`deep_mode_enabled`](/api-reference/authentication) before using `deep` or live-only `auto`.
 
-## Choose what to ask
+## Write a query
 
-Omit `category` for general questions. Set it to one value to filter the directory by what each location offers and receive [structured items](/api-reference/get-search#compare-items). A location can belong to several categories. An unclassified branch can appear in general search only.
+Start `query` with the product, service or rental. Add key specs and any details you need, such as a weekly rate. Put the city in `location`.
 
-| Category | Use it for | Default questions |
+Omit `category` for general searches. Set it to one value to filter the directory by what each location offers and receive [structured items](/api-reference/get-search#compare-items). A location can belong to several categories. An unclassified branch can appear in general search only.
+
+| Category | Use it for | Details Thred checks by default |
 | --- | --- | --- |
 | `product` | Buying goods | Availability, price, quantity, lead time and delivery |
 | `service` | Work performed | Whether offered, earliest opening, pricing, service fee and turnaround |
 | `rental` | Temporary use | Availability for the requested period, relevant rates, quantity, deposit and delivery |
 
-The query takes priority. Asking who sells a model only requires evidence that a supplier carries it. Asking who has it in stock requires inventory evidence. Specify which details you need to skip other follow-ups. Missing optional details do not lower the score. Add extra requests to `query` and read them in `content`. Custom `fields` and `output` parameters are unsupported.
+The query takes priority. A search for suppliers that sell a model requires evidence that they carry it. Adding “in stock” requires inventory evidence. Specify which details you need to skip other follow-ups. Missing optional details do not lower the score. Add extra requests to `query` and read them in `content`. Custom `fields` and `output` parameters are unsupported.
 
-Put the specifications that matter in `query` and the market in `location`. This buyer needs a specific power supply in Houston.
+This query checks Houston suppliers for a specific power supply.
 
 ```json
 {
-  "query": "Which industrial suppliers stock a 24 volt DIN rail power supply rated for five amps?",
+  "query": "24 V 5 A DIN rail power supply, in stock",
   "category": "product",
   "location": { "country": "US", "region": "TX", "city": "Houston" },
   "mode": "instant",
@@ -60,11 +62,11 @@ Put the specifications that matter in `query` and the market in `location`. This
 }
 ```
 
-An electrical distributor can qualify even if its listing omits the exact voltage or current. A listing alone cannot establish stock or price. The answer needs evidence that the supplier offers a matching unit. Put any acceptable substitutions in `query`.
+An electrical distributor can qualify even if its listing omits the exact voltage or current. A listing alone cannot establish stock or price. To confirm availability, Thred needs evidence that the supplier has a matching unit in stock. Put any acceptable substitutions in `query`.
 
 ## Choose businesses
 
-Give a `location` with country (`US` or `CA`) and an optional city and region. For New York State, use region `NY` and omit the city. For New York City, include both. Put constraints like “pickup today only” in the question.
+Give a `location` with country (`US` or `CA`) and an optional city and region. For New York State, use region `NY` and omit the city. For New York City, include both. Put constraints like “pickup today only” in `query`.
 
 - `include` accepts 1–25 supplier ID strings, subject to [workspace limits](/api-reference/authentication). Duplicate IDs reserve one slot in order of first occurrence.
 - `exclude` skips 1–50 names, domains or numbers in previous answers, discovery and replacements. Exclusions also apply to included suppliers.
@@ -88,7 +90,7 @@ The ID below targets Bellvine Motors Austin from the [quickstart](/quickstart) i
 
 ```json
 {
-  "query": "Which dealers have Ford Transit cargo vans with cargo partitions in stock?",
+  "query": "Ford Transit cargo van with partition, in stock",
   "location": { "country": "US", "region": "TX", "city": "Austin" },
   "mode": "instant",
   "results": 1,
@@ -108,7 +110,7 @@ A listing alone provides no answer or charge. `auto` and `instant` can reuse ver
 
 ### How coverage grows
 
-Where enabled, Thred can aggregate internal shortage signals from untargeted categorized searches by area, category and activity. A signal requires independent evidence of missing suppliers. It cannot trigger paid acquisition, widen your search or increase the call budget. Any separately approved sourcing uses catalog terms and geography without your question or supplied targets.
+Where enabled, Thred can aggregate internal shortage signals from untargeted categorized searches by area, category and activity. A signal requires independent evidence of missing suppliers. It cannot trigger paid acquisition, widen your search or increase the call budget. Any separately approved sourcing uses catalog terms and geography without your query or supplied targets.
 
 An untargeted general search can flag a gap if it finds too few eligible businesses. A quote search can also flag a gap if it places real calls and finishes with zero usable prices, even when every slot fills. One usable price rules out that second trigger.
 

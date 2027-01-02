@@ -305,7 +305,7 @@
         ],
         "operationId": "createSearch",
         "summary": "Create a search",
-        "description": "Ask a question and choose how many answers to look for. A new search returns a search ID immediately. A Development API key (thr_test_) uses simulated data in every mode, with no calls or charges. It can deliver events to a Development webhook.",
+        "description": "Describe what you need and choose how many answers to request. A new search returns a search ID immediately. A Development API key (thr_test_) uses simulated data in every mode, with no calls or charges. It can deliver events to a Development webhook.",
         "requestBody": {
           "required": true,
           "content": {
@@ -317,7 +317,7 @@
                 "stock": {
                   "summary": "Ford Transit fleet inventory in Austin",
                   "value": {
-                    "query": "Which dealers have Ford Transit cargo vans with cargo partitions in stock?",
+                    "query": "Ford Transit cargo van with partition, in stock",
                     "location": {
                       "country": "US",
                       "region": "TX",
@@ -330,7 +330,7 @@
                 "history": {
                   "summary": "Weekly equipment rental in Austin",
                   "value": {
-                    "query": "What is the weekly rate for a 19-foot scissor lift rental?",
+                    "query": "19 ft scissor lift rental, weekly rate",
                     "category": "rental",
                     "location": {
                       "country": "US",
@@ -344,7 +344,7 @@
                 "service": {
                   "summary": "Commercial HVAC diagnostic fee in Austin",
                   "value": {
-                    "query": "What is the service call fee for a commercial HVAC diagnostic visit?",
+                    "query": "Commercial HVAC diagnostics, callout fee",
                     "category": "service",
                     "location": {
                       "country": "US",
@@ -358,7 +358,7 @@
                 "product": {
                   "summary": "Product · Ford Transit fleet inventory with structured details",
                   "value": {
-                    "query": "Which dealers have Ford Transit cargo vans with cargo partitions in stock?",
+                    "query": "Ford Transit cargo van with partition, in stock",
                     "category": "product",
                     "location": {
                       "country": "US",
@@ -373,7 +373,7 @@
                   "summary": "Development only · One printer plus another match",
                   "description": "This supplier ID is for the Development catalog. For Production, use a supplier_id returned by an earlier Production search for this item.",
                   "value": {
-                    "query": "What does it cost to print 500 tri-fold brochures in color on both sides?",
+                    "query": "500 tri-fold brochures, color on both sides",
                     "category": "service",
                     "location": {
                       "country": "US",
@@ -391,7 +391,7 @@
                   "summary": "Development only · Two fleet dealerships",
                   "description": "These supplier IDs are for the Development catalog. For Production, use supplier IDs returned by an earlier Production search for this item.",
                   "value": {
-                    "query": "Which dealers have Ford Transit cargo vans with cargo partitions in stock?",
+                    "query": "Ford Transit cargo van with partition, in stock",
                     "location": {
                       "country": "US",
                       "region": "TX",
@@ -1901,7 +1901,7 @@
             "minLength": 1,
             "maxLength": 8000,
             "description": "A short model name can be enough. Include dates, mandatory qualifications and acceptable substitutions when relevant. A suitable supplier can qualify even if its listing omits the model. A listing alone cannot confirm availability.",
-            "example": "Which dealers have Ford Transit cargo vans with cargo partitions in stock?",
+            "example": "Ford Transit cargo van with partition, in stock",
             "pattern": "\\S"
           },
           "category": {
@@ -1986,7 +1986,7 @@
           }
         },
         "example": {
-          "query": "Which dealers have Ford Transit cargo vans with cargo partitions in stock?",
+          "query": "Ford Transit cargo van with partition, in stock",
           "location": {
             "country": "US",
             "region": "TX",

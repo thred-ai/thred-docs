@@ -24,7 +24,8 @@ Compare changes with the public parsers and serializers in `../thred-search/apps
 | Account, quotas and billing | `convex/workspaces.ts`, `convex/usage.ts`, `convex/lib/workspaceLimits.ts`, `convex/lib/searchBilling.ts` |
 | MCP and webhooks | `src/mcp/server.ts`, `convex/lib/searchViews.ts`, `convex/webhookDelivery.ts` |
 
-- Keep the quickstart focused on one fictional question. Match the first request, accepted search and completed answer in OpenAPI. Mintlify generates cURL, JavaScript and Python examples from that file.
+- Start example queries with the product, service or rental. Keep specs, quantities and details such as `weekly rate` in `query`. Put the market in `location` and match the Playground link to the example.
+- Keep the quickstart focused on one fictional search. Match the first request, accepted search and completed answer in OpenAPI. Mintlify generates cURL, JavaScript and Python examples from that file.
 - For REST creation, supply `query` and either `results` or `include`. Explain optional controls such as `location`, `ignoreClosed` (default `true`), scoring and identity selection in the reference.
 - A search read returns the full snapshot. Each record contains `id`, `score`, `cost_minor`, `content` and `source`. Keep timing, costs, quotes and IDs consistent across examples, including webhook `data.result`.
 - Put optional workflows in `guides/`. Keep old page links working when changing `docs.json`. Preserve required response fields in OpenAPI even though `style.css` hides their badges on the page.
